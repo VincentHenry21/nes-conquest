@@ -104,6 +104,94 @@ label.cq-lab{ display:block; font-size:13px; font-weight:600; color:var(--muted)
 #cqToast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 #cqToast.shake{ animation:cqShake .4s; }
 @keyframes cqShake{ 0%,100%{ transform:translateX(-50%) translateY(0);} 20%{ transform:translateX(calc(-50% - 8px)) translateY(0);} 40%{ transform:translateX(calc(-50% + 8px)) translateY(0);} 60%{ transform:translateX(calc(-50% - 5px)) translateY(0);} 80%{ transform:translateX(calc(-50% + 5px)) translateY(0);} }
+
+/* v1.3.0: RTS layers */
+#cqBldgLayer,#cqUnitLayer,#cqFogLayer,#cqOrbLayer{ position:absolute; inset:0; pointer-events:none; }
+#cqBldgLayer{ z-index:3; } #cqUnitLayer{ z-index:4; } #cqFogLayer{ z-index:5; } #cqOrbLayer{ z-index:6; }
+#cqTerrLayer{ z-index:2; } #cqMarchLayer{ z-index:7; } #cqFxLayer{ z-index:8; }
+.cq-unit{ position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; }
+.cq-unit img{ width:30px; height:30px; display:block; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.cq-unit .cq-unit-ring{ position:absolute; inset:-3px; border:2px solid #fff; border-radius:50%; box-shadow:0 0 0 1px rgba(0,0,0,.4); }
+.cq-unit .cq-unit-hp{ position:absolute; left:2px; right:2px; top:-7px; height:3px; background:rgba(0,0,0,.6); border-radius:2px; overflow:hidden; }
+.cq-unit .cq-unit-hp i{ display:block; height:100%; background:#4ade80; }
+.cq-unit .cq-unit-vet{ position:absolute; left:50%; top:-16px; transform:translateX(-50%); display:flex; gap:1px; }
+.cq-unit .cq-unit-vet svg{ width:8px; height:8px; }
+.cq-unit .cq-unit-status{ position:absolute; left:50%; top:31px; transform:translateX(-50%); font-size:8px; font-weight:800; color:#fff; background:rgba(0,0,0,.65); padding:1px 4px; border-radius:3px; white-space:nowrap; }
+.cq-unit.cq-flash img{ filter:drop-shadow(0 0 6px #fbbf24) brightness(1.4); }
+.cq-bldg{ position:absolute; width:64px; height:64px; margin:0; }
+.cq-bldg img{ width:64px; height:64px; display:block; filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)); }
+.cq-bldg .cq-bldg-hp{ position:absolute; left:6px; right:6px; bottom:-2px; height:4px; background:rgba(0,0,0,.6); border-radius:2px; overflow:hidden; }
+.cq-bldg .cq-bldg-hp i{ display:block; height:100%; background:#4ade80; }
+.cq-bldg .cq-bldg-prog{ position:absolute; left:6px; right:6px; bottom:-9px; height:4px; background:rgba(0,0,0,.6); border-radius:2px; overflow:hidden; }
+.cq-bldg .cq-bldg-prog i{ display:block; height:100%; background:#f59e0b; }
+.cq-bldg.cq-sel-bldg{ outline:2px solid #fff; outline-offset:-2px; border-radius:10px; }
+.cq-bldg.cq-offline img{ filter:grayscale(.8) brightness(.6) drop-shadow(0 3px 3px rgba(0,0,0,.55)); }
+.cq-fog-cell{ position:absolute; width:64px; height:64px; background:#000; }
+.cq-fog-cell.dim{ background:rgba(0,0,0,.55); }
+.cq-ore-label{ position:absolute; right:2px; top:2px; font-size:9px; font-weight:800; color:#fde68a; background:rgba(0,0,0,.6); padding:1px 4px; border-radius:3px; z-index:2; }
+.cq-orb-warn{ position:absolute; width:68px; height:68px; margin:-34px 0 0 -34px; border:3px solid #ef4444; border-radius:50%; animation:cqOrbPulse 1s infinite; }
+.cq-orb-warn::after{ content:'ORBITAL'; position:absolute; left:50%; top:-16px; transform:translateX(-50%); font-size:9px; font-weight:800; color:#fff; background:#ef4444; padding:1px 5px; border-radius:3px; white-space:nowrap; }
+@keyframes cqOrbPulse{ 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.12); opacity:.6; } }
+.cq-order-mark{ position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border:2px solid #fff; border-radius:50%; box-shadow:0 0 0 1px rgba(0,0,0,.5); }
+.cq-wp-dot{ position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; background:#fff; border-radius:50%; opacity:.8; }
+#cqGhost{ position:absolute; width:64px; height:64px; border:3px dashed #4ade80; border-radius:10px; background:rgba(74,222,128,.25); z-index:9; pointer-events:none; }
+#cqGhost.bad{ border-color:#ef4444; background:rgba(239,68,68,.25); }
+#cqSelBox{ position:absolute; border:2px solid #fff; background:rgba(255,255,255,.12); z-index:9; pointer-events:none; }
+.cq-bark{ font-size:12px; font-weight:800; color:#fde68a; background:rgba(0,0,0,.55); padding:3px 8px; border-radius:4px; white-space:nowrap; }
+.cq-ping-ring{ animation:cqPing 1.2s ease-out forwards; }
+@keyframes cqPing{ from{ opacity:1; } to{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){ .cq-orb-warn{ animation:none; } }
+
+
+/* v1.3.0: sidebar tabs, power, queues, command bar */
+.cq-side-tabs{ display:flex; gap:4px; padding:8px 10px 0; }
+.cq-side-tab{ flex:1; padding:8px 2px; font-size:12px; font-weight:800; color:var(--muted); background:var(--surface-2); border:1px solid var(--line); border-radius:4px; cursor:pointer; }
+.cq-side-tab.on{ color:#fff; background:#7C3AED; border-color:#7C3AED; }
+.cq-tab-panel.hidden{ display:none; }
+.cq-power{ padding:6px 2px 2px; }
+.cq-power-bar{ height:10px; background:rgba(0,0,0,.35); border-radius:5px; overflow:hidden; }
+.cq-power-fill{ height:100%; background:#4ade80; width:0%; }
+.cq-power-fill.over{ background:#f87171; }
+.cq-power-num{ font-size:12px; font-weight:800; margin-top:3px; }
+.cq-power-warn{ font-size:11px; font-weight:700; color:#f87171; margin-top:3px; }
+.cq-bld-btn.on{ outline:2px solid #4ade80; }
+.cq-hotkey{ position:absolute; top:2px; right:4px; font-size:9px; font-weight:800; color:var(--muted); border:1px solid var(--line); border-radius:3px; padding:0 3px; }
+.cq-queue-head{ font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--muted); margin:8px 2px 4px; }
+.cq-queue-list{ display:flex; flex-direction:column; gap:4px; padding:0 2px; }
+.cq-qrow{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; }
+.cq-qbar{ flex:1; height:8px; background:rgba(0,0,0,.3); border-radius:4px; overflow:hidden; }
+.cq-qbar i{ display:block; height:100%; background:#f59e0b; }
+.cq-qcancel{ width:22px; height:22px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:4px; font-size:14px; line-height:1; cursor:pointer; }
+.cq-qempty{ font-size:11px; color:var(--muted); padding:2px; }
+.cq-cmd-btns{ display:flex; gap:4px; flex-wrap:wrap; }
+.cq-cmd{ flex:1 1 30%; padding:8px 2px; font-size:12px; font-weight:800; color:var(--ink); background:var(--surface-2); border:1px solid var(--line); border-radius:4px; cursor:pointer; position:relative; }
+.cq-cmd.on{ outline:2px solid #f59e0b; }
+.cq-cmd span{ position:absolute; top:2px; right:4px; font-size:9px; color:var(--muted); border:1px solid var(--line); border-radius:3px; padding:0 3px; }
+.cq-group-btns{ display:flex; gap:4px; margin-top:6px; align-items:center; }
+.cq-group{ width:34px; height:34px; font-size:14px; font-weight:800; color:var(--ink); background:var(--surface-2); border:1px solid var(--line); border-radius:4px; cursor:pointer; }
+.cq-group.has{ border-color:#7C3AED; color:#7C3AED; }
+.cq-group-hint{ font-size:10px; color:var(--muted); margin-left:4px; }
+.cq-bld-stats{ font-size:12px; font-weight:700; padding:4px 2px 8px; }
+.cq-hotkey-table{ width:100%; border-collapse:collapse; font-size:13px; }
+.cq-hotkey-table td{ padding:5px 4px; border-bottom:1px solid var(--line); }
+.cq-hotkey-table td:first-child{ font-weight:800; white-space:nowrap; width:110px; }
+
+
+/* v1.3.0: graphics polish over real assets */
+#cqMapOuter.cq-night #cqUnitLayer, #cqMapOuter.cq-night #cqBldgLayer{ filter:brightness(.8) saturate(.9); }
+#cqMapOuter.cq-night #cqFogLayer{ filter:brightness(1); }
+.cq-unit::before{ content:''; position:absolute; left:4px; right:4px; bottom:-2px; height:6px; background:rgba(0,0,0,.35); border-radius:50%; }
+.cq-muzzle{ position:absolute; left:50%; top:-6px; width:10px; height:10px; margin-left:-5px; background:radial-gradient(circle,#fff7ae 0%,#fbbf24 45%,transparent 70%); border-radius:50%; }
+.cq-dust{ position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; background:radial-gradient(circle,rgba(210,190,150,.7) 0%,transparent 70%); border-radius:50%; animation:cqDust .8s ease-out forwards; }
+@keyframes cqDust{ from{ transform:scale(.6); opacity:.8; } to{ transform:scale(1.8); opacity:0; } }
+.cq-smoke{ position:absolute; left:50%; top:-8px; width:10px; height:10px; margin-left:-5px; background:radial-gradient(circle,rgba(120,120,120,.8) 0%,transparent 70%); border-radius:50%; animation:cqSmoke 1.6s ease-out infinite; }
+@keyframes cqSmoke{ from{ transform:translateY(0) scale(.7); opacity:.8; } to{ transform:translateY(-16px) scale(1.6); opacity:0; } }
+.cq-fire{ position:absolute; left:50%; top:2px; width:12px; height:12px; margin-left:-6px; background:radial-gradient(circle,#fde68a 0%,#f97316 55%,transparent 75%); border-radius:50%; animation:cqFire .5s ease-in-out infinite alternate; }
+@keyframes cqFire{ from{ transform:scale(.8); opacity:.8; } to{ transform:scale(1.2); opacity:1; } }
+.cq-boom-img{ position:absolute; width:72px; height:72px; margin:-36px 0 0 -36px; }
+.cq-boom-img img{ width:72px; height:72px; display:block; }
+@media (prefers-reduced-motion: reduce){ .cq-dust,.cq-smoke,.cq-fire{ animation:none; } }
+
 </style>
 </head>
 <body>
@@ -462,7 +550,7 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
       <button class="cq-btn secondary" id="cqHowToOpen" style="margin-top:10px;"><span data-logo="howto" data-size="18"></span> <span data-i18n="howtoOpen">Read the full guide</span></button>
     </div>
     <div class="cq-footer">
-      <span id="cqFooterVersion">NES:Conquest v1.2.0</span> · <span data-i18n="devBy">Developed by HEZ Lab</span><br>
+      <span id="cqFooterVersion">NES:Conquest v1.3.0</span> · <span data-i18n="devBy">Developed by HEZ Lab</span><br>
       <img src="hez-lab-logo.png" alt="HEZ Lab"> · <a href="#support" data-i18n="supportLink">Support</a> · <a href="#patchnotes" data-i18n="patchLink">Patch Notes</a>
     </div>
   </div>
@@ -478,6 +566,13 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
       <label class="cq-lab" data-i18n="yourColor">Your territory colour</label>
       <div class="cq-swatches" id="cqSwatches"></div>
       <p class="note" style="margin-top:8px;" data-i18n="colorNote">AI factions always get colours that never clash with yours.</p>
+      <label class="cq-lab" data-i18n="diffTitle">Difficulty</label>
+      <div class="cq-seg" id="cqDiffSeg" style="margin-top:6px;">
+        <button data-diff="easy" data-i18n="diffEasy">Easy</button>
+        <button data-diff="normal" class="on" data-i18n="diffNormal">Normal</button>
+        <button data-diff="hard" data-i18n="diffHard">Hard</button>
+      </div>
+      <p class="note" id="cqDiffNote" style="margin-top:6px;">A fair fight.</p>
       <div class="cq-row" style="margin-top:16px;">
         <button class="cq-btn secondary big" id="cqFactionBack" data-i18n="back">Back</button>
         <button class="cq-btn big" id="cqFactionStart" data-i18n="startMatch">Start match</button>
@@ -501,6 +596,7 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
           <div class="cq-energy-bar"><div class="cq-energy-fill" id="cqEnergyFill" style="width:100%"></div></div>
         </div>
         <span class="cq-timer num" id="cqHudTimer">00:00</span>
+        <span class="cq-bark hidden" id="cqBark"></span>
         <span class="cq-wx-chip hidden" id="cqWxChip"></span>
         <button class="cq-icon-btn" id="cqPauseBtn" aria-label="Pause">
           <svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
@@ -513,11 +609,17 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
       <div class="cq-map-inner" id="cqMapInner">
         <div id="cqTerrainLayer"></div>
         <div id="cqTerrLayer"></div>
+        <div id="cqBldgLayer"></div>
+        <div id="cqUnitLayer"></div>
+        <div id="cqFogLayer"></div>
+        <div id="cqOrbLayer"></div>
         <div id="cqMarchLayer"></div>
         <div id="cqFxLayer"></div>
+        <div id="cqGhost" class="hidden"></div>
         <div class="cq-wx-fx" id="cqWxFx"></div>
         <svg class="cq-arrow-svg" id="cqArrowSvg"><line id="cqArrowLine" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 6" style="display:none"/><polygon id="cqArrowHead" fill="#fff" style="display:none"/><text id="cqArrowText" fill="#fff" font-size="15" font-weight="800" style="display:none; text-shadow:0 1px 3px rgba(0,0,0,.6);"></text></svg>
       </div>
+      <div id="cqSelBox" class="hidden"></div>
       <div class="cq-hq-banner hidden" id="cqHqBanner"></div>
       <div class="cq-legend hidden" id="cqLegend"></div>
     </div>
@@ -537,7 +639,22 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
     </div>
   <aside class="cq-sidebar" id="cqSidebar">
     <div class="cq-side-head"><span data-i18n="sideCommand">COMMAND</span><button class="cq-icon-btn" id="cqSideClose" aria-label="Close command panel"><svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
-    <div class="cq-side-sec" id="cqSideSecVehicles"><h3 data-i18n="sideVehicles">VEHICLES</h3><div class="cq-side-btns">
+    <div class="cq-side-sec" id="cqSidePower"><h3 data-i18n="sidePower">POWER</h3><div class="cq-power"><div class="cq-power-bar"><div class="cq-power-fill" id="cqPowerFill"></div></div><div class="cq-power-num num" id="cqPowerNum">0 / 0</div><div class="cq-power-warn hidden" id="cqPowerWarn" data-i18n="lowPowerWarn">Low power: production runs at half speed, turrets offline.</div></div></div>
+    <div class="cq-side-tabs" id="cqSideTabs">
+      <button class="cq-side-tab on" data-tab="buildings" data-i18n="tabBuildings">Buildings</button>
+      <button class="cq-side-tab" data-tab="infantry" data-i18n="tabInfantry">Infantry</button>
+      <button class="cq-side-tab" data-tab="vehicles" data-i18n="tabVehicles">Vehicles</button>
+      <button class="cq-side-tab" data-tab="aircraft" data-i18n="tabAircraft">Aircraft</button>
+    </div>
+    <div class="cq-side-sec cq-tab-panel" id="cqTabBuildings"><h3 data-i18n="sideBuildings">BUILDINGS</h3><div class="cq-side-btns cq-side-grid" id="cqBuildBtns">
+        <button class="cq-tactic cq-bld-btn" data-kind="plant" data-hotkey="q"><span class="cq-ico" data-logo="plant" data-size="18"></span><b data-i18n="bldPlant">Power Plant</b><small>50 Gold · 12s · +100</small><span class="cq-hotkey">Q</span></button>
+        <button class="cq-tactic cq-bld-btn" data-kind="barracks" data-hotkey="w"><span class="cq-ico" data-logo="barracks" data-size="18"></span><b data-i18n="bldBarracks">Barracks</b><small>80 Gold + 20 Steel · 15s · -20</small><span class="cq-hotkey">W</span></button>
+        <button class="cq-tactic cq-bld-btn" data-kind="factory" data-hotkey="e"><span class="cq-ico" data-logo="factory" data-size="18"></span><b data-i18n="bldFactory">War Factory</b><small>100 Gold + 60 Steel · 20s · -30</small><span class="cq-hotkey">E</span></button>
+        <button class="cq-tactic cq-bld-btn" data-kind="refinery" data-hotkey="r"><span class="cq-ico" data-logo="refinery" data-size="18"></span><b data-i18n="bldRefinery">Refinery</b><small>120 Gold + 40 Steel · 18s · -25</small><span class="cq-hotkey">R</span></button>
+        <button class="cq-tactic cq-bld-btn" data-kind="airfield" data-hotkey="t"><span class="cq-ico" data-logo="airfield" data-size="18"></span><b data-i18n="bldAirfield">Airfield</b><small>90 Gold + 50 Steel · 18s · -25</small><span class="cq-hotkey">T</span></button>
+        <button class="cq-tactic cq-bld-btn" data-kind="turret" data-hotkey="y"><span class="cq-ico" data-logo="turret" data-size="18"></span><b data-i18n="bldTurret">Turret</b><small>60 Gold + 40 Steel · 10s · -15</small><span class="cq-hotkey">Y</span></button>
+    </div><p class="note" data-i18n="bldHint">Tap a building, then tap one of your lands to place it. Green means the spot works.</p></div>
+    <div class="cq-side-sec cq-tab-panel hidden" id="cqTabVehicles"><h3 data-i18n="sideVehicles">VEHICLES</h3><div class="cq-side-btns">
         <button class="cq-ability" id="cqAbTank" title="Tank Division">
           <span class="cq-ico" data-logo="tank" data-size="20"></span>
           <span data-i18n="abTank">Tank</span><span class="cq-ability-cost" id="cqAbTankCost"></span><span class="cq-cd" id="cqAbTankCd"></span>
@@ -554,8 +671,14 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
           <span class="cq-ico" data-logo="artillery" data-size="20"></span>
           <span data-i18n="sqArtillery">Artillery</span><span class="cq-ability-cost" id="cqSqArtilleryCost"></span><span class="cq-cd" id="cqSqArtilleryCd"></span>
         </button>
-    </div></div>
-    <div class="cq-side-sec" id="cqSideSecTroops"><h3 data-i18n="sideTroops">TROOPS</h3><div class="cq-side-btns">
+    </div><div class="cq-queue-head" data-i18n="queueTitle">PRODUCTION QUEUE</div><div class="cq-side-btns">
+        <button class="cq-ability cq-qbtn" data-unit="heavy" data-hotkey="q"><span class="cq-ico" data-logo="heavy" data-size="20"></span><span data-i18n="qHeavy">Heavy Armor</span><span class="cq-ability-cost">30 Gold + 40 Steel · 12s</span><span class="cq-hotkey">Q</span></button>
+        <button class="cq-ability cq-qbtn" data-unit="artillery" data-hotkey="w"><span class="cq-ico" data-logo="artillery" data-size="20"></span><span data-i18n="qArtillery">Artillery</span><span class="cq-ability-cost">50 Gold + 20 Steel · 14s</span><span class="cq-hotkey">W</span></button>
+        <button class="cq-ability cq-qbtn" data-unit="tank" data-hotkey="e"><span class="cq-ico" data-logo="tank" data-size="20"></span><span data-i18n="qTank">Tank</span><span class="cq-ability-cost">40 Gold + 60 Steel · 14s</span><span class="cq-hotkey">E</span></button>
+        <button class="cq-ability cq-qbtn" data-unit="walker" data-hotkey="r"><span class="cq-ico" data-logo="walker" data-size="20"></span><span data-i18n="qWalker">Walker Tank</span><span class="cq-ability-cost">60 Gold + 90 Steel · 18s</span><span class="cq-hotkey">R</span></button>
+        <button class="cq-ability cq-qbtn" data-unit="harvester" data-hotkey="t"><span class="cq-ico" data-logo="harvester" data-size="20"></span><span data-i18n="qHarvester">Harvester</span><span class="cq-ability-cost">80 Gold + 20 Steel · 12s</span><span class="cq-hotkey">T</span></button>
+    </div><div class="cq-queue-list" id="cqQueueFactory"></div><div class="cq-queue-list" id="cqQueueRefinery"></div></div>
+    <div class="cq-side-sec cq-tab-panel hidden" id="cqTabInfantry"><h3 data-i18n="sideTroops">TROOPS</h3><div class="cq-side-btns">
         <button class="cq-ability" id="cqSqRifle" title="Rifle Squad">
           <span class="cq-ico" data-logo="rifle" data-size="20"></span>
           <span data-i18n="sqRifle">Rifle</span><span class="cq-ability-cost" id="cqSqRifleCost"></span><span class="cq-cd" id="cqSqRifleCd"></span>
@@ -568,8 +691,13 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
           <span class="cq-ico" data-logo="sniper" data-size="20"></span>
           <span data-i18n="sqSniper">Sniper</span><span class="cq-ability-cost" id="cqSqSniperCost"></span><span class="cq-cd" id="cqSqSniperCd"></span>
         </button>
-    </div></div>
-    <div class="cq-side-sec" id="cqSideSecAir"><h3 data-i18n="sideAir">AIR</h3><div class="cq-side-btns">
+    </div><div class="cq-queue-head" data-i18n="queueTitle">PRODUCTION QUEUE</div><div class="cq-side-btns">
+        <button class="cq-ability cq-qbtn" data-unit="rifle" data-hotkey="q"><span class="cq-ico" data-logo="rifle" data-size="20"></span><span data-i18n="qRifle">Rifle Unit</span><span class="cq-ability-cost">20 Gold · 6s</span><span class="cq-hotkey">Q</span></button>
+        <button class="cq-ability cq-qbtn" data-unit="grenadier" data-hotkey="w"><span class="cq-ico" data-logo="grenadier" data-size="20"></span><span data-i18n="qGrenadier">Grenadier Unit</span><span class="cq-ability-cost">35 Gold · 9s</span><span class="cq-hotkey">W</span></button>
+        <button class="cq-ability cq-qbtn" data-unit="sniper" data-hotkey="e"><span class="cq-ico" data-logo="sniper" data-size="20"></span><span data-i18n="qSniper">Sniper Unit</span><span class="cq-ability-cost">40 Gold · 10s</span><span class="cq-hotkey">E</span></button>
+        <button class="cq-ability cq-qbtn" data-unit="medic" data-hotkey="r"><span class="cq-ico" data-logo="medic" data-size="20"></span><span data-i18n="qMedic">Medic Unit</span><span class="cq-ability-cost">30 Gold · 8s</span><span class="cq-hotkey">R</span></button>
+    </div><div class="cq-queue-list" id="cqQueueBarracks"></div></div>
+    <div class="cq-side-sec cq-tab-panel hidden" id="cqTabAircraft"><h3 data-i18n="sideAir">AIR</h3><div class="cq-side-btns">
         <button class="cq-ability" id="cqAbCarrier" title="Amphibious Carrier">
           <span class="cq-ico" data-logo="ship" data-size="20"></span>
           <span data-i18n="abCarrier">Carrier</span><span class="cq-ability-cost" id="cqAbCarrierCost"></span><span class="cq-cd" id="cqAbCarrierCd"></span>
@@ -582,6 +710,10 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
           <span class="cq-ico" data-logo="bomber" data-size="20"></span>
           <span data-i18n="abBomber">Bomber</span><span class="cq-ability-cost" id="cqAbBomberCost"></span><span class="cq-cd" id="cqAbBomberCd"></span>
         </button>
+        <button class="cq-ability" id="cqAbOrbital" title="Tericium Orbital Strike">
+          <span class="cq-ico" data-logo="orbital" data-size="20"></span>
+          <span data-i18n="abOrbital">Orbital Strike</span><span class="cq-ability-cost" id="cqAbOrbitalCost"></span><span class="cq-cd" id="cqAbOrbitalCd"></span>
+        </button>
     </div></div>
     <div class="cq-side-sec" id="cqSideSecTactics"><h3 data-i18n="sideTactics">TACTICS</h3><div class="cq-side-btns cq-side-grid">
         <button class="cq-tactic" id="cqTacRepair" data-act="repair"><span class="cq-ico" data-logo="repair" data-size="18"></span><b data-i18n="actRepair">Repair</b><small id="cqTacRepairCost"></small><span class="cq-tac-cd" id="cqTacRepairCd"></span></button>
@@ -591,11 +723,38 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
         <button class="cq-tactic" id="cqTacHarvest" data-act="harvest"><span class="cq-ico" data-logo="harvester" data-size="18"></span><b data-i18n="actHarvest">Harvest</b><small id="cqTacHarvestCost"></small><span class="cq-tac-cd" id="cqTacHarvestCd"></span></button>
         <button class="cq-tactic" id="cqTacMedic" data-act="medic"><span class="cq-ico" data-logo="medic" data-size="18"></span><b data-i18n="actMedic">Medic</b><small id="cqTacMedicCost"></small><span class="cq-tac-cd" id="cqTacMedicCd"></span></button>
     </div></div>
+    <div class="cq-side-sec" id="cqSideCmd"><h3 data-i18n="sideCommandBar">COMMANDS</h3>
+      <div class="cq-cmd-btns">
+        <button class="cq-cmd" data-cmd="attack"><span data-i18n="cmdAttack">Attack</span><span>A</span></button>
+        <button class="cq-cmd" data-cmd="move"><span data-i18n="cmdMove">Move</span><span>M</span></button>
+        <button class="cq-cmd" data-cmd="stop"><span data-i18n="cmdStop">Stop</span><span>S</span></button>
+        <button class="cq-cmd" data-cmd="patrol"><span data-i18n="cmdPatrol">Patrol</span><span>P</span></button>
+        <button class="cq-cmd" data-cmd="guard"><span data-i18n="cmdGuard">Guard</span><span>G</span></button>
+      </div>
+      <div class="cq-group-btns" id="cqGroupBtns">
+        <button class="cq-group" data-group="1">1</button>
+        <button class="cq-group" data-group="2">2</button>
+        <button class="cq-group" data-group="3">3</button>
+        <button class="cq-group" data-group="4">4</button>
+        <span class="cq-group-hint" data-i18n="groupHint">Ctrl+1-4 assign, 1-4 recall</span>
+      </div>
+      <button class="cq-btn ghost" id="cqHotkeyBtn" style="margin-top:8px;" data-i18n="hotkeys">Hotkeys</button>
+    </div>
+    <div class="cq-side-sec hidden" id="cqBldgPanel"><h3 id="cqBldgPanelTitle">Building</h3>
+      <div id="cqBldgPanelBody"></div>
+      <div class="cq-row">
+        <button class="cq-btn secondary" id="cqBldgRepair" data-i18n="bldRepair">Repair</button>
+        <button class="cq-btn secondary" id="cqBldgSell" data-i18n="bldSell">Sell</button>
+        <button class="cq-btn secondary" id="cqBldgRally" data-i18n="bldRally">Set rally</button>
+      </div>
+    </div>
     <div class="cq-side-sec"><h3 data-i18n="sideMinimap">MINIMAP</h3><div class="cq-minimap" id="cqMinimap"></div></div>
   </aside>
   <div class="cq-side-backdrop hidden" id="cqSideBackdrop"></div>
   </div>
 </section>
+
+<div class="cq-modal hidden" id="cqHotkeyModal"><div class="cq-modal-card"><div class="cq-row between"><h2 data-i18n="hotkeys">Hotkeys</h2><button class="cq-btn ghost" id="cqHotkeyClose" data-i18n="close">Close</button></div><div id="cqHotkeyBody"></div></div></div>
 
 <!-- ================= ONLINE ================= -->
 <section id="cqView-online" class="cq-view cq-hidden-view">
@@ -861,13 +1020,13 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
 <div id="cqToast"></div>
 <script>
 'use strict';
-/* ================= NES:Conquest v1.2.0 ================= */
-const APP_VERSION = '1.2.0';
+/* ================= NES:Conquest v1.3.0 ================= */
+const APP_VERSION = '1.3.0';
 const TERMS_VERSION = '1.0';
-const MAINTENANCE = false; /* set true to show the maintenance screen, false for live */
+const MAINTENANCE = true; /* set true to show the maintenance screen, false for live */
 const WHATS_NEW = { '1.0.0': ['A brand new grand strategy game: pick a faction, take the map, rule it all.'], '1.0.1': ['Opening cutscene plays once on first run. Replay it anytime from Settings.'], '1.1.0': ['Opening cutscene plays once on first run (replayable from Settings).', 'Hand-drawn maps with real terrain.', 'Drawn forces and unit sprites.', 'New drawn logos for every function.', 'Touch and pointer inputs reworked and verified.'],
-    '1.2.0': ['Full How to Play guide.', 'Terrain that really works (defense, rivers, deserts).', 'Marching troops, tanks, planes, carriers, animated water and strike animations.', 'Faction logos from the cutscene.', 'Compact toolbar HUD.', 'New Repair, Shield, Mine, and Troop actions.', 'Walker Tank: a four-legged siege walker that ignores rough terrain.', 'Mining machines that harvest Steel, Fuel, and Tericium from your deposits.', 'Two new maps, Ember Wastes and Iron Coast, plus the big Grand Campaign map with 60 or more territories.', 'Command and Conquer style interface: command sidebar, minimap, and a top resource bar.', 'New troop types: Rifle, Grenadier, Artillery, Sniper, and Heavy Armor.', 'Medics that heal your garrison over time, and a piloted Bomber with heavy damage.', 'Your Command HQ base is drawn on the map at your capital, with tappable buildings that match your upgrades.', 'Destroy the HQ to win: capitals have health, attacks chip it, and losing your HQ ends your campaign.', 'Weather and a day and night cycle: rain slows marches, storms ground planes, fog costs extra energy, and night favors defenders.', 'Neutral outposts can be conquered: Barracks, War Factory, Refinery, and Ore Mines work for whoever holds their land.', 'A map legend shows every terrain and outpost at a glance.'] };
-const PATCH_DATES = { '1.0.0': '10 Dec 2026', '1.0.1': '10 Dec 2026', '1.1.0': '10 Dec 2026', '1.2.0': '10 Dec 2026' };
+    '1.2.0': ['Full How to Play guide.', 'Terrain that really works (defense, rivers, deserts).', 'Marching troops, tanks, planes, carriers, animated water and strike animations.', 'Faction logos from the cutscene.', 'Compact toolbar HUD.', 'New Repair, Shield, Mine, and Troop actions.', 'Walker Tank: a four-legged siege walker that ignores rough terrain.', 'Mining machines that harvest Steel, Fuel, and Tericium from your deposits.', 'Two new maps, Ember Wastes and Iron Coast, plus the big Grand Campaign map with 60 or more territories.', 'Command and Conquer style interface: command sidebar, minimap, and a top resource bar.', 'New troop types: Rifle, Grenadier, Artillery, Sniper, and Heavy Armor.', 'Medics that heal your garrison over time, and a piloted Bomber with heavy damage.', 'Your Command HQ base is drawn on the map at your capital, with tappable buildings that match your upgrades.', 'Destroy the HQ to win: capitals have health, attacks chip it, and losing your HQ ends your campaign.', 'Weather and a day and night cycle: rain slows marches, storms ground planes, fog costs extra energy, and night favors defenders.', 'Neutral outposts can be conquered: Barracks, War Factory, Refinery, and Ore Mines work for whoever holds their land.', 'A map legend shows every terrain and outpost at a glance.'], '1.3.0': ['Real-time base building: place Power Plants, Barracks, War Factories, Refineries, Airfields and Turrets around a Construction Yard.', 'Power matters: low power slows production and shuts Turrets down.', 'Classic RTS controls: select units, right-click to order, control groups, hotkeys, and Shift order queueing.', 'Fog of war: the map starts dark and only what you have seen stays lit.', 'Harvester economy: harvesters drive out to ore fields and haul Gold back to the Refinery.', 'Production queues with rally points, and units that gain veterancy stars for kills.', 'Difficulty choice: Easy, Normal, Hard. The AI builds a real base and attacks in waves.', 'Tericium orbital strike: a top-tier superweapon with a warning and a big blast.', 'Real image assets: detailed terrain tiles, unit and building sprites, and explosion frames.', 'Sidebar polish: power bar, radar pings, repair and sell buttons, and unit voice barks.', 'Graphics polish: explosion frames, muzzle flashes, dust trails, smoke and fire on damaged buildings, and day and night lighting over the real sprites.'] };
+const PATCH_DATES = { '1.0.0': '10 Dec 2026', '1.0.1': '10 Dec 2026', '1.1.0': '10 Dec 2026', '1.2.0': '10 Dec 2026', '1.3.0': '10 Dec 2026' };
 
 /* ---------- Core ---------- */
 const Core = (() => {
@@ -979,6 +1138,9 @@ const Icons = (() => {
       troop: '<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c0-4 3.3-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/><path d="M20 3v6M17 6h6"/>',
       harvester: '<rect x="3" y="14" width="10" height="6" rx="1.5"/><path d="M13 16h5l3 3M8 14V8l3-3 3 3v6"/><circle cx="7" cy="21" r="1.5"/><circle cx="11" cy="21" r="1.5"/>',
       medic: '<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M9 8V5h6v3"/><path d="M12 11v5M9.5 13.5h5"/>',
+      plant: '<path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5z"/><path d="M3 21h18"/>',
+      turret: '<rect x="7" y="12" width="10" height="9" rx="1"/><circle cx="12" cy="11" r="3.5"/><path d="M12 8V2"/><path d="M4 21h16"/>',
+      orbital: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="18" r="1.6"/>',
       bomber: '<path d="M2 12l5-1 1-4h2l1 4 7 1-3 2H9l-1 4H6l1-4H3z"/><circle cx="10" cy="20" r="1.5"/><circle cx="15" cy="20" r="1.5"/>',
       howto: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><path d="M9 7.5h6M9 11h6"/>',
       walker: '<rect x="7" y="7" width="10" height="5" rx="1.5"/><path d="M10 4h4v3h-4z"/><path d="M14 9.5H19"/><path d="M8 12l-3 5M8 12l-4 2M16 12l3 5M16 12l4 2"/>',
@@ -1010,6 +1172,47 @@ const Icons = (() => {
 })();
 
 /* ---------- i18n ---------- */
+/* ---------- Assets (real PNG files in assets/, PIL-generated, RGBA) ---------- */
+const Assets = (() => {
+  const LIST = [
+    'tile-grass', 'tile-forest', 'tile-mountain', 'tile-desert', 'tile-water', 'tile-river', 'tile-coast', 'tile-industrial', 'tile-oil', 'tile-tericium',
+    'unit-infantry', 'unit-rifle', 'unit-grenadier', 'unit-sniper', 'unit-medic', 'unit-heavy', 'unit-artillery', 'unit-tank', 'unit-teri-tank', 'unit-walker', 'unit-ship', 'unit-plane', 'unit-bomber', 'unit-harvester', 'unit-miner',
+    'bldg-yard', 'bldg-plant', 'bldg-barracks', 'bldg-factory', 'bldg-refinery', 'bldg-airfield', 'bldg-turret', 'bldg-command',
+    'emblem-eagle', 'emblem-anchor', 'emblem-leaf', 'emblem-sun', 'emblem-bat',
+    'boom-0', 'boom-1', 'boom-2', 'boom-3'
+  ];
+  const ok = {}, failed = [];
+  let done = false;
+  function url(name) { return 'assets/' + name + '.png'; }
+  function loadOne(name) {
+    return new Promise(res => {
+      let settled = false;
+      const finish = good => { if (settled) return; settled = true; ok[name] = good; if (!good) failed.push(name); res(good); };
+      try {
+        const im = new Image();
+        im.onload = () => finish(true);
+        im.onerror = () => finish(false);
+        im.src = url(name);
+        setTimeout(() => finish(false), 900);
+      } catch (e) { finish(false); }
+    });
+  }
+  async function load() {
+    if (done) return ok;
+    const cap = new Promise(res => setTimeout(() => res(false), 2500));
+    await Promise.race([Promise.all(LIST.map(loadOne)), cap]);
+    done = true;
+    return ok;
+  }
+  function isOk(name) { return !!ok[name]; }
+  function img(name, size, cls) {
+    if (!ok[name]) return '';
+    return '<img src="' + url(name) + '" width="' + size + '" height="' + size + '" alt="" draggable="false"' + (cls ? ' class="' + cls + '"' : '') + '>';
+  }
+  function bg(name) { return ok[name] ? 'url(' + url(name) + ')' : ''; }
+  return { LIST, load, url, isOk, img, bg, get failed() { return failed.slice(); }, get done() { return done; } };
+})();
+
 const I18N = {
   en: {
     bootSub: 'Grand strategy. Your map. Your move.', hdrSub: 'Grand Strategy',
@@ -1088,9 +1291,9 @@ const I18N = {
     teriLore: 'Tericium is a fictional crystal found only in this war. No army knew it existed before the first shells cracked the deep rock. It powers the strongest weapons of the war.',
     howtoOpen: 'Read the full guide',
     howtoGoal: 'The goal',
-    howtoGoalText: 'Conquer the whole map, or hold 80% or more of it for 15 seconds to win by Domination. Or destroy every enemy HQ: an attack on a capital also deals half its strength as damage to its HQ, even if the attack fails. Air Strikes deal 15 HQ damage and Bombers deal 25. When an HQ reaches 0, that faction is eliminated and its lands turn neutral. If your HQ falls, you lose. Your HQ has 100 health plus 20 per Command Center level, and it slowly repairs itself. If you lose your last land, the campaign ends. Six maps to fight on: Archipelago, Continental, World, Ember Wastes, Iron Coast, and the big Grand Campaign. The new actions, units, HQ battles, outposts, and weather are bot matches only.',
+    howtoGoalText: 'Conquer the whole map, or hold 80% or more of it for 15 seconds to win by Domination. Or destroy every enemy HQ: an attack on a capital also deals half its strength as damage to its HQ, even if the attack fails. Air Strikes deal 15 HQ damage and Bombers deal 25. When an HQ reaches 0, that faction is eliminated and its lands turn neutral. If your HQ falls, you lose. Your HQ has 100 health plus 20 per Command Center level, and it slowly repairs itself. If you lose your last land, the campaign ends. Six maps to fight on: Archipelago, Continental, World, Ember Wastes, Iron Coast, and the big Grand Campaign. Base building, power, fog of war, harvesters, queues, veterancy, orbital strikes, difficulty, and the new actions, units, HQ battles, outposts, and weather are bot matches only.',
     howtoControls: 'Controls',
-    howtoControlsText: 'Touch: drag from one of your lands to a neighbour to attack. Drag across your own lands first to send a joint attack. Drag on water or empty space to move the map. Pinch to zoom. Double-tap empty space to go back to your capital. Tap a land to select it, then tap a neighbour to attack. Desktop: click and drag to attack, scroll to zoom, right-drag to move the map, keys 1 to 4 set how many troops to send. The Command panel on the right holds your units and tactics, and the Send bar sets how many troops an attack sends. The minimap shows the whole map; tap it to jump the view there. On a phone, tap COMMAND to open the panel.',
+    howtoControlsText: 'Touch: drag from one of your lands to a neighbour to attack. Drag across your own lands first to send a joint attack. Drag on water or empty space to move the map. Pinch to zoom. Double-tap empty space to go back to your capital. Tap a land to select it, then tap a neighbour to attack. Tap one of your units to select it, then tap a land to move there or tap an enemy to attack. Desktop: click and drag to attack, scroll to zoom, right-drag to move the map. Drag a box with the mouse to select many units. Right-click to order selected units: an enemy land means attack, any other land means move. Keys 1 to 4 recall control groups, Ctrl+1 to 4 assigns the selected units to a group. A attacks, M moves, S stops, P patrols, G guards, H jumps to the next idle harvester, Ctrl+A selects your whole army, Tab cycles the sidebar tabs, Q to T build or train from the active tab, arrow keys move the camera, F1 shows all hotkeys. The Command panel on the right holds your buildings, units and tactics, and the Send bar sets how many troops an attack sends. The minimap shows the whole map; tap it to jump the view there. On a phone, tap COMMAND to open the panel.',
     howtoTerrain: 'Terrain that really works',
     howtoTerrainIntro: 'Every land has a terrain. It changes the fight for you and for the AI, the same for everyone. The map shows the terrain on each land.',
     howtoResources: 'Resources',
@@ -1129,7 +1332,37 @@ const I18N = {
     abWalker: 'Walker', walkerArmed: 'Walker Tank ready. Your next attack sends the walker.', botOnly: 'Bot only', botOnlyMsg: 'Bot matches only. This is not available online.',
     sqRifle: 'Rifle', sqGrenadier: 'Grenadier', sqArtillery: 'Artillery', sqSniper: 'Sniper', sqHeavy: 'Heavy Armor', squadArmed: 'Squad ready. Your next attack sends it.', needBarracks: 'Build the Barracks to level 1 first.', sideTroops: 'TROOPS',
     noTeri: 'Not enough Tericium.', teriArmor: 'Tericium-armored Tank Division',
-    teriDeposit: 'Tericium deposit. Hold it to mine Tericium.'
+    teriDeposit: 'Tericium deposit. Hold it to mine Tericium.',
+    hvToField: 'Going to ore', hvHarvest: 'Harvesting', hvToRef: 'Returning', hvDeposit: 'Depositing', hvIdle: 'Idle',
+    bldDone: 'Building finished', orbWarn: 'Orbital strike incoming!', underAttack: 'You are under attack!',
+    bld_plant: 'Power Plant', bld_barracks: 'Barracks', bld_factory: 'War Factory', bld_refinery: 'Refinery', bld_airfield: 'Airfield', bld_turret: 'Turret', bld_yard: 'Construction Yard',
+    sidePower: 'POWER', lowPowerWarn: 'Low power: production runs at half speed, turrets offline.',
+    tabBuildings: 'Buildings', tabInfantry: 'Infantry', tabVehicles: 'Vehicles', tabAircraft: 'Aircraft', sideBuildings: 'BUILDINGS',
+    bldPlant: 'Power Plant', bldBarracks: 'Barracks', bldFactory: 'War Factory', bldRefinery: 'Refinery', bldAirfield: 'Airfield', bldTurret: 'Turret', bldYard: 'Construction Yard',
+    bldHint: 'Tap a building, then tap one of your lands to place it. Green means the spot works.',
+    queueTitle: 'PRODUCTION QUEUE', queueEmpty: 'Queue is empty.',
+    qHeavy: 'Heavy Armor', qArtillery: 'Artillery', qTank: 'Tank', qWalker: 'Walker Tank', qHarvester: 'Harvester', qRifle: 'Rifle Unit', qGrenadier: 'Grenadier Unit', qSniper: 'Sniper Unit', qMedic: 'Medic Unit',
+    abOrbital: 'Orbital Strike',
+    sideCommandBar: 'COMMANDS', cmdAttack: 'Attack', cmdMove: 'Move', cmdStop: 'Stop', cmdPatrol: 'Patrol', cmdGuard: 'Guard',
+    groupHint: 'Ctrl+1-4 assign, 1-4 recall', hotkeys: 'Hotkeys', close: 'Close',
+    bldRepair: 'Repair', bldSell: 'Sell', bldRally: 'Set rally', bldStarted: 'Construction started', bldPlaceHint: 'Tap one of your lands to place the building. Esc to cancel.', orbPick: 'Tap an enemy land to call the orbital strike.', rallyPick: 'Tap a land to set the rally point.', rallySet: 'Rally point set.', groupSet: 'Group assigned to',
+    queueFull: 'The queue is full (5 max).', needBuilding: 'You need the right building first.', bldOccupied: 'That land already has a building.', notYours: 'That is not yours.', badCell: 'You cannot build there.', fullHp: 'Already at full health.',
+    barkSelect: 'Yes sir', barkMove: 'Moving out', barkAttack: 'Attacking', barkStop: 'Holding position', barkPatrol: 'Patrolling', barkGuard: 'Guarding',
+    noIdleHarvester: 'No idle harvester.',
+    power: 'Power', building: 'Building',
+    hkGroups: 'Recall control group 1-4', hkGroupsSet: 'Assign selected units to group', hkAttack: 'Attack command', hkMove: 'Move command', hkStop: 'Stop command', hkPatrol: 'Patrol command', hkGuard: 'Guard command', hkHarvester: 'Jump to next idle harvester', hkArmy: 'Select all of your army', hkTab: 'Cycle sidebar tabs', hkBuild: 'Build or train with the active tab', hkCamera: 'Move the camera', hkShift: 'Queue orders in a row', hkDouble: 'Select all units of that type', hkRight: 'Order selected units (move or attack)', hkEsc: 'Deselect and cancel', hkHelp: 'Open this help',
+    diffTitle: 'Difficulty', diffEasy: 'Easy', diffNormal: 'Normal', diffHard: 'Hard',
+    diffEasyText: 'Slower AI, fewer waves.', diffNormalText: 'A fair fight.', diffHardText: 'Fast AI, big waves, orbital strikes.',
+    howtoBase: 'Base building', howtoBaseText: 'Every capital starts with a Construction Yard. Open the Buildings tab and pick a building, then tap one of your lands to place it. Power Plant: 50 Gold, 12 seconds, makes 100 power. Barracks: 80 Gold and 20 Steel, 15 seconds, trains infantry. War Factory: 100 Gold and 60 Steel, 20 seconds, builds vehicles. Refinery: 120 Gold and 40 Steel, 18 seconds, harvesters bring ore here. Airfield: 90 Gold and 50 Steel, 18 seconds. Turret: 60 Gold and 40 Steel, 10 seconds, a defense gun that shoots nearby enemies. A building under construction shows a progress bar. Tap one of your buildings to repair it for 20 Gold or sell it back for half its cost. The Construction Yard cannot be sold. Your HQ hub upgrades still apply to the buildings you place.',
+    howtoPower: 'Power', howtoPowerText: 'Power Plants make power and every other building uses it. The power bar in the command panel shows power made against power used. When you use more than you make, you are in low power: all production runs at half speed and Turrets go offline. Build more Power Plants before you build more.',
+    howtoFog: 'Fog of war', howtoFogText: 'The map starts dark. You only see what your lands, units and buildings can see. Land you have seen before stays dim on the map, land you never saw stays black. The minimap shows only what you have explored. Enemies appear only when you see them, and the AI plays by the same rules.',
+    howtoHarvest: 'Harvesters and ore', howtoHarvestText: 'Ore fields sit on the map with a number showing how much ore is left. Build a Refinery, then train a Harvester from the Vehicles tab. The harvester drives out to the nearest ore field, collects 25 ore, drives back to the Refinery and deposits it as Gold. Each load takes 4 seconds to dig and 1 second to unload. Ore fields run out, so send harvesters to the next field. Your old mining machines still work on Industrial, Oil and Tericium lands.',
+    howtoQueue: 'Production queues and rally', howtoQueueText: 'Each Barracks, War Factory and Refinery trains its own units. Tap a unit button to queue it, up to 5 at a time. The queue shows a progress bar for each unit. Tap the x on a queued unit to cancel it and get a full refund. Tap one of your production buildings, then Set rally, then tap a land: new units walk there as soon as they are ready.',
+    howtoVet: 'Veterancy', howtoVetText: 'Units gain a star for kills. 3 kills makes a veteran, 10 kills makes an elite. Veterans deal 15 percent more damage and fire 10 percent faster. Elites deal 30 percent more damage and fire 20 percent faster. Stars show above the unit. AI units gain veterancy by the same rules.',
+    howtoOrbital: 'Orbital strike', howtoOrbitalText: 'The top-tier superweapon. It costs 10 Tericium and takes 120 seconds to recharge. Tap Orbital Strike in the Aircraft tab, then tap an enemy land. A red warning ring shows for 3 seconds, then the blast hits everything within one land of the target: 60 troop damage and 80 building damage, and 40 HQ damage to a capital. On Hard, the AI can call the same strike on you.',
+    howtoDiff: 'Difficulty', howtoDiffText: 'Pick your difficulty before the match starts. Easy: the AI builds slowly and attacks in small waves. Normal: a fair fight. Hard: the AI builds fast, attacks in big waves, and can call orbital strikes. Every faction keeps its own style at every difficulty.',
+    howtoHotkeys: 'Hotkeys and controls', howtoHotkeysText: 'Press F1 in a match, or tap Hotkeys in the Commands panel, for the full list. The short version: 1 to 4 recall control groups, Ctrl+1 to 4 assign them, A attack, M move, S stop, P patrol, G guard, H next idle harvester, Ctrl+A select your whole army, Tab cycle tabs, Q to T build or train, arrow keys move the camera, Shift with an order queues it after the current one, double-click a unit selects all of that type, right-click orders selected units.',
+    howtoInspired: 'A note on the game', howtoInspiredText: 'NES:Conquest is inspired by classic real-time strategy games like Command and Conquer. All art, names, music and sounds here are original work made for this game.'
   },
   my: {
     bootSub: 'မဟာဗျူဟာ။ သင့်မြေ။ သင့်အလှည့်။', hdrSub: 'မဟာဗျူဟာ',
@@ -1208,9 +1441,9 @@ const I18N = {
     teriLore: 'Tericium သည် ဤစစ်ပွဲတွင်သာ တွေ့ရသော စိတ်ကူးယဉ် ကျောက်ဖြစ်သည်။ ပထမဆုံး ဗုံးများ နက်ရှိုင်းသော ကျောက်ကို ခွဲလိုက်ချိန်အထိ မည်သည့်တပ်ကမှ ၎င်းရှိကြောင်း မသိခဲ့ပါ။ စစ်ပွဲ၏ အစွမ်းထက်ဆုံး လက်နက်များကို ၎င်းက စွမ်းအားပေးသည်။',
     howtoOpen: 'လမ်းညွှန်အပြည့်အစုံ ဖတ်ရန်',
     howtoGoal: 'ရည်မှန်းချက်',
-    howtoGoalText: 'မြေပုံတစ်ခုလုံးကို သိမ်းပိုက်ပါ၊ သို့မဟုတ် 80% သို့မဟုတ် ထို့ထက်ပိုပြီး 15 စက္ကန့်ကြာ ထိန်းထားပြီး Domination ဖြင့် အနိုင်ရပါ။ သို့မဟုတ် ရန်သူ့ HQ အားလုံးကို ဖျက်ဆီးပါ- မြို့တော်ကို တိုက်ခိုက်လျှင် တိုက်ခိုက်မှု အား၏ တစ်ဝက်ကို HQ ထိခိုက်မှုအဖြစ် ပါ ပေးသည်၊ တိုက်ခိုက်မှု မအောင်မြင်လျှင်လည်း ပေးသည်။ Air Strike က HQ ထိခိုက်မှု 15 ပေးပြီး Bomber က 25 ပေးသည်။ HQ 0 ရောက်လျှင် ထိုအဖွဲ့ ဖယ်ရှားခံရပြီး ၎င်း၏မြေများ ကြားနေဖြစ်သွားသည်။ သင့် HQ ကျဆုံးလျှင် သင် ရှုံးသည်။ သင့် HQ တွင် ကျန်းမာရေး 100 နှင့် Command Center တစ်အဆင့်လျှင် 20 ရှိပြီး တဖြည်းဖြည်း ပြန်လည်ပြုပြင်သည်။ နောက်ဆုံး မြေတစ်ကွက် ဆုံးရှုံးလျှင် ပွဲပြီးဆုံးသည်။ မြေပုံ 6 ခု ရှိသည်: Archipelago၊ Continental၊ World၊ Ember Wastes၊ Iron Coast နှင့် Grand Campaign အကြီးစား။ အသစ်များသည် bot ပြဲများတွင်သာ ရနိုင်သည်။',
+    howtoGoalText: 'မြေပုံတစ်ခုလုံးကို သိမ်းပိုက်ပါ၊ သို့မဟုတ် 80% သို့မဟုတ် ထို့ထက်ပိုပြီး 15 စက္ကန့်ကြာ ထိန်းထားပြီး Domination ဖြင့် အနိုင်ရပါ။ သို့မဟုတ် ရန်သူ့ HQ အားလုံးကို ဖျက်ဆီးပါ- မြို့တော်ကို တိုက်ခိုက်လျှင် တိုက်ခိုက်မှု အား၏ တစ်ဝက်ကို HQ ထိခိုက်မှုအဖြစ် ပါ ပေးသည်၊ တိုက်ခိုက်မှု မအောင်မြင်လျှင်လည်း ပေးသည်။ Air Strike က HQ ထိခိုက်မှု 15 ပေးပြီး Bomber က 25 ပေးသည်။ HQ 0 ရောက်လျှင် ထိုအဖွဲ့ ဖယ်ရှားခံရပြီး ၎င်း၏မြေများ ကြားနေဖြစ်သွားသည်။ သင့် HQ ကျဆုံးလျှင် သင် ရှုံးသည်။ သင့် HQ တွင် ကျန်းမာရေး 100 နှင့် Command Center တစ်အဆင့်လျှင် 20 ရှိပြီး တဖြည်းဖြည်း ပြန်လည်ပြုပြင်သည်။ နောက်ဆုံး မြေတစ်ကွက် ဆုံးရှုံးလျှင် ပွဲပြီးဆုံးသည်။ မြေပုံ 6 ခု ရှိသည်: Archipelago၊ Continental၊ World၊ Ember Wastes၊ Iron Coast နှင့် Grand Campaign အကြီးစား။ အခြေစိုက်စခန်း ဆောက်ခြင်း၊ power၊ စစ်မြေပြင် မြူခိုး၊ harvester များ၊ တန်းစီများ၊ အတွေ့အကြုံ၊ orbital strike များ၊ အခက်အခဲနှင့် အသစ်များသည် bot ပြဲများတွင်သာ ရနိုင်သည်။',
     howtoControls: 'ထိန်းချုပ်နည်း',
-    howtoControlsText: 'ထိတွေ့: သင့်မြေတစ်ခုမှ အိမ်နီးချင်းမြေသို့ ဆွဲပြီး တိုက်ခိုက်ပါ။ သင့်မြေများပေါ်တွင် အရင် ဆွဲပြီး ပူးတွဲတိုက်ခိုက်မှု ပို့ပါ။ ရေ သို့မဟုတ် လွတ်နေသော နေရာကို ဆွဲပြီး မြေပုံကို ရွှေ့ပါ။ နှစ်ချောင်းဖြင့် ဆွဲချုံ့၍ ချဲ့နိုင်သည်။ လွတ်နေသော နေရာကို နှစ်ချက် နှိပ်လျှင် သင့်မြို့တော်သို့ ပြန်သွားသည်။ မြေတစ်ကွက်ကို နှိပ်ပြီး ရွေးပါ၊ ထို့နောက် အိမ်နီးချင်းမြေကို နှိပ်ပြီး တိုက်ခိုက်ပါ။ ကွန်ပျူတာ: ကလစ်နှိပ်ဆွဲပြီး တိုက်ခိုက်ပါ၊ scroll ဖြင့် ချဲ့ပါ၊ ညာဘက် ဆွဲပြီး မြေပုံကို ရွှေ့ပါ၊ ခလုတ် 1 မှ 4 အထိက ပို့မည့် တပ်အရေအတွက် သတ်မှတ်သည်။ ညာဘက်ရှိ Command panel တွင် သင့်ယူနစ်များနှင့် လုပ်ဆောင်ချက်များ ရှိပြီး Send bar က တိုက်ခိုက်မှု ပို့မည့် တပ်အရေအတွက် သတ်မှတ်သည်။ Minimap က မြေပုံတစ်ခုလုံးကို ပြပြီး နှိပ်လျှင် ထိုနေရာသို့ မြင်ကွင်း ခုန်သွားသည်။ ဖုန်းတွင် COMMAND ကို နှိပ်ပြီး panel ကို ဖွင့်ပါ။',
+    howtoControlsText: 'ထိတွေ့: သင့်မြေတစ်ခုမှ အိမ်နီးချင်းမြေသို့ ဆွဲပြီး တိုက်ခိုက်ပါ။ သင့်မြေများပေါ်တွင် အရင် ဆွဲပြီး ပူးတွဲတိုက်ခိုက်မှု ပို့ပါ။ ရေ သို့မဟုတ် လွတ်နေသော နေရာကို ဆွဲပြီး မြေပုံကို ရွှေ့ပါ။ နှစ်ချောင်းဖြင့် ဆွဲချုံ့၍ ချဲ့နိုင်သည်။ လွတ်နေသော နေရာကို နှစ်ချက် နှိပ်လျှင် သင့်မြို့တော်သို့ ပြန်သွားသည်။ မြေတစ်ကွက်ကို နှိပ်ပြီး ရွေးပါ၊ ထို့နောက် အိမ်နီးချင်းမြေကို နှိပ်ပြီး တိုက်ခိုက်ပါ။ သင့်ယူနစ်တစ်ခုကို နှိပ်ပြီး ရွေးပါ၊ ထို့နောက် မြေကို နှိပ်ပြီး ရွှေ့ပါ သို့မဟုတ် ရန်သူကို နှိပ်ပြီး တိုက်ခိုက်ပါ။ ကွန်ပျူတာ: ကလစ်နှိပ်ဆွဲပြီး တိုက်ခိုက်ပါ၊ scroll ဖြင့် ချဲ့ပါ၊ ညာဘက် ဆွဲပြီး မြေပုံကို ရွှေ့ပါ။ မောက်စ်ဖြင့် အကွက်ဆွဲပြီး ယူနစ်များစွာ ရွေးပါ။ ညာဘက် ကလစ်နှိပ်ပြီး ရွေးထားသော ယူနစ်များကို အမိန့်ပေးပါ: ရန်သူ့မြေက တိုက်ခိုက်ခြင်း၊ အခြားမြေက ရွှေ့ခြင်း ဖြစ်သည်။ ခလုတ် 1 မှ 4 အထိက control group ကို ပြန်ခေါ်သည်၊ Ctrl+1 မှ 4 အထိက ရွေးထားသော ယူနစ်များကို group သို့ သတ်မှတ်သည်။ A က တိုက်ခိုက်ခြင်း၊ M က ရွှေ့ခြင်း၊ S က ရပ်ခြင်း၊ P က ကင်းလှည့်ခြင်း၊ G က စောင့်ကြည့်ခြင်း၊ H က နောက်ထပ် idle harvester သို့ ခုန်သည်၊ Ctrl+A က သင့်တပ်တစ်ခုလုံးကို ရွေးသည်၊ Tab က sidebar tab များကို လှည့်သည်၊ Q မှ T အထိက active tab မှ ဆောက်ခြင်း သို့မဟုတ် လေ့ကျင့်ခြင်း၊ မြှားခလုတ်များက ကင်မရာကို ရွှေ့သည်၊ F1 က hotkey အားလုံးကို ပြသည်။ ညာဘက်ရှိ Command panel တွင် သင့်အဆောက်အအုံများ၊ ယူနစ်များနှင့် လုပ်ဆောင်ချက်များ ရှိပြီး Send bar က တိုက်ခိုက်မှု ပို့မည့် တပ်အရေအတွက် သတ်မှတ်သည်။ Minimap က မြေပုံတစ်ခုလုံးကို ပြပြီး နှိပ်လျှင် ထိုနေရာသို့ မြင်ကွင်း ခုန်သွားသည်။ ဖုန်းတွင် COMMAND ကို နှိပ်ပြီး panel ကို ဖွင့်ပါ။',
     howtoTerrain: 'တကယ်အလုပ်လုပ်သော မြေအမျိုးအစား',
     howtoTerrainIntro: 'မြေတိုင်းတွင် မြေအမျိုးအစား ရှိသည်။ ၎င်းသည် သင့်အတွက်ရော AI အတွက်ပါ တိုက်ပွဲကို ပြောင်းလဲပေးသည်၊ အားလုံးအတွက် အတူတူပင်။ မြေပုံတွင် မြေတိုင်းပေါ်တွင် မြေအမျိုးအစားကို ပြထားသည်။',
     howtoResources: 'အရင်းအမြစ်များ',
@@ -1249,7 +1482,37 @@ const I18N = {
     abWalker: 'Walker', walkerArmed: 'Walker Tank အဆင်သင့်ဖြစ်ပြီ။ နောက်တိုက်ခိုက်မှုတွင် walker ပို့မည်။', botOnly: 'Bot သာ', botOnlyMsg: 'Bot ပြဲများတွင်သာ ရနိုင်သည်။ Online တွင် မရနိုင်ပါ။',
     sqRifle: 'Rifle', sqGrenadier: 'Grenadier', sqArtillery: 'Artillery', sqSniper: 'Sniper', sqHeavy: 'Heavy Armor', squadArmed: 'Squad အဆင်သင့်ဖြစ်ပြီ။ နောက်တိုက်ခိုက်မှုတွင် ပို့မည်။', needBarracks: 'Barracks ကို level 1 အရင် မြှင့်ပါ။', sideTroops: 'TROOPS',
     noTeri: 'Tericium မလုံလောက်ပါ။', teriArmor: 'Tericium သံချပ်ကာ Tank Division',
-    teriDeposit: 'Tericium deposit။ ကိုင်ထားလျှင် Tericium တူးနိုင်သည်။'
+    teriDeposit: 'Tericium deposit။ ကိုင်ထားလျှင် Tericium တူးနိုင်သည်။',
+    hvToField: 'သတ္တုရိုင်းသို့ သွားနေသည်', hvHarvest: 'တူးဖော်နေသည်', hvToRef: 'ပြန်လာနေသည်', hvDeposit: 'အပ်နှံနေသည်', hvIdle: 'အားလပ်နေသည်',
+    bldDone: 'အဆောက်အအုံ ပြီးစီးပြီ', orbWarn: 'Orbital strike လာနေပြီ!', underAttack: 'သင် တိုက်ခိုက်ခံနေရသည်!',
+    bld_plant: 'Power Plant', bld_barracks: 'Barracks', bld_factory: 'War Factory', bld_refinery: 'Refinery', bld_airfield: 'Airfield', bld_turret: 'Turret', bld_yard: 'Construction Yard',
+    sidePower: 'POWER', lowPowerWarn: 'Power နည်းနေသည်: ထုတ်လုပ်မှု တစ်ဝက် နှေးပြီး turret များ ပိတ်နေသည်။',
+    tabBuildings: 'အဆောက်အအုံများ', tabInfantry: 'ခြေလျင်', tabVehicles: 'ယာဉ်များ', tabAircraft: 'လေယာဉ်', sideBuildings: 'အဆောက်အအုံများ',
+    bldPlant: 'Power Plant', bldBarracks: 'Barracks', bldFactory: 'War Factory', bldRefinery: 'Refinery', bldAirfield: 'Airfield', bldTurret: 'Turret', bldYard: 'Construction Yard',
+    bldHint: 'အဆောက်အအုံ တစ်ခုကို နှိပ်ပြီး သင့်မြေတစ်ကွက်ကို နှိပ်ပြီး ချထားပါ။ အစိမ်းရောင်က ထိုနေရာ ရကြောင်း ပြသည်။',
+    queueTitle: 'ထုတ်လုပ်မှု တန်းစီ', queueEmpty: 'တန်းစီ ဗလာဖြစ်နေသည်။',
+    qHeavy: 'Heavy Armor', qArtillery: 'Artillery', qTank: 'Tank', qWalker: 'Walker Tank', qHarvester: 'Harvester', qRifle: 'Rifle Unit', qGrenadier: 'Grenadier Unit', qSniper: 'Sniper Unit', qMedic: 'Medic Unit',
+    abOrbital: 'Orbital Strike',
+    sideCommandBar: 'အမိန့်များ', cmdAttack: 'တိုက်ခိုက်ပါ', cmdMove: 'ရွှေ့ပါ', cmdStop: 'ရပ်ပါ', cmdPatrol: 'ကင်းလှည့်ပါ', cmdGuard: 'စောင့်ကြည့်ပါ',
+    groupHint: 'Ctrl+1-4 သတ်မှတ်သည်၊ 1-4 ပြန်ခေါ်သည်', hotkeys: 'Hotkey များ', close: 'ပိတ်ရန်',
+    bldRepair: 'ပြင်ဆင်ရန်', bldSell: 'ရောင်းရန်', bldRally: 'Rally သတ်မှတ်ရန်', bldStarted: 'ဆောက်လုပ်မှု စတင်ပြီ', bldPlaceHint: 'အဆောက်အအုံ ချရန် သင့်မြေတစ်ကွက်ကို နှိပ်ပါ။ ပယ်ဖျက်ရန် Esc နှိပ်ပါ။', orbPick: 'Orbital strike ခေါ်ရန် ရန်သူ့မြေကို နှိပ်ပါ။', rallyPick: 'Rally point သတ်မှတ်ရန် မြေတစ်ကွက်ကို နှိပ်ပါ။', rallySet: 'Rally point သတ်မှတ်ပြီးပြီ။', groupSet: 'Group သို့ သတ်မှတ်ပြီးပြီ',
+    queueFull: 'တန်းစီ ပြည့်နေသည် (အများဆုံး 5 ခု)။', needBuilding: 'မှန်ကန်သော အဆောက်အအုံ အရင် လိုအပ်သည်။', bldOccupied: 'ထိုမြေတွင် အဆောက်အအုံ ရှိနှင့်ပြီးဖြစ်သည်။', notYours: 'ထိုနေရာက သင့်ဟာ မဟုတ်ပါ။', badCell: 'ထိုနေရာတွင် ဆောက်၍ မရပါ။', fullHp: 'ကျန်းမာရေး အပြည့်ရှိနှင့်ပြီးဖြစ်သည်။',
+    barkSelect: 'ဟုတ်ကဲ့', barkMove: 'ထွက်ခွာနေပြီ', barkAttack: 'တိုက်ခိုက်နေပြီ', barkStop: 'နေရာတွင် ရပ်နေသည်', barkPatrol: 'ကင်းလှည့်နေသည်', barkGuard: 'စောင့်ကြည့်နေသည်',
+    noIdleHarvester: 'Idle harvester မရှိပါ။',
+    power: 'Power', building: 'အဆောက်အအုံ',
+    hkGroups: 'Control group 1-4 ကို ပြန်ခေါ်သည်', hkGroupsSet: 'ရွေးထားသော ယူနစ်များကို group သို့ သတ်မှတ်သည်', hkAttack: 'တိုက်ခိုက်ခြင်း အမိန့်', hkMove: 'ရွှေ့ခြင်း အမိန့်', hkStop: 'ရပ်ခြင်း အမိန့်', hkPatrol: 'ကင်းလှည့်ခြင်း အမိန့်', hkGuard: 'စောင့်ကြည့်ခြင်း အမိန့်', hkHarvester: 'နောက်ထပ် idle harvester သို့ ခုန်သည်', hkArmy: 'သင့်တပ်တစ်ခုလုံးကို ရွေးသည်', hkTab: 'Sidebar tab များကို လှည့်သည်', hkBuild: 'Active tab မှ ဆောက်ခြင်း သို့မဟုတ် လေ့ကျင့်ခြင်း', hkCamera: 'ကင်မရာကို ရွှေ့သည်', hkShift: 'အမိန့်များကို တန်းစီသည်', hkDouble: 'ထိုအမျိုးအစား ယူနစ်အားလုံးကို ရွေးသည်', hkRight: 'ရွေးထားသော ယူနစ်များကို အမိန့်ပေးသည် (ရွှေ့ခြင်း သို့မဟုတ် တိုက်ခိုက်ခြင်း)', hkEsc: 'ရွေးချယ်မှုကို ပယ်ဖျက်ပြီး ပယ်ဖျက်သည်', hkHelp: 'ဤအကူအညီကို ဖွင့်သည်',
+    diffTitle: 'အခက်အခဲ', diffEasy: 'လွယ်ကူသည်', diffNormal: 'ပုံမှန်', diffHard: 'ခက်ခဲသည်',
+    diffEasyText: 'AI နှေးကွေးသည်၊ လှိုင်းနည်းသည်။', diffNormalText: 'တရားမျှတသော တိုက်ပွဲ။', diffHardText: 'AI မြန်သည်၊ လှိုင်းကြီးသည်၊ orbital strike ခေါ်နိုင်သည်။',
+    howtoBase: 'အခြေစိုက်စခန်း ဆောက်ခြင်း', howtoBaseText: 'မြို့တော်တိုင်းတွင် Construction Yard တစ်ခု ပါဝင်သည်။ Buildings tab ကို ဖွင့်ပြီး အဆောက်အအုံ တစ်ခုကို ရွေးပါ၊ ထို့နောက် သင့်မြေတစ်ကွက်ကို နှိပ်ပြီး ချထားပါ။ Power Plant: Gold 50၊ 12 စက္ကန့်၊ power 100 ထုတ်သည်။ Barracks: Gold 80 နှင့် Steel 20၊ 15 စက္ကန့်၊ ခြေလျင်တပ် လေ့ကျင့်သည်။ War Factory: Gold 100 နှင့် Steel 60၊ 20 စက္ကန့်၊ ယာဉ်များ တည်ဆောက်သည်။ Refinery: Gold 120 နှင့် Steel 40၊ 18 စက္ကန့်၊ harvester များက သတ္တုရိုင်းကို ဤနေရာသို့ သယ်လာသည်။ Airfield: Gold 90 နှင့် Steel 50၊ 18 စက္ကန့်။ Turret: Gold 60 နှင့် Steel 40၊ 10 စက္ကန့်၊ အနီးအနားရှိ ရန်သူကို ပစ်သော ကာကွယ်ရေး သေနတ်။ ဆောက်နေသော အဆောက်အအုံတွင် တိုးတက်မှု ဘားပြသည်။ သင့်အဆောက်အအုံတစ်ခုကို နှိပ်ပြီး Gold 20 ဖြင့် ပြင်ပါ သို့မဟုတ် ကုန်ကျစရိတ်၏ တစ်ဝက်ဖြင့် ပြန်ရောင်းပါ။ Construction Yard ကို ရောင်းလို့မရပါ။ သင့် HQ hub upgrade များသည် သင် ချထားသော အဆောက်အအုံများပေါ်တွင် ဆက်လက် သက်ရောက်သည်။',
+    howtoPower: 'Power', howtoPowerText: 'Power Plant များက power ထုတ်ပြီး အခြား အဆောက်အအုံတိုင်းက power သုံးသည်။ Command panel ရှိ power bar က ထုတ်သော power နှင့် သုံးသော power ကို ပြသည်။ သုံးသော power က ထုတ်သော power ထက် များလျှင် low power ဖြစ်သည်: ထုတ်လုပ်မှု အားလုံး တစ်ဝက် နှေးပြီး Turret များ ပိတ်သွားသည်။ အခြား အဆောက်အအုံများ မဆောက်မီ Power Plant များ အရင် ဆောက်ပါ။',
+    howtoFog: 'စစ်မြေပြင် မြူခိုး', howtoFogText: 'မြေပုံက မှောင်မိုက်စွာ စတင်သည်။ သင့်မြေ၊ ယူနစ်နှင့် အဆောက်အအုံများ မြင်နိုင်သည်ကိုသာ မြင်ရသည်။ တစ်ခါ မြင်ဖူးသော မြေက မြေပုံပေါ်တွင် မှိန်မှိန်ကျန်ပြီး တစ်ခါမှ မမြင်ဖူးသော မြေက အနက်ရောင် ကျန်သည်။ Minimap က သင် စူးစမ်းထားသည်ကိုသာ ပြသည်။ ရန်သူများသည် သင် မြင်မှသာ ပေါ်လာပြီး AI ကလည်း အလားတူ စည်းကမ်းများကို လိုက်နာသည်။',
+    howtoHarvest: 'Harvester နှင့် သတ္တုရိုင်း', howtoHarvestText: 'သတ္တုရိုင်းကွင်းများက မြေပုံပေါ်တွင် ကျန်ရှိသော ပမာဏကို ဂဏန်းဖြင့် ပြသည်။ Refinery ဆောက်ပြီး Vehicles tab မှ Harvester လေ့ကျင့်ပါ။ Harvester က အနီးဆုံး သတ္တုရိုင်းကွင်းသို့ မောင်းသွားပြီး သတ္တုရိုင်း 25 ကို စုကာ Refinery သို့ ပြန်မောင်းပြီး Gold အဖြစ် အပ်နှံသည်။ တစ်ဝန်တွင် တူးရန် 4 စက္ကန့်၊ ချရန် 1 စက္ကန့် ကြာသည်။ သတ္တုရိုင်းကွင်းများ ကုန်သွားလျှင် နောက်ကွင်းသို့ harvester ပို့ပါ။ သင့်အဟောင်း သတ္တုတူးစက်များသည် Industrial၊ Oil နှင့် Tericium မြေများတွင် ဆက်လက် အလုပ်လုပ်သည်။',
+    howtoQueue: 'ထုတ်လုပ်မှု တန်းစီနှင့် rally', howtoQueueText: 'Barracks၊ War Factory နှင့် Refinery တစ်ခုစီက သူ့ကိုယ်ပိုင် ယူနစ်များကို လေ့ကျင့်သည်။ ယူနစ် ခလုတ်ကို နှိပ်ပြီး တန်းစီပါ၊ တစ်ကြိမ်လျှင် 5 ခုအထိ ရသည်။ တန်းစီတွင် ယူနစ်တစ်ခုစီအတွက် တိုးတက်မှု ဘားပြသည်။ တန်းစီထားသော ယူနစ်ပေါ်ရှိ x ကို နှိပ်ပြီး ပယ်ဖျက်ကာ အပြည့်အဝ ပြန်အမ်းငွေ ရယူပါ။ သင့်ထုတ်လုပ်မှု အဆောက်အအုံတစ်ခုကို နှိပ်ပြီး Set rally၊ ထို့နောက် မြေတစ်ကွက်ကို နှိပ်ပါ: ယူနစ်အသစ်များ အဆင်သင့်ဖြစ်လျှင် ထိုနေရာသို့ လမ်းလျှောက်သွားမည်။',
+    howtoVet: 'အတွေ့အကြုံ', howtoVetText: 'ယူနစ်များက သတ်ဖြတ်မှုအတွက် ကြယ်တစ်ပွင့် ရသည်။ 3 ကြိမ် သတ်လျှင် veteran၊ 10 ကြိမ် သတ်လျှင် elite ဖြစ်သည်။ Veteran များက ထိခိုက်မှု 15% ပိုများပြီး 10% ပိုမြန်စွာ ပစ်သည်။ Elite များက ထိခိုက်မှု 30% ပိုများပြီး 20% ပိုမြန်စွာ ပစ်သည်။ ကြယ်များကို ယူနစ်အထက်တွင် ပြသည်။ AI ယူနစ်များလည်း အလားတူ စည်းကမ်းများဖြင့် အတွေ့အကြုံ ရသည်။',
+    howtoOrbital: 'Orbital strike', howtoOrbitalText: 'အမြင့်ဆုံး လက်နက်။ Tericium 10 ကုန်ပြီး ပြန်လည်အားဖြည့်ရန် 120 စက္ကန့် ကြာသည်။ Aircraft tab ရှိ Orbital Strike ကို နှိပ်ပြီး ရန်သူ့မြေကို နှိပ်ပါ။ အနီရောင် သတိပေးကွင်း 3 စက္ကန့် ပြပြီးနောက် ပေါက်ကွဲမှုက ပစ်မှတ်အနီး တစ်မြေအတွင်းရှိ အားလုံးကို ထိသည်: တပ် ထိခိုက်မှု 60၊ အဆောက်အအုံ ထိခိုက်မှု 80၊ မြို့တော်ကို HQ ထိခိုက်မှု 40။ Hard တွင် AI လည်း သင့်ကို အလားတူ တိုက်ခိုက်နိုင်သည်။',
+    howtoDiff: 'အခက်အခဲ', howtoDiffText: 'ပွဲမစမီ အခက်အခဲကို ရွေးပါ။ Easy: AI က နှေးကွေးစွာ ဆောက်ပြီး လှိုင်းငယ်များဖြင့် တိုက်သည်။ Normal: တရားမျှတသော တိုက်ပွဲ။ Hard: AI က မြန်မြန်ဆောက်ပြီး လှိုင်းကြီးများဖြင့် တိုက်ကာ orbital strike ခေါ်နိုင်သည်။ အဖွဲ့တိုင်းက အခက်အခဲတိုင်းတွင် သူ့ကိုယ်ပိုင် ပုံစံကို ထိန်းသိမ်းထားသည်။',
+    howtoHotkeys: 'Hotkey နှင့် ထိန်းချုပ်မှု', howtoHotkeysText: 'ပွဲအတွင်း F1 ကို နှိပ်ပါ၊ သို့မဟုတ် Commands panel ရှိ Hotkeys ကို နှိပ်ပြီး စာရင်းအပြည့်အစုံကို ကြည့်ပါ။ အတိုချုပ်: 1 မှ 4 အထိက control group ကို ပြန်ခေါ်သည်၊ Ctrl+1 မှ 4 အထိက သတ်မှတ်သည်၊ A က တိုက်ခိုက်ခြင်း၊ M က ရွှေ့ခြင်း၊ S က ရပ်ခြင်း၊ P က ကင်းလှည့်ခြင်း၊ G က စောင့်ကြည့်ခြင်း၊ H က နောက်ထပ် idle harvester၊ Ctrl+A က သင့်တပ်တစ်ခုလုံး၊ Tab က tab များကို လှည့်သည်၊ Q မှ T အထိက ဆောက်ခြင်း သို့မဟုတ် လေ့ကျင့်ခြင်း၊ မြှားခလုတ်များက ကင်မရာကို ရွှေ့သည်၊ Shift ဖြင့် အမိန့်ပေးလျှင် လက်ရှိအမိန့်ပြီးနောက် တန်းစီသည်၊ ယူနစ်တစ်ခုကို နှစ်ချက် နှိပ်လျှင် ထိုအမျိုးအစား အားလုံးကို ရွေးသည်၊ ညာဘက် ကလစ်က ရွေးထားသော ယူနစ်များကို အမိန့်ပေးသည်။',
+    howtoInspired: 'ဂိမ်းအကြောင်း မှတ်ချက်', howtoInspiredText: 'NES:Conquest သည် Command and Conquer ကဲ့သို့သော ဂန္တဝင် real-time strategy ဂိမ်းများမှ လှုံ့ဆော်မှုရသည်။ ဤဂိမ်းရှိ ပန်းချီ၊ အမည်များ၊ သီချင်းနှင့် အသံများအားလုံးသည် ဤဂိမ်းအတွက် ဖန်တီးထားသော မူရင်း လက်ရာများ ဖြစ်သည်။'
   }
 };
 let LANG = 'en';
@@ -1295,7 +1558,37 @@ const CQ = {
   HQ_HP_BASE: 100, HQ_HP_LVL: 20, HQ_REGEN: 0.5, HQ_AIR_DMG: 15, HQ_BOMBER_DMG: 25,
   DAY_SECS: 120, NIGHT_DEF: 1.10,
   WEATHER_SECS: 60, WEATHER_RAIN_MARCH: 1.2, WEATHER_FOG_ENERGY: 1,
-  OUTPOST_GEN: 0.08, OUTPOST_SIEGE: 0.10, OUTPOST_HARV: 0.25, OUTPOST_MINE: 0.5
+  OUTPOST_GEN: 0.08, OUTPOST_SIEGE: 0.10, OUTPOST_HARV: 0.25, OUTPOST_MINE: 0.5,
+  /* v1.3.0: real-time base building, power, units, ore, veterancy, superweapon */
+  QUEUE_MAX: 5, POWER_PLANT: 100, LOW_POWER_PROD: 0.5, SELL_REFUND: 0.5,
+  BUILDINGS: {
+    yard: { gold: 0, steel: 0, secs: 0, power: -10, hp: 300, name: 'bldYard' },
+    plant: { gold: 50, steel: 0, secs: 12, power: 100, hp: 150, name: 'bldPlant' },
+    barracks: { gold: 80, steel: 20, secs: 15, power: -20, hp: 200, name: 'bldBarracks' },
+    factory: { gold: 100, steel: 60, secs: 20, power: -30, hp: 250, name: 'bldFactory' },
+    refinery: { gold: 120, steel: 40, secs: 18, power: -25, hp: 220, name: 'bldRefinery' },
+    airfield: { gold: 90, steel: 50, secs: 18, power: -25, hp: 200, name: 'bldAirfield' },
+    turret: { gold: 60, steel: 40, secs: 10, power: -15, hp: 180, name: 'bldTurret' }
+  },
+  UNITS: {
+    rifle: { hp: 40, speed: 1.6, dmg: 6, rate: 1.0, range: 1.6, gold: 20, steel: 0, fuel: 0, secs: 6, at: 'barracks' },
+    grenadier: { hp: 55, speed: 1.3, dmg: 12, rate: 1.6, range: 1.4, gold: 35, steel: 0, fuel: 0, secs: 9, at: 'barracks' },
+    sniper: { hp: 30, speed: 1.5, dmg: 22, rate: 2.2, range: 2.6, gold: 40, steel: 0, fuel: 0, secs: 10, at: 'barracks' },
+    medic: { hp: 35, speed: 1.5, dmg: 0, rate: 1.0, range: 1.8, gold: 30, steel: 0, fuel: 0, secs: 8, at: 'barracks' },
+    heavy: { hp: 110, speed: 1.0, dmg: 10, rate: 1.1, range: 1.5, gold: 30, steel: 40, fuel: 0, secs: 12, at: 'factory' },
+    artillery: { hp: 70, speed: 0.9, dmg: 26, rate: 2.6, range: 3.0, gold: 50, steel: 20, fuel: 0, secs: 14, at: 'factory' },
+    tank: { hp: 160, speed: 1.4, dmg: 18, rate: 1.2, range: 1.8, gold: 40, steel: 60, fuel: 0, secs: 14, at: 'factory' },
+    walker: { hp: 220, speed: 1.1, dmg: 26, rate: 1.4, range: 1.8, gold: 60, steel: 90, fuel: 0, secs: 18, at: 'factory' },
+    harvester: { hp: 90, speed: 1.8, dmg: 0, rate: 1.0, range: 0, gold: 80, steel: 20, fuel: 0, secs: 12, at: 'refinery' }
+  },
+  ORE_AMT: 100, ORE_LOAD: 25, ORE_HARV_SECS: 4, ORE_DEP_SECS: 1,
+  VET_KILLS: [3, 10], VET_DMG: [1.15, 1.30], VET_RATE: [1.10, 1.20],
+  ORB_TERI: 10, ORB_CD: 120, ORB_RADIUS: 1, ORB_TROOP_DMG: 60, ORB_HP_DMG: 80, ORB_WARN: 3,
+  DIFF: {
+    easy: { build: 0.6, wave: 0.6, aggro: 0.5, label: 'diffEasy' },
+    normal: { build: 1, wave: 1, aggro: 1, label: 'diffNormal' },
+    hard: { build: 1.4, wave: 1.5, aggro: 1.3, label: 'diffHard' }
+  },
 };
 /* Terrain effects. def multiplies the garrison defense, gen multiplies troop
    growth, march multiplies how long an attack takes to arrive. */
@@ -1521,6 +1814,7 @@ const Progress = (() => {
       gold: 0, steel: 0, fuel: 0, tericium: 0, xp: 0, wins: 0, losses: 0, matches: 0,
       captures: 0, eliminations: 0, tanks: 0, airstrikes: 0, carriers: 0,
       goldEarned: 0, bestControl: 0, fastWins: 0, dominationWins: 0,
+      unitKills: 0, buildingsBuilt: 0, unitsTrained: 0, harvests: 0, orbitalUsed: 0, hardWins: 0,
       winsByFaction: {}, winsByMap: {}, hq: { barracks: 0, factory: 0, command: 0 },
       missions: {}, missionStreak: 0, lastMissionDate: ''
     };
@@ -1546,7 +1840,7 @@ const Progress = (() => {
   return { get, save, reload, level, rankName };
 })();
 
-/* ---------- Achievements (20 medals, real stats only) ---------- */
+/* ---------- Achievements (27 medals, real stats only) ---------- */
 const Achievements = (() => {
   const MEDAL_COLORS = {
     gold: { a: '#fde68a', b: '#d97706', c: '#92400e' },
@@ -1573,7 +1867,14 @@ const Achievements = (() => {
     { id: 'world-ruler', tier: 'gold', name: 'World Ruler', desc: 'Win on the World map', check: p => (p.winsByMap.world || 0) >= 1, prog: p => [Math.min(p.winsByMap.world || 0, 1), 1] },
     { id: 'island-hopper', tier: 'silver', name: 'Island Hopper', desc: 'Win on Archipelago', check: p => (p.winsByMap.archipelago || 0) >= 1, prog: p => [Math.min(p.winsByMap.archipelago || 0, 1), 1] },
     { id: 'continental-power', tier: 'silver', name: 'Continental Power', desc: 'Win on Continental', check: p => (p.winsByMap.continental || 0) >= 1, prog: p => [Math.min(p.winsByMap.continental || 0, 1), 1] },
-    { id: 'faction-master', tier: 'gold', name: 'Faction Master', desc: 'Win with all 5 factions', check: p => Object.keys(p.winsByFaction || {}).filter(k => p.winsByFaction[k] >= 1).length >= 5, prog: p => [Object.keys(p.winsByFaction || {}).filter(k => p.winsByFaction[k] >= 1).length, 5] }
+    { id: 'faction-master', tier: 'gold', name: 'Faction Master', desc: 'Win with all 5 factions', check: p => Object.keys(p.winsByFaction || {}).filter(k => p.winsByFaction[k] >= 1).length >= 5, prog: p => [Object.keys(p.winsByFaction || {}).filter(k => p.winsByFaction[k] >= 1).length, 5] },
+    { id: 'first-foundations', tier: 'bronze', name: 'First Foundations', desc: 'Place your first building', check: p => (p.buildingsBuilt || 0) >= 1, prog: p => [Math.min(p.buildingsBuilt || 0, 1), 1] },
+    { id: 'base-builder', tier: 'bronze', name: 'Base Builder', desc: 'Place 10 buildings in total', check: p => (p.buildingsBuilt || 0) >= 10, prog: p => [Math.min(p.buildingsBuilt || 0, 10), 10] },
+    { id: 'war-machine', tier: 'silver', name: 'War Machine', desc: 'Train 25 units', check: p => (p.unitsTrained || 0) >= 25, prog: p => [Math.min(p.unitsTrained || 0, 25), 25] },
+    { id: 'ore-baron', tier: 'silver', name: 'Ore Baron', desc: 'Harvest 20 loads of ore', check: p => (p.harvests || 0) >= 20, prog: p => [Math.min(p.harvests || 0, 20), 20] },
+    { id: 'veteran-hunter', tier: 'gold', name: 'Veteran Hunter', desc: 'Destroy 50 enemy units', check: p => (p.unitKills || 0) >= 50, prog: p => [Math.min(p.unitKills || 0, 50), 50] },
+    { id: 'orbital-command', tier: 'gold', name: 'Orbital Command', desc: 'Call 3 orbital strikes', check: p => (p.orbitalUsed || 0) >= 3, prog: p => [Math.min(p.orbitalUsed || 0, 3), 3] },
+    { id: 'hardened-commander', tier: 'silver', name: 'Hardened Commander', desc: 'Win a match on Hard', check: p => (p.hardWins || 0) >= 1, prog: p => [Math.min(p.hardWins || 0, 1), 1] }
   ];
   function medalSVG(medal, unlocked) {
     const c = MEDAL_COLORS[medal.tier];
@@ -1819,7 +2120,8 @@ const Engine = (() => {
         tactics: { repairCd: 0, shieldCd: 0, mineCd: 0, troopCd: 0, harvesterCd: 0, medicCd: 0 } },
       hq: hq || { barracks: 0, factory: 0, command: 0 },
       outposts: { barracks: 0, factory: 0, refinery: 0, mine: 0 },
-      stats: { captures: 0, elims: 0, tanks: 0, airstrikes: 0, carriers: 0, goldEarned: 0 }
+      queues: { barracks: [], factory: [], refinery: [] }, rally: {}, orbitalCd: 0,
+      stats: { captures: 0, elims: 0, tanks: 0, airstrikes: 0, carriers: 0, goldEarned: 0, units: 0, harvests: 0, orbital: 0, buildings: 0 }
     };
   }
   function cellById(state, id) { return state.cells[id]; }
@@ -1912,6 +2214,467 @@ const Engine = (() => {
     cands.slice(0, n).forEach(o => { o.cell.kind = 'tericium'; o.cell.troops = 25; });
     return cands.slice(0, n).length;
   }
+
+  /* ---------- v1.3.0: buildings, power, queues, ore ---------- */
+  function buildingAt(state, cellId) { return state.buildings.find(b => b.cellId === cellId) || null; }
+  function playerBuildings(state, pid) { return state.buildings.filter(b => b.owner === pid); }
+  function buildingCount(state, pid, kind) { return state.buildings.filter(b => b.owner === pid && b.kind === kind && b.built >= 1).length; }
+  function powerCalc(state, pid) {
+    let made = 0, used = 0;
+    playerBuildings(state, pid).forEach(b => {
+      const def = CQ.BUILDINGS[b.kind];
+      if (!def) return;
+      const pw = def.power;
+      if (pw > 0) { if (b.built >= 1) made += pw; }
+      else used += -pw * (b.built >= 1 ? 1 : 0.5);
+    });
+    return { made: made, used: used, low: used > made };
+  }
+  function lowPower(state, pid) { return powerCalc(state, pid).low; }
+  function validateBuild(state, pid, kind, cellId) {
+    const p = state.players.find(x => x.id === pid);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    if (kind === 'yard') return { error: 'badtype' };
+    const def = CQ.BUILDINGS[kind];
+    if (!def) return { error: 'badtype' };
+    const cell = state.cells[cellId];
+    if (!cell || !cell.land) return { error: 'badcell' };
+    if (cell.owner !== pid) return { error: 'notyours' };
+    if (buildingAt(state, cellId)) return { error: 'occupied' };
+    if (cell.capital) return { error: 'occupied' };
+    if (p.gold < def.gold) return { error: 'gold' };
+    if (p.steel < def.steel) return { error: 'steel' };
+    return { ok: true, def: def };
+  }
+  function placeBuilding(state, pid, kind, cellId) {
+    const v = validateBuild(state, pid, kind, cellId);
+    if (!v.ok) return v;
+    const p = state.players.find(x => x.id === pid);
+    p.gold -= v.def.gold; p.steel -= v.def.steel;
+    const b = { id: Core.uid(), owner: pid, kind: kind, cellId: cellId, hp: 10, maxHp: v.def.hp, built: 0, total: v.def.secs };
+    state.buildings.push(b);
+    p.stats.buildings++;
+    state.events.push({ type: 'buildstart', player: pid, kind: kind, cell: cellId });
+    return { ok: true, building: b };
+  }
+  function repairBuilding(state, pid, cellId) {
+    const p = state.players.find(x => x.id === pid);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    const b = buildingAt(state, cellId);
+    if (!b || b.owner !== pid) return { error: 'notyours' };
+    if (b.hp >= b.maxHp) return { error: 'fullhp' };
+    if (p.gold < 20) return { error: 'gold' };
+    p.gold -= 20;
+    b.hp = Math.min(b.maxHp, b.hp + 60);
+    state.events.push({ type: 'repairb', player: pid, cell: cellId });
+    return { ok: true };
+  }
+  function sellBuilding(state, pid, cellId) {
+    const p = state.players.find(x => x.id === pid);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    const b = buildingAt(state, cellId);
+    if (!b || b.owner !== pid) return { error: 'notyours' };
+    if (b.kind === 'yard') return { error: 'badtype' };
+    const def = CQ.BUILDINGS[b.kind];
+    p.gold += Math.floor(def.gold * CQ.SELL_REFUND);
+    p.steel += Math.floor(def.steel * CQ.SELL_REFUND);
+    state.buildings = state.buildings.filter(x => x.id !== b.id);
+    state.events.push({ type: 'sellb', player: pid, cell: cellId });
+    return { ok: true };
+  }
+  function placeOreFields(state, rng) {
+    const cands = state.cells.filter(c => c.land && !c.capital && c.kind !== 'tericium').sort(() => rng() - 0.5);
+    const fields = [];
+    cands.slice(0, 4).forEach(c => fields.push({ cellId: c.id, amt: CQ.ORE_AMT }));
+    return fields;
+  }
+  function oreAt(state, cellId) { return state.oreFields.find(f => f.cellId === cellId) || null; }
+  function queueUnit(state, pid, kind) {
+    const p = state.players.find(x => x.id === pid);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    const u = CQ.UNITS[kind];
+    if (!u) return { error: 'badtype' };
+    const q = p.queues[u.at];
+    if (!q) return { error: 'badtype' };
+    if (q.length >= CQ.QUEUE_MAX) return { error: 'queuefull' };
+    if (buildingCount(state, pid, u.at === 'barracks' ? 'barracks' : u.at === 'factory' ? 'factory' : 'refinery') < 1) return { error: 'needbuilding' };
+    if (p.gold < u.gold) return { error: 'gold' };
+    if (p.steel < u.steel) return { error: 'steel' };
+    if (p.fuel < u.fuel) return { error: 'fuel' };
+    p.gold -= u.gold; p.steel -= u.steel; p.fuel -= u.fuel;
+    q.push({ kind: kind, progress: 0, total: u.secs });
+    return { ok: true };
+  }
+  function cancelQueue(state, pid, at, idx) {
+    const p = state.players.find(x => x.id === pid);
+    if (!p || !p.alive) return { error: 'noplayer' };
+    const q = p.queues[at];
+    if (!q || !q[idx]) return { error: 'badtype' };
+    const u = CQ.UNITS[q[idx].kind];
+    p.gold += u.gold; p.steel += u.steel; p.fuel += u.fuel;
+    q.splice(idx, 1);
+    return { ok: true };
+  }
+  function spawnUnit(state, p, kind, cellId) {
+    const u = CQ.UNITS[kind];
+    const cell = state.cells[cellId];
+    const unit = { id: Core.uid(), owner: p.id, kind: kind, cx: cell ? cell.x : 0, cy: cell ? cell.y : 0, hp: u.hp, maxHp: u.hp, kills: 0, vet: 0, order: null, queue: [], path: [], fireCd: 0, state: 'idle', carry: 0, field: null, harvestT: 0, target: null, guardCell: cellId };
+    state.units.push(unit);
+    p.stats.units++;
+    return unit;
+  }
+  function tickQueues(state, p, d) {
+    const low = lowPower(state, p.id);
+    const diff = (CQ.DIFF[(state.difficulty || 'normal')] || CQ.DIFF.normal);
+    const rate = (low ? CQ.LOW_POWER_PROD : 1) * (p.kind === 'ai' ? diff.build : 1);
+    ['barracks', 'factory', 'refinery'].forEach(at => {
+      const q = p.queues[at];
+      if (!q || !q.length) return;
+      const item = q[0];
+      item.progress += d * rate;
+      if (item.progress >= item.total) {
+        q.shift();
+        const b = state.buildings.find(x => x.owner === p.id && x.kind === at && x.built >= 1);
+        const cellId = b ? b.cellId : (state.cells.find(c => c.land && c.capital && c.owner === p.id) || {}).id;
+        if (cellId == null) return;
+        const unit = spawnUnit(state, p, item.kind, cellId);
+        const rally = p.rally[at];
+        if (rally != null && rally !== cellId) orderUnit(state, p.id, unit.id, { type: 'move', targetCell: rally });
+        state.events.push({ type: 'spawn', player: p.id, kind: item.kind });
+      }
+    });
+  }
+  function tickBuildings(state, p, d) {
+    const low = lowPower(state, p.id);
+    const diff = (CQ.DIFF[(state.difficulty || 'normal')] || CQ.DIFF.normal);
+    const rate = (low ? CQ.LOW_POWER_PROD : 1) * (p.kind === 'ai' ? diff.build : 1);
+    playerBuildings(state, p.id).forEach(b => {
+      if (b.built < 1) {
+        b.built = Math.min(1, b.built + d / (b.total || 10) * rate);
+        b.hp = Math.max(10, Math.round(b.maxHp * b.built));
+        if (b.built >= 1) state.events.push({ type: 'built', player: p.id, kind: b.kind, cell: b.cellId });
+      }
+    });
+  }
+  function recomputeFog(state) {
+    state.players.forEach(p => {
+      if (!p.alive) return;
+      const fog = state.fog[p.id] || (state.fog[p.id] = { exp: {}, vis: {} });
+      const vis = {};
+      const near = (cellId, r) => {
+        const c = state.cells[cellId];
+        if (!c) return;
+        for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) + Math.abs(dy) > r) continue;
+          const nx = c.x + dx, ny = c.y + dy;
+          if (nx < 0 || ny < 0 || nx >= state.cols || ny >= state.rows) continue;
+          const nid = ny * state.cols + nx;
+          if (state.cells[nid] && state.cells[nid].land) vis[nid] = 1;
+        }
+      };
+      ownedCells(state, p.id).forEach(c => near(c.id, 1));
+      state.units.filter(u => u.owner === p.id).forEach(u => near(Math.round(u.cy) * state.cols + Math.round(u.cx), 2));
+      playerBuildings(state, p.id).forEach(b => near(b.cellId, 2));
+      Object.keys(vis).forEach(k => { fog.exp[k] = 1; });
+      fog.vis = vis;
+    });
+  }
+  function isExplored(state, pid, cellId) { const f = state.fog[pid]; return !!(f && f.exp && f.exp[cellId]); }
+  function isVisible(state, pid, cellId) { const f = state.fog[pid]; return !!(f && f.vis && f.vis[cellId]); }
+
+  /* ---------- v1.3.0: RTS units ---------- */
+  function unitCellId(state, u) { return Math.round(u.cy) * state.cols + Math.round(u.cx); }
+  function findPath(state, fromId, toId) {
+    if (fromId === toId) return [];
+    const prev = {}, seen = {};
+    const q = [fromId]; seen[fromId] = 1;
+    while (q.length) {
+      const cur = q.shift();
+      const nb = state.adj[cur] || [];
+      for (let i = 0; i < nb.length; i++) {
+        const n = nb[i];
+        if (seen[n]) continue;
+        const c = state.cells[n];
+        if (!c || !c.land) continue;
+        seen[n] = 1; prev[n] = cur;
+        if (n === toId) { const path = [n]; let x = n; while (prev[x] !== fromId) { x = prev[x]; path.unshift(x); } return path; }
+        q.push(n);
+      }
+    }
+    return null;
+  }
+  function vetOf(u) { return u.kills >= CQ.VET_KILLS[1] ? 2 : u.kills >= CQ.VET_KILLS[0] ? 1 : 0; }
+  function vetDmg(u) { const v = vetOf(u); return v ? CQ.VET_DMG[v - 1] : 1; }
+  function vetRate(u) { const v = vetOf(u); return v ? CQ.VET_RATE[v - 1] : 1; }
+  function orderUnit(state, pid, unitId, order, append) {
+    const u = state.units.find(x => x.id === unitId);
+    if (!u || u.owner !== pid || state.status !== 'playing') return { error: 'notyours' };
+    if (order.type === 'stop') { u.order = null; u.queue = []; u.path = []; u.state = 'idle'; return { ok: true }; }
+    if (order.type === 'guard') { u.order = { type: 'guard' }; u.queue = []; u.path = []; u.guardCell = unitCellId(state, u); u.state = 'idle'; return { ok: true }; }
+    const targetCell = order.targetCell;
+    if (targetCell == null) return { error: 'badcell' };
+    const fromCell = unitCellId(state, u);
+    const path = findPath(state, fromCell, targetCell);
+    if (path === null && fromCell !== targetCell) return { error: 'nopath' };
+    const ord = { type: order.type, targetCell: targetCell, targetUnit: order.targetUnit || null, path: path || [], patrolA: order.patrolA, patrolB: order.patrolB, patrolIdx: 0 };
+    if (append && u.order) u.queue.push(ord);
+    else { u.order = ord; u.queue = []; }
+    if (u.kind === 'harvester') u.state = 'ordered';
+    return { ok: true };
+  }
+  function unitDamage(state, target, amount, attacker) {
+    target.hp -= amount;
+    if (target.hp > 0) return false;
+    state.units = state.units.filter(x => x.id !== target.id);
+    if (attacker) {
+      attacker.kills++;
+      attacker.vet = vetOf(attacker);
+      state.events.push({ type: 'unitkill', player: attacker.owner, victim: target.owner, kind: attacker.kind });
+    }
+    return true;
+  }
+  function cellCaptureByUnit(state, cell, pid) {
+    const prev = cell.owner;
+    cell.owner = pid; cell.troops = 5;
+    const p = state.players.find(x => x.id === pid);
+    if (p) { p.stats.captures++; }
+    state.events.push({ type: 'capture', player: pid, cell: cell.id, capital: !!cell.capital });
+    if (prev) recomputeFog(state);
+  }
+  function useOrbital(state, pid, targetCellId) {
+    const p = state.players.find(x => x.id === pid);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    if ((p.orbitalCd || 0) > 0) return { error: 'cooldown' };
+    if (p.tericium < CQ.ORB_TERI) return { error: 'tericium' };
+    const cell = state.cells[targetCellId];
+    if (!cell || !cell.land) return { error: 'badcell' };
+    p.tericium -= CQ.ORB_TERI;
+    p.orbitalCd = CQ.ORB_CD;
+    p.stats.orbital++;
+    state.orbital.push({ cellId: targetCellId, t: CQ.ORB_WARN, owner: pid });
+    state.events.push({ type: 'orbitalwarn', player: pid, cell: targetCellId });
+    return { ok: true };
+  }
+  function tickOrbital(state, d) {
+    const done = [];
+    state.orbital.forEach(w => {
+      w.t -= d;
+      if (w.t > 0) return;
+      done.push(w);
+      const c0 = state.cells[w.cellId];
+      if (c0) {
+        const r = CQ.ORB_RADIUS;
+        state.cells.forEach(c => {
+          if (!c.land) return;
+          if (Math.abs(c.x - c0.x) + Math.abs(c.y - c0.y) > r) return;
+          c.troops = Math.max(0, c.troops - CQ.ORB_TROOP_DMG);
+          if (c.capital && c.owner) damageHq(state, c, 40, w.owner);
+          if (c.troops <= 0 && c.owner && c.owner !== w.owner && !c.capital) cellCaptureByUnit(state, c, w.owner);
+        });
+        state.buildings.slice().forEach(b => {
+          const bc = state.cells[b.cellId];
+          if (!bc || Math.abs(bc.x - c0.x) + Math.abs(bc.y - c0.y) > r) return;
+          b.hp -= CQ.ORB_HP_DMG;
+          if (b.hp <= 0) { state.buildings = state.buildings.filter(x => x.id !== b.id); state.events.push({ type: 'buildlost', player: b.owner, kind: b.kind, cell: b.cellId }); }
+        });
+        state.events.push({ type: 'orbital', player: w.owner, cell: w.cellId });
+      }
+    });
+    if (done.length) state.orbital = state.orbital.filter(w => !done.includes(w));
+  }
+  function tickUnits(state, d) {
+    const rain = state.weather === 'rain' ? CQ.WEATHER_RAIN_MARCH : 1;
+    state.players.forEach(p => { if (p.orbitalCd > 0) p.orbitalCd = Math.max(0, p.orbitalCd - d); });
+    /* turrets */
+    state.buildings.forEach(b => {
+      if (b.kind !== 'turret' || b.built < 1) return;
+      if (lowPower(state, b.owner)) return;
+      b.fireCd = (b.fireCd || 0) - d;
+      if (b.fireCd > 0) return;
+      const bc = state.cells[b.cellId];
+      if (!bc) return;
+      let best = null, bestD = 2.5;
+      state.units.forEach(u => {
+        if (u.owner === b.owner) return;
+        const dd = Math.hypot(u.cx - bc.x, u.cy - bc.y);
+        if (dd < bestD) { bestD = dd; best = u; }
+      });
+      if (best) {
+        b.fireCd = 1.2;
+        best.flashFrom = b.cellId;
+        unitDamage(state, best, 15, null);
+      }
+    });
+    state.units.slice().forEach(u => {
+      if (!state.units.find(x => x.id === u.id)) return;
+      const def = CQ.UNITS[u.kind];
+      if (!def) return;
+      /* medics heal nearby friendlies */
+      if (u.kind === 'medic') {
+        state.units.forEach(o => {
+          if (o.owner === u.owner && o.id !== u.id && o.hp < o.maxHp && Math.hypot(o.cx - u.cx, o.cy - u.cy) <= def.range) o.hp = Math.min(o.maxHp, o.hp + 5 * d);
+        });
+      }
+      /* harvester state machine */
+      if (u.kind === 'harvester') {
+        if (u.state === 'idle' && !u.order) {
+          const field = state.oreFields.filter(f => f.amt > 0).map(f => ({ f: f, d: Math.abs(state.cells[f.cellId].x - u.cx) + Math.abs(state.cells[f.cellId].y - u.cy) })).sort((a, b) => a.d - b.d)[0];
+          if (field) { u.field = field.f.cellId; u.state = 'toField'; u.path = findPath(state, unitCellId(state, u), field.f.cellId) || []; }
+        } else if (u.state === 'toField') {
+          if (moveUnit(state, u, d, rain, u.path)) {
+            const f = oreAt(state, u.field);
+            if (f && f.amt > 0) { u.state = 'harvest'; u.harvestT = CQ.ORE_HARV_SECS; }
+            else u.state = 'idle';
+          }
+        } else if (u.state === 'harvest') {
+          u.harvestT -= d;
+          if (u.harvestT <= 0) {
+            const f = oreAt(state, u.field);
+            if (f && f.amt > 0) {
+              u.carry = Math.min(CQ.ORE_LOAD, f.amt); f.amt -= u.carry;
+              const ref = state.buildings.find(b => b.owner === u.owner && b.kind === 'refinery' && b.built >= 1);
+              if (ref) { u.state = 'toRefinery'; u.path = findPath(state, unitCellId(state, u), ref.cellId) || []; }
+              else u.state = 'idle';
+            } else u.state = 'idle';
+          }
+        } else if (u.state === 'toRefinery') {
+          if (moveUnit(state, u, d, rain, u.path)) { u.state = 'deposit'; u.harvestT = CQ.ORE_DEP_SECS; }
+        } else if (u.state === 'deposit') {
+          u.harvestT -= d;
+          if (u.harvestT <= 0) {
+            const p = state.players.find(x => x.id === u.owner);
+            if (p) { p.gold += u.carry; p.stats.harvests++; }
+            u.carry = 0; u.state = 'idle';
+          }
+        }
+        if (u.state !== 'ordered') return;
+      }
+      /* orders */
+      if (u.order) {
+        const o = u.order;
+        if (o.type === 'move') {
+          if (moveUnit(state, u, d, rain, o.path)) { u.order = u.queue.shift() || null; if (!u.order) u.state = 'idle'; }
+          return;
+        }
+        if (o.type === 'patrol') {
+          const a = o.patrolA != null ? o.patrolA : o.targetCell, b = o.patrolB != null ? o.patrolB : o.targetCell;
+          const dest = o.patrolIdx === 0 ? b : a;
+          if (!o.path || !o.path.length) o.path = findPath(state, unitCellId(state, u), dest) || [];
+          if (moveUnit(state, u, d, rain, o.path)) { o.patrolIdx = o.patrolIdx === 0 ? 1 : 0; o.path = []; }
+          autoFire(state, u, d);
+          return;
+        }
+        if (o.type === 'guard') { autoFire(state, u, d); return; }
+        if (o.type === 'attack') {
+          const tgt = o.targetUnit ? state.units.find(x => x.id === o.targetUnit) : null;
+          const tc = tgt ? { x: tgt.cx, y: tgt.cy } : (o.targetCell != null ? state.cells[o.targetCell] : null);
+          if (!tc) { u.order = u.queue.shift() || null; return; }
+          const dist = Math.hypot(tc.x - u.cx, tc.y - u.cy);
+          const inRange = dist <= def.range + 0.5;
+          autoFire(state, u, d);
+          if (!inRange) {
+            if (!o.path || !o.path.length) o.path = findPath(state, unitCellId(state, u), o.targetCell) || [];
+            if (!moveUnit(state, u, d, rain, o.path)) return;
+          }
+          /* in range: fire */
+          u.fireCd -= d;
+          if (u.fireCd > 0) return;
+          u.fireCd = def.rate / vetRate(u);
+          u.flashT = state.time;
+          const dmg = def.dmg * vetDmg(u);
+          if (tgt) {
+            unitDamage(state, tgt, dmg, u);
+          } else if (o.targetCell != null) {
+            const cell = state.cells[o.targetCell];
+            if (cell && cell.land) {
+              const before = cell.troops;
+              cell.troops = Math.max(0, cell.troops - dmg);
+              u.hp -= Math.min(before, 40) * 0.15;
+              if (cell.capital && cell.owner && cell.owner !== u.owner) damageHq(state, cell, 8, u.owner);
+              if (cell.troops <= 0 && cell.owner !== u.owner) cellCaptureByUnit(state, cell, u.owner);
+              if (u.hp <= 0) unitDamage(state, u, 9999, null);
+            }
+          }
+          if (!tgt && o.targetCell != null) {
+            const cell = state.cells[o.targetCell];
+            if (cell && cell.owner === u.owner) { u.order = u.queue.shift() || null; if (!u.order) u.state = 'idle'; }
+          }
+          return;
+        }
+      }
+      autoFire(state, u, d);
+    });
+  }
+  function moveUnit(state, u, d, rain, path) {
+    if (!path || !path.length) return true;
+    const def = CQ.UNITS[u.kind];
+    const step = def.speed * d / rain;
+    const next = state.cells[path[0]];
+    if (!next) { path.shift(); return !path.length; }
+    const dx = next.x - u.cx, dy = next.y - u.cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= step) { u.cx = next.x; u.cy = next.y; path.shift(); return !path.length; }
+    u.cx += dx / dist * step; u.cy += dy / dist * step;
+    return false;
+  }
+  function autoFire(state, u, d) {
+    if (u.kind === 'harvester' || u.kind === 'medic') return;
+    const def = CQ.UNITS[u.kind];
+    u.fireCd -= d;
+    if (u.fireCd > 0) return;
+    let best = null, bestD = def.range + 0.5;
+    state.units.forEach(o => {
+      if (o.owner === u.owner) return;
+      const dd = Math.hypot(o.cx - u.cx, o.cy - u.cy);
+      if (dd < bestD) { bestD = dd; best = o; }
+    });
+    if (!best) return;
+    u.fireCd = def.rate / vetRate(u);
+    u.flashT = state.time;
+    unitDamage(state, best, def.dmg * vetDmg(u), u);
+  }
+  function aiBase(state, p, rng) {
+    const diff = CQ.DIFF[state.difficulty || 'normal'] || CQ.DIFF.normal;
+    const mine = ownedCells(state, p.id);
+    if (!mine.length) return;
+    const cap = mine.find(c => c.capital);
+    const nearCap = mine.filter(c => !buildingAt(state, c.id) && !c.capital).sort((a, b) => (cap ? Math.abs(a.x - cap.x) + Math.abs(a.y - cap.y) - (Math.abs(b.x - cap.x) + Math.abs(b.y - cap.y)) : 0));
+    const want = ['plant', 'barracks', 'factory', 'refinery', 'turret', 'plant', 'turret'];
+    const have = k => buildingCount(state, p.id, k);
+    const nextKind = want.find(k => have(k) < (k === 'plant' || k === 'turret' ? 2 : 1));
+    if (nextKind && nearCap.length && rng() < 0.30 * diff.build) {
+      placeBuilding(state, p.id, nextKind, nearCap[0].id);
+    }
+    if (have('barracks') && rng() < 0.4 * diff.build) {
+      const kinds = ['rifle', 'rifle', 'grenadier', 'sniper'];
+      queueUnit(state, p.id, kinds[Math.floor(rng() * kinds.length)]);
+    }
+    if (have('factory') && rng() < 0.3 * diff.build) {
+      queueUnit(state, p.id, rng() < 0.6 ? 'tank' : 'heavy');
+    }
+    const harvCount = state.units.filter(u => u.owner === p.id && u.kind === 'harvester').length;
+    if (have('refinery') && harvCount < 2 && rng() < 0.3 * diff.build) queueUnit(state, p.id, 'harvester');
+    /* waves: order AI units at the player */
+    p.aiWaveT = (p.aiWaveT || 0) + 1;
+    if (p.aiWaveT >= Math.round(22 / diff.wave)) {
+      p.aiWaveT = 0;
+      const human = state.players.find(x => x.isPlayer);
+      if (human && human.alive) {
+        const target = ownedCells(state, human.id).slice().sort((a, b) => b.troops - a.troops)[0];
+        if (target) {
+          state.units.filter(u => u.owner === p.id && u.kind !== 'harvester').forEach(u => orderUnit(state, p.id, u.id, { type: 'attack', targetCell: target.id }));
+        }
+      }
+    }
+    /* orbital on Hard */
+    if (state.difficulty === 'hard' && p.tericium >= CQ.ORB_TERI && (p.orbitalCd || 0) <= 0 && rng() < 0.25) {
+      const human = state.players.find(x => x.isPlayer);
+      if (human && human.alive) {
+        const big = ownedCells(state, human.id).slice().sort((a, b) => b.troops - a.troops)[0];
+        if (big && isExplored(state, p.id, big.id)) useOrbital(state, p.id, big.id);
+      }
+    }
+  }
   function dayPhase(state) {
     const d = (state.dayT || 0) % CQ.DAY_SECS;
     if (d < 70) return 'day';
@@ -1954,7 +2717,7 @@ const Engine = (() => {
     aiFactions.forEach((f, i) => players.push(playerObj('ai' + i, 'ai', f.name, f.id, f.color, { barracks: 1, factory: 1, command: 1 }, false)));
     const state = {
       mapId: mapId, seed: seed, cells: map.cells, adj: map.adj, sea: map.sea, landCount: map.landCount, cols: map.cols, rows: map.rows,
-      players: players, marches: [], time: 0, status: 'playing', winner: null, loser: null,
+      players: players, marches: [], units: [], buildings: [], oreFields: [], fog: {}, difficulty: opts.difficulty || 'normal', orbital: [], time: 0, status: 'playing', winner: null, loser: null,
       domination: { holder: null, t: 0 }, aiTimer: 0, events: [], deposits: 0, outposts: 0, mode: 'bot', dayT: 0, weather: 'clear', weatherT: CQ.WEATHER_SECS
     };
     const caps = Maps.pickCapitals(map, players.length, rng);
@@ -1966,6 +2729,13 @@ const Engine = (() => {
         if (c.land && !c.owner) { c.owner = p.id; c.troops = 10; }
       });
     });
+    players.forEach(p => {
+      const cap = state.cells.find(c => c.land && c.capital && c.owner === p.id);
+      if (cap) state.buildings.push({ id: Core.uid(), owner: p.id, kind: 'yard', cellId: cap.id, hp: CQ.BUILDINGS.yard.hp, maxHp: CQ.BUILDINGS.yard.hp, built: 1, total: 0 });
+    });
+    state.oreFields = placeOreFields(state, rng);
+    players.forEach(p => { state.fog[p.id] = { exp: {}, vis: {} }; });
+    recomputeFog(state);
     const neutralMin = map.cols * map.rows > 60 ? 8 : 5;
     state.cells.forEach(c => {
       if (c.land && !c.owner) c.troops = neutralMin + Math.floor(rng() * 11);
@@ -2287,6 +3057,8 @@ const Engine = (() => {
       if (p.kind !== 'ai' || !p.alive) return;
       const mine = ownedCells(state, p.id);
       if (!mine.length) return;
+      const diff = CQ.DIFF[state.difficulty || 'normal'] || CQ.DIFF.normal;
+      aiBase(state, p, rng);
       const borders = mine.filter(c => (state.adj[c.id] || []).some(n => { const t = state.cells[n]; return t.land && t.owner !== p.id; }));
       const myCap = mine.find(c => c.capital);
       const hqLow = !!(myCap && (myCap.hqHp || 0) < (myCap.hqHpMax || 100) * 0.5);
@@ -2311,6 +3083,7 @@ const Engine = (() => {
         const hurt = (hqLow && myCap && !myCap.medic) ? myCap : mine.filter(c => !c.medic && c.troops < 20).sort((a, b) => ((a.capital ? 0 : 1) - (b.capital ? 0 : 1)) || (a.troops - b.troops))[0];
         if (hurt) useMedic(state, p.id, hurt.id);
       }
+      if (rng() > diff.aggro) return;
       const from = borders[Math.floor(rng() * borders.length)];
       if (from.troops < 12) return;
       const neighbors = (state.adj[from.id] || []).map(n => state.cells[n]).filter(c => c.land && c.owner !== p.id);
@@ -2357,7 +3130,7 @@ const Engine = (() => {
         const human = state.players.find(x => x.isPlayer);
         if (human && human.alive) {
           const big = ownedCells(state, human.id).slice().sort((a, b) => b.troops - a.troops)[0];
-          if (big && big.troops >= 30) useAirStrike(state, p.id, big.id);
+          if (big && big.troops >= 30 && isExplored(state, p.id, big.id)) useAirStrike(state, p.id, big.id);
         }
       }
       if (rng() < 0.03 && p.fuel >= CQ.BOMBER_FUEL && p.gold >= CQ.BOMBER_GOLD && p.energy >= CQ.BOMBER_ENERGY && (p.abilities.bomberCd || 0) <= 0) {
@@ -2419,6 +3192,10 @@ const Engine = (() => {
         if (m.progress >= 1) { resolveArrival(state, m); done.push(m); }
       });
       if (done.length) state.marches = state.marches.filter(m => !done.includes(m));
+      tickUnits(state, d);
+      state.players.forEach(p => { if (p.alive) { tickQueues(state, p, d); tickBuildings(state, p, d); } });
+      tickOrbital(state, d);
+      recomputeFog(state);
       state.aiTimer += d;
       if (opts && opts.ai && state.aiTimer >= 1) {
         state.aiTimer = 0;
@@ -2458,7 +3235,7 @@ const Engine = (() => {
       });
     }
   }
-  return { playerObj, newMatch, send, useTank, useWalker, useSquad, useCarrier, useAirStrike, useBomber, useRepair, useShield, useMine, useTroop, useHarvester, useMedic, tick, cellById, ownedCells, isFortified, genMult, defMult, siegeMult, marchDuration, terrainOf, placeDeposits, hqDamageAmount, dayPhase, isNight };
+  return { playerObj, newMatch, send, useTank, useWalker, useSquad, useCarrier, useAirStrike, useBomber, useRepair, useShield, useMine, useTroop, useHarvester, useMedic, tick, cellById, ownedCells, isFortified, genMult, defMult, siegeMult, marchDuration, terrainOf, placeDeposits, hqDamageAmount, dayPhase, isNight, buildingAt, playerBuildings, buildingCount, powerCalc, lowPower, validateBuild, placeBuilding, repairBuilding, sellBuilding, placeOreFields, oreAt, queueUnit, cancelQueue, spawnUnit, tickQueues, tickBuildings, recomputeFog, isExplored, isVisible, orderUnit, useOrbital, tickUnits };
 })();
 
 /* ---------- HQ ---------- */
@@ -2650,6 +3427,7 @@ const SFX = (() => {
     else if (name === 'defeat') { [400, 350, 300, 220].forEach((f, i) => tone(f, 0.25, 'sine', 0.13, i * 0.15)); }
     else if (name === 'click') tone(700, 0.05, 'square', 0.06);
     else if (name === 'error') tone(180, 0.18, 'square', 0.1);
+    else if (name === 'bark') { tone(660, 0.07, 'square', 0.10); tone(880, 0.09, 'square', 0.10, 0.08); }
   }
   return { play };
 })();
@@ -2733,6 +3511,7 @@ const Cutscene = (() => {
 const Game = (() => {
   let match = null, mode = 'bot', matchRng = null;
   let selected = null, ratio = 50, paused = false, airTargeting = false, bomberTargeting = false, hqBannerT = null;
+  let selUnits = [], groups = { 1: [], 2: [], 3: [], 4: [] }, placing = null, cmdMode = null, rallyMode = null, activeTab = 'buildings', pings = [], barkT = null, selBldg = null, orbitalTargeting = false;
   let view = { x: 0, y: 0, scale: 1 };
   let pointers = new Map(), drag = null, pinch = null, lastTap = 0, lastTapCell = null;
   let loopTimer = null, onlinePolling = false;
@@ -2740,10 +3519,11 @@ const Game = (() => {
   function me() { return match ? match.players.find(p => p.isPlayer) : null; }
   function meId() { return mode === 'online' ? Online.get().me : 'player'; }
   function myPlayer() { return match ? match.players.find(p => p.id === meId()) : null; }
-  function startBotMatch(mapId, factionId, color) {
+  function startBotMatch(mapId, factionId, color, difficulty) {
     const p = Progress.get();
-    match = Engine.newMatch({ mapId: mapId, seed: Core.hashSeed(mapId + ':' + new Date().toDateString()), faction: factionId, color: color, name: Account.get().name, hq: p.hq });
+    match = Engine.newMatch({ mapId: mapId, seed: Core.hashSeed(mapId + ':' + new Date().toDateString()), faction: factionId, color: color, name: Account.get().name, hq: p.hq, difficulty: difficulty || Settings.get().difficulty || 'normal' });
     mode = 'bot'; selected = null; paused = false; airTargeting = false;
+    selUnits = []; groups = { 1: [], 2: [], 3: [], 4: [] }; placing = null; cmdMode = null; orbitalTargeting = false; selBldg = null; pings = []; Object.keys(lastUnitPos).forEach(k => delete lastUnitPos[k]); setTab('buildings');
     matchRng = Core.mulberry32(match.seed + 999);
     ratio = Settings.get().ratio || 50;
     showView('play');
@@ -2805,6 +3585,11 @@ const Game = (() => {
       else if (ev.type === 'shield' && ev.player === meId()) { const sc = Engine.cellById(match, ev.cell); if (sc) floatText(sc, t('actShield'), '#60a5fa'); }
       else if (ev.type === 'mine' && ev.player === meId()) { const nc = Engine.cellById(match, ev.cell); if (nc) floatText(nc, t('actMine'), '#fbbf24'); }
       else if (ev.type === 'troop' && ev.player === meId()) { const tc = Engine.cellById(match, ev.cell); if (tc) floatText(tc, '+15', '#4ade80'); }
+      else if (ev.type === 'built' && ev.player === meId()) { SFX.play('capture'); pings.push({ cell: ev.cell, kind: 'built', t: match.time }); Core.toast(t('bldDone') + ': ' + t('bld_' + ev.kind)); }
+      else if (ev.type === 'orbitalwarn') { pings.push({ cell: ev.cell, kind: 'orbital', t: match.time }); if (ev.player !== meId()) Core.toast(t('orbWarn'), true); }
+      else if (ev.type === 'orbital') { const oc = Engine.cellById(match, ev.cell); if (oc) { boom(oc); shakeMap(); } SFX.play('air'); }
+      else if (ev.type === 'underattack' && ev.player === meId()) { pings.push({ cell: ev.cell, kind: 'attack', t: match.time }); Core.toast(t('underAttack'), true); }
+      else if (ev.type === 'unitkill' && ev.player === meId()) { const pr = Progress.get(); pr.unitKills = (pr.unitKills || 0) + 1; }
       else if (ev.type === 'tank') SFX.play('tank');
       else if (ev.type === 'walker') SFX.play('tank');
       else if (ev.type === 'squad') SFX.play('tank');
@@ -2844,6 +3629,11 @@ const Game = (() => {
       }
       p.bestControl = Math.max(p.bestControl || 0, control);
       p.bestElims = Math.max(p.bestElims || 0, mp.stats.elims);
+      p.buildingsBuilt = (p.buildingsBuilt || 0) + (mp.stats.buildings || 0);
+      p.unitsTrained = (p.unitsTrained || 0) + (mp.stats.units || 0);
+      p.harvests = (p.harvests || 0) + (mp.stats.harvests || 0);
+      p.orbitalUsed = (p.orbitalUsed || 0) + (mp.stats.orbital || 0);
+      if (won && match.difficulty === 'hard') p.hardWins = (p.hardWins || 0) + 1;
     }
     Missions.record({ wins: p.wins, fastWins: p.fastWins, goldEarned: p.goldEarned, maxControl: p.bestControl || 0, tanks: p.tanks, airstrikes: p.airstrikes });
     Missions.add('wins', 0);
@@ -2870,6 +3660,31 @@ const Game = (() => {
   function cols() { return (match && match.cols) || CQ.COLS; }
   function rows() { return (match && match.rows) || CQ.ROWS; }
   function terrainSVG(terrain) { return Icons.terrainSVG(terrain); }
+  function hexA(hex, a) {
+    const h = (hex || '#ffffff').replace('#', '');
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+  function tileName(c) {
+    if (c.kind === 'tericium') return 'tile-tericium';
+    if (c.kind === 'oil') return 'tile-oil';
+    if (c.kind === 'industrial') return 'tile-industrial';
+    if (c.terrain === 'forest') return 'tile-forest';
+    if (c.terrain === 'mountain') return 'tile-mountain';
+    if (c.terrain === 'desert') return 'tile-desert';
+    if (c.terrain === 'river') return 'tile-river';
+    if (c.terrain === 'coast') return 'tile-coast';
+    return 'tile-grass';
+  }
+  function bark(text) {
+    const el = $('#cqBark');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('hidden');
+    clearTimeout(barkT);
+    barkT = setTimeout(() => el.classList.add('hidden'), 1400);
+    SFX.play('bark');
+  }
   function buildTerrainSVG() {
     const m = match;
     const W = cols() * CQ.CELL + (cols() - 1) * CQ.GAP;
@@ -2927,6 +3742,19 @@ const Game = (() => {
     });
     $('#cqMapInner').style.width = (cols() * CQ.CELL + (cols() - 1) * CQ.GAP) + 'px';
     $('#cqMapInner').style.height = (rows() * CQ.CELL + (rows() - 1) * CQ.GAP) + 'px';
+    const fog = $('#cqFogLayer');
+    if (fog) {
+      fog.innerHTML = '';
+      match.cells.forEach(c => {
+        if (!c.land) return;
+        const f = document.createElement('div');
+        f.className = 'cq-fog-cell';
+        f.dataset.id = c.id;
+        f.style.left = (c.x * (CQ.CELL + CQ.GAP)) + 'px';
+        f.style.top = (c.y * (CQ.CELL + CQ.GAP)) + 'px';
+        fog.appendChild(f);
+      });
+    }
   }
   function baseStripHTML(owner) {
     const lvls = { command: owner.hq.command || 0, barracks: owner.hq.barracks || 0, factory: owner.hq.factory || 0, airfield: owner.hq.factory || 0, refinery: owner.hq.barracks || 0 };
@@ -2946,7 +3774,10 @@ const Game = (() => {
       const el = layer.querySelector('[data-id="' + c.id + '"]');
       if (!el) return;
       const owner = c.owner ? match.players.find(p => p.id === c.owner) : null;
-      el.style.background = owner ? 'linear-gradient(160deg,' + Core.shade(owner.color, 12) + ',' + Core.shade(owner.color, -14) + ')' : '';
+      const tile = Assets.isOk(tileName(c)) ? 'url(' + Assets.url(tileName(c)) + ')' : '';
+      el.style.background = owner ? 'linear-gradient(160deg,' + hexA(Core.shade(owner.color, 12), 0.82) + ',' + hexA(Core.shade(owner.color, -14), 0.82) + '),' + tile : tile;
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
       if (c.br) el.style.borderRadius = c.br;
       el.classList.toggle('neutral', !owner);
       el.classList.toggle('capital', !!c.capital);
@@ -2967,7 +3798,9 @@ const Game = (() => {
       const outGlyph = c.outpost ? '<span class="cq-out-glyph">' + Icons.logo(c.outpost.type, 13) + '</span>' : '';
       const baseStrip = (c.capital && owner) ? baseStripHTML(owner) : '';
       const hqBar = (c.capital && owner && c.hqHpMax) ? '<span class="cq-hq-bar"><span style="width:' + Math.max(0, Math.round((c.hqHp || 0) / c.hqHpMax * 100)) + '%;background:' + ((c.hqHp || 0) / c.hqHpMax > 0.5 ? '#4ade80' : (c.hqHp || 0) / c.hqHpMax > 0.25 ? '#fbbf24' : '#f87171') + '"></span></span>' : '';
-      el.innerHTML = terrainSVG(c.terrain) + star + emblem + tankBadge + shipBadge + '<span class="cq-terr-line">' + forceSVG(c) + '<span class="cq-terr-count num">' + Math.floor(c.troops) + '</span></span>' + shieldGlyph + mineGlyph + harvGlyph + medicGlyph + outGlyph + kindIcon(c.kind) + baseStrip + hqBar;
+      const ore = Engine.oreAt(match, c.id);
+      const oreLabel = (ore && ore.amt > 0) ? '<span class="cq-ore-label">ORE ' + Math.floor(ore.amt) + '</span>' : '';
+      el.innerHTML = terrainSVG(c.terrain) + star + emblem + tankBadge + shipBadge + '<span class="cq-terr-line">' + forceSVG(c) + '<span class="cq-terr-count num">' + Math.floor(c.troops) + '</span></span>' + shieldGlyph + mineGlyph + harvGlyph + medicGlyph + outGlyph + kindIcon(c.kind) + baseStrip + hqBar + oreLabel;
       el.title = c.kind === 'tericium' ? t('teriDeposit') : (c.capital ? (owner && owner.isPlayer ? t('yourCapital') : t('enemyCapital')) : '');
     });
     const outer = $('#cqMapOuter');
@@ -2975,6 +3808,7 @@ const Game = (() => {
     outer.classList.toggle('cq-night', botWx && Engine.isNight(match));
     const wxFx = $('#cqWxFx');
     if (wxFx) wxFx.className = 'cq-wx-fx' + (botWx ? (Engine.isNight(match) ? ' cq-fx-night' : '') + ' cq-fx-' + (match.weather || 'clear') : '');
+    renderUnits(); renderBuildings(); renderFog(); renderOrbital();
     const marchLayer = $('#cqMarchLayer');
     marchLayer.innerHTML = '';
     match.marches.forEach(m => {
@@ -3043,10 +3877,23 @@ const Game = (() => {
     if (!layer) return;
     const c = cellCenter(cell.id);
     const el = document.createElement('div');
-    el.className = 'cq-boom';
+    el.className = 'cq-boom-img';
     el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
-    layer.appendChild(el);
-    setTimeout(() => el.remove(), 600);
+    if (Assets.isOk('boom-0')) {
+      el.innerHTML = Assets.img('boom-0', 72);
+      layer.appendChild(el);
+      let f = 0;
+      const iv = setInterval(() => {
+        f++;
+        if (f > 3) { clearInterval(iv); el.remove(); return; }
+        if (Assets.isOk('boom-' + f)) el.innerHTML = Assets.img('boom-' + f, 72);
+      }, 150);
+      setTimeout(() => { clearInterval(iv); el.remove(); }, 700);
+    } else {
+      el.className = 'cq-boom';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 600);
+    }
   }
   function shakeMap() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3172,14 +4019,170 @@ const Game = (() => {
       if (selCell.outpost) info += ' · ' + t('outpost_' + selCell.outpost.type) + ' L' + selCell.outpost.level;
       chip.innerHTML = info;
     } else chip.textContent = t('selNone');
+    renderQueues();
   }
-  function renderAll() { renderMap(); renderHUD(); renderMinimap(); }
+
+  function setTab(tab) {
+    activeTab = tab;
+    Core.$$('#cqSideTabs .cq-side-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    ['buildings', 'infantry', 'vehicles', 'aircraft'].forEach(t => {
+      const el = document.getElementById('cqTab' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (el) el.classList.toggle('hidden', t !== tab);
+    });
+  }
+  function renderQueues() {
+    if (!match) return;
+    const mp = myPlayer(); if (!mp) return;
+    const pw = Engine.powerCalc(match, meId());
+    const fill = $('#cqPowerFill'), num = $('#cqPowerNum'), warn = $('#cqPowerWarn');
+    if (fill) { fill.style.width = (pw.made > 0 ? Math.min(100, Math.round(pw.used / pw.made * 100)) : (pw.used > 0 ? 100 : 0)) + '%'; fill.classList.toggle('over', pw.low); }
+    if (num) num.textContent = pw.made + ' / ' + pw.used;
+    if (warn) warn.classList.toggle('hidden', !pw.low);
+    ['plant', 'barracks', 'factory', 'refinery', 'airfield', 'turret'].forEach(k => {
+      const btn = document.querySelector('.cq-bld-btn[data-kind="' + k + '"]');
+      if (!btn) return;
+      const def = CQ.BUILDINGS[k];
+      btn.disabled = !mp || mode === 'online' || mp.gold < def.gold || mp.steel < def.steel;
+      btn.classList.toggle('on', placing === k);
+    });
+    document.querySelectorAll('.cq-qbtn').forEach(btn => {
+      const u = CQ.UNITS[btn.dataset.unit];
+      const q = mp.queues[u.at];
+      const afford = mp.gold >= u.gold && mp.steel >= u.steel && mp.fuel >= u.fuel;
+      const hasB = Engine.buildingCount(match, meId(), u.at) >= 1;
+      btn.disabled = !mp || mode === 'online' || !hasB || !afford || !q || q.length >= CQ.QUEUE_MAX;
+    });
+    ['barracks', 'factory', 'refinery'].forEach(at => {
+      const el = document.getElementById('cqQueue' + at.charAt(0).toUpperCase() + at.slice(1));
+      if (!el) return;
+      const q = mp.queues[at] || [];
+      el.innerHTML = q.map((item, i) => {
+        const pct = Math.round(item.progress / item.total * 100);
+        return '<div class="cq-qrow"><span>' + Core.esc(item.kind) + '</span><span class="cq-qbar"><i style="width:' + pct + '%"></i></span><span class="num">' + pct + '%</span><button class="cq-qcancel" data-at="' + at + '" data-idx="' + i + '" aria-label="Cancel">x</button></div>';
+      }).join('') || '<div class="cq-qempty">' + t('queueEmpty') + '</div>';
+    });
+    const ob = $('#cqAbOrbital');
+    if (ob) {
+      const costEl = $('#cqAbOrbitalCost');
+      if (costEl) costEl.textContent = CQ.ORB_TERI + ' Tericium';
+      const cd = mp.orbitalCd || 0;
+      ob.disabled = !mp || mode === 'online' || mp.tericium < CQ.ORB_TERI || cd > 0;
+      ob.classList.toggle('armed', orbitalTargeting);
+      ob.style.setProperty('--cd', Math.round(cd / CQ.ORB_CD * 100) + '%');
+      const cdEl = $('#cqAbOrbitalCd');
+      if (cdEl) cdEl.textContent = cd > 0 ? Math.ceil(cd) + 's' : '';
+    }
+    const panel = $('#cqBldgPanel');
+    const b = selBldg ? (match.buildings || []).find(x => x.id === selBldg) : null;
+    if (panel) {
+      panel.classList.toggle('hidden', !b);
+      if (b) {
+        const def = CQ.BUILDINGS[b.kind];
+        $('#cqBldgPanelTitle').textContent = t('bld_' + b.kind);
+        $('#cqBldgPanelBody').innerHTML = '<div class="cq-bld-stats">HP ' + Math.round(b.hp) + '/' + b.maxHp + (b.built < 1 ? ' · ' + t('building') + ' ' + Math.round(b.built * 100) + '%' : '') + ' · ' + (def.power > 0 ? '+' + def.power + ' ' + t('power') : def.power + ' ' + t('power')) + '</div>';
+        const rp = $('#cqBldgRepair'); if (rp) rp.disabled = b.hp >= b.maxHp || mp.gold < 20;
+        const sl = $('#cqBldgSell'); if (sl) sl.disabled = b.kind === 'yard';
+        const ry = $('#cqBldgRally'); if (ry) ry.disabled = !['barracks', 'factory', 'refinery'].includes(b.kind);
+      }
+    }
+    Core.$$('#cqGroupBtns .cq-group').forEach(gb => gb.classList.toggle('has', (groups[gb.dataset.group] || []).length > 0));
+  }
+  function renderAll() { if (match) pings = pings.filter(pg => match.time - pg.t < 6); renderMap(); renderHUD(); renderMinimap(); }
   let miniSig = '';
+
+  const lastUnitPos = {};
+  function spawnDust(u, p) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (u.kind === 'harvester' || u.kind === 'medic') return;
+    const prev = lastUnitPos[u.id];
+    lastUnitPos[u.id] = { x: u.cx, y: u.cy };
+    if (!prev) return;
+    const moved = Math.hypot(u.cx - prev.x, u.cy - prev.y);
+    if (moved < 0.4) return;
+    const layer = $('#cqFxLayer');
+    if (!layer || layer.querySelectorAll('.cq-dust').length >= 12) return;
+    const d = document.createElement('div');
+    d.className = 'cq-dust';
+    d.style.left = (prev.x * (CQ.CELL + CQ.GAP) + CQ.CELL / 2) + 'px';
+    d.style.top = (prev.y * (CQ.CELL + CQ.GAP) + CQ.CELL / 2) + 'px';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 850);
+  }
+  function renderUnits() {
+    const layer = $('#cqUnitLayer');
+    if (!layer || !match || !match.units) return;
+    const me = meId();
+    const px = u => ({ x: u.cx * (CQ.CELL + CQ.GAP) + CQ.CELL / 2, y: u.cy * (CQ.CELL + CQ.GAP) + CQ.CELL / 2 });
+    let html = '';
+    match.units.forEach(u => {
+      if (mode === 'bot' && u.owner !== me && !Engine.isVisible(match, me, Math.round(u.cy) * match.cols + Math.round(u.cx))) return;
+      const p = px(u);
+      const owner = match.players.find(x => x.id === u.owner);
+      const col = owner ? owner.color : '#fff';
+      const sel = selUnits.includes(u.id);
+      const vet = u.vet || 0;
+      const stars = vet ? '<span class="cq-unit-vet">' + Array(vet).fill('<svg viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg>').join('') + '</span>' : '';
+      const status = u.kind === 'harvester' ? '<span class="cq-unit-status">' + (u.state === 'toField' ? t('hvToField') : u.state === 'harvest' ? t('hvHarvest') : u.state === 'toRefinery' ? t('hvToRef') : u.state === 'deposit' ? t('hvDeposit') : t('hvIdle')) + (u.carry ? ' ' + u.carry : '') + '</span>' : '';
+      const sprite = Assets.isOk('unit-' + u.kind) ? Assets.img('unit-' + u.kind, 30) : Icons.unitSVG(u.kind, 22, '#fff');
+      const flash = u.flashT != null && (match.time - u.flashT) < 0.4;
+      html += '<div class="cq-unit' + (flash ? ' cq-flash' : '') + '" data-unit="' + u.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px;">' + (sel ? '<span class="cq-unit-ring" style="border-color:' + col + '"></span>' : '') + (flash ? '<span class="cq-muzzle"></span>' : '') + '<span class="cq-unit-hp"><i style="width:' + Math.max(0, Math.round(u.hp / u.maxHp * 100)) + '%;background:' + (u.hp / u.maxHp > 0.5 ? '#4ade80' : u.hp / u.maxHp > 0.25 ? '#fbbf24' : '#f87171') + '"></i></span>' + stars + sprite + status + '</div>';
+      spawnDust(u, p);
+      if (sel && u.order && u.order.targetCell != null) {
+        const tc = Engine.cellById(match, u.order.targetCell);
+        if (tc) { const tp = { x: tc.x * (CQ.CELL + CQ.GAP) + CQ.CELL / 2, y: tc.y * (CQ.CELL + CQ.GAP) + CQ.CELL / 2 }; html += '<div class="cq-order-mark" style="left:' + tp.x + 'px;top:' + tp.y + 'px;border-color:' + col + '"></div>'; }
+        (u.queue || []).forEach(q => { const qc = Engine.cellById(match, q.targetCell); if (qc) html += '<div class="cq-wp-dot" style="left:' + (qc.x * (CQ.CELL + CQ.GAP) + CQ.CELL / 2) + 'px;top:' + (qc.y * (CQ.CELL + CQ.GAP) + CQ.CELL / 2) + 'px"></div>'; });
+      }
+    });
+    layer.innerHTML = html;
+  }
+  function renderBuildings() {
+    const layer = $('#cqBldgLayer');
+    if (!layer || !match || !match.buildings) return;
+    const me = meId();
+    let html = '';
+    match.buildings.forEach(b => {
+      if (mode === 'bot' && b.owner !== me && !Engine.isVisible(match, me, b.cellId)) return;
+      const cell = Engine.cellById(match, b.cellId);
+      if (!cell) return;
+      const x = cell.x * (CQ.CELL + CQ.GAP), y = cell.y * (CQ.CELL + CQ.GAP);
+      const sprite = Assets.isOk('bldg-' + b.kind) ? Assets.img('bldg-' + b.kind, 64) : '';
+      const low = b.kind !== 'yard' && Engine.lowPower(match, b.owner) && b.kind === 'turret';
+      const hpFrac = b.hp / b.maxHp;
+      const dmgFx = b.built >= 1 && hpFrac < 0.5 ? '<span class="cq-smoke"></span>' : '';
+      const fireFx = b.built >= 1 && hpFrac < 0.25 ? '<span class="cq-fire"></span>' : '';
+      html += '<div class="cq-bldg' + (selBldg === b.id ? ' cq-sel-bldg' : '') + (low ? ' cq-offline' : '') + '" data-bldg="' + b.id + '" style="left:' + x + 'px;top:' + y + 'px;">' + sprite + dmgFx + fireFx + '<span class="cq-bldg-hp"><i style="width:' + Math.max(0, Math.round(hpFrac * 100)) + '%;background:' + (hpFrac > 0.5 ? '#4ade80' : hpFrac > 0.25 ? '#fbbf24' : '#f87171') + '"></i></span>' + (b.built < 1 ? '<span class="cq-bldg-prog"><i style="width:' + Math.round(b.built * 100) + '%"></i></span>' : '') + '</div>';
+    });
+    layer.innerHTML = html;
+  }
+  function renderFog() {
+    const fog = $('#cqFogLayer');
+    if (!fog || !match) return;
+    if (mode !== 'bot' || !match.fog) { fog.innerHTML = ''; return; }
+    const me = meId();
+    fog.querySelectorAll('.cq-fog-cell').forEach(el => {
+      const id = Number(el.dataset.id);
+      const exp = Engine.isExplored(match, me, id), vis = Engine.isVisible(match, me, id);
+      el.classList.toggle('dim', exp && !vis);
+      el.style.display = vis ? 'none' : '';
+      el.style.opacity = exp ? '' : '1';
+    });
+  }
+  function renderOrbital() {
+    const layer = $('#cqOrbLayer');
+    if (!layer || !match) return;
+    let html = '';
+    (match.orbital || []).forEach(w => {
+      const c = cellCenter(w.cellId);
+      html += '<div class="cq-orb-warn" style="left:' + c.x + 'px;top:' + c.y + 'px"></div>';
+    });
+    layer.innerHTML = html;
+  }
   function renderMinimap() {
     const el = $('#cqMinimap');
     if (!el) return;
     if (!match) { if (miniSig !== '') { el.innerHTML = ''; miniSig = ''; } return; }
-    const sig = match.cells.map(c => c.owner || '-').join('');
+    const me = meId();
+    const sig = match.cells.map(c => c.owner || '-').join('') + '|' + (mode === 'bot' && match.fog && match.fog[me] ? Object.keys(match.fog[me].exp || {}).sort().join(',') : 'all') + '|' + (match.units || []).map(u => Math.round(u.cx) + ',' + Math.round(u.cy) + u.owner).join(';') + '|' + pings.length;
     if (sig === miniSig) { updateMinimapView(); return; }
     miniSig = sig;
     const cw = 10, ch = 10;
@@ -3188,10 +4191,20 @@ const Game = (() => {
     let rects = '';
     match.cells.forEach(c => {
       if (!c.land) return;
+      const unexplored = mode === 'bot' && match.fog && match.fog[me] && !Engine.isExplored(match, me, c.id);
       const owner = c.owner ? match.players.find(p => p.id === c.owner) : null;
-      const col = owner ? owner.color : '#5c5648';
+      const col = unexplored ? '#000' : (owner ? owner.color : '#5c5648');
       rects += '<rect x="' + (c.x * cw) + '" y="' + (c.y * ch) + '" width="9" height="9" fill="' + col + '"/>';
-      if (c.capital) rects += '<circle cx="' + (c.x * cw + 4.5) + '" cy="' + (c.y * ch + 4.5) + '" r="2" fill="#fff"/>';
+      if (c.capital && !unexplored) rects += '<circle cx="' + (c.x * cw + 4.5) + '" cy="' + (c.y * ch + 4.5) + '" r="2" fill="#fff"/>';
+    });
+    (match.units || []).forEach(u => {
+      if (mode === 'bot' && u.owner !== me && !Engine.isVisible(match, me, Math.round(u.cy) * match.cols + Math.round(u.cx))) return;
+      rects += '<rect x="' + (Math.round(u.cx) * cw + 3) + '" y="' + (Math.round(u.cy) * ch + 3) + '" width="4" height="4" fill="' + (u.owner === me ? '#fff' : '#f87171') + '"/>';
+    });
+    pings.forEach(pg => {
+      const c = Engine.cellById(match, pg.cell);
+      if (!c) return;
+      rects += '<circle class="cq-ping-ring" cx="' + (c.x * cw + 4.5) + '" cy="' + (c.y * ch + 4.5) + '" r="5" fill="none" stroke="' + (pg.kind === 'orbital' ? '#ef4444' : '#f59e0b') + '" stroke-width="1.5"/>';
     });
     el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg"><rect width="' + W + '" height="' + H + '" fill="#0f2540"/>' + rects + '<rect id="cqMiniView" fill="none" stroke="#f59e0b" stroke-width="1.5"/></svg>';
     updateMinimapView();
@@ -3263,7 +4276,7 @@ const Game = (() => {
     const dot = $('#cqMissionDot');
     if (dot) dot.classList.toggle('hidden', !Missions.claimable());
   }
-  return { me, meId, myPlayer, startBotMatch, adoptOnlineState, startLoop, stopLoop, renderAll, renderMap, renderHUD, renderMinimap, centerOnMapPoint, centerOnMinimap, fitView, applyView, clampView, centerOnCapital, updateMissionDot, planeFlyby, bomberFlyby, get match() { return match; }, set match(v) { match = v; }, get mode() { return mode; }, set mode(v) { mode = v; }, get selected() { return selected; }, set selected(v) { selected = v; }, get ratio() { return ratio; }, set ratio(v) { ratio = v; }, get paused() { return paused; }, set paused(v) { paused = v; }, get airTargeting() { return airTargeting; }, set airTargeting(v) { airTargeting = v; }, get bomberTargeting() { return bomberTargeting; }, set bomberTargeting(v) { bomberTargeting = v; }, get view() { return view; }, get pointers() { return pointers; }, get drag() { return drag; }, set drag(v) { drag = v; }, get pinch() { return pinch; }, set pinch(v) { pinch = v; }, get lastTap() { return lastTap; }, set lastTap(v) { lastTap = v; }, get lastTapCell() { return lastTapCell; }, set lastTapCell(v) { lastTapCell = v; }, cellCenter: cellCenter, floatText: floatText, shockwave: shockwave, drainEvents: drainEvents, endMatch: endMatch };
+  return { me, meId, myPlayer, startBotMatch, adoptOnlineState, startLoop, stopLoop, renderAll, renderMap, renderHUD, renderMinimap, centerOnMapPoint, centerOnMinimap, fitView, applyView, clampView, centerOnCapital, updateMissionDot, planeFlyby, bomberFlyby, get match() { return match; }, set match(v) { match = v; }, get mode() { return mode; }, set mode(v) { mode = v; }, get selected() { return selected; }, set selected(v) { selected = v; }, get selUnits() { return selUnits; }, set selUnits(v) { selUnits = v; }, get groups() { return groups; }, set groups(v) { groups = v; }, get placing() { return placing; }, set placing(v) { placing = v; }, get cmdMode() { return cmdMode; }, set cmdMode(v) { cmdMode = v; }, get rallyMode() { return rallyMode; }, set rallyMode(v) { rallyMode = v; }, get activeTab() { return activeTab; }, set activeTab(v) { activeTab = v; }, get pings() { return pings; }, set pings(v) { pings = v; }, get selBldg() { return selBldg; }, set selBldg(v) { selBldg = v; }, get ratio() { return ratio; }, set ratio(v) { ratio = v; }, get paused() { return paused; }, set paused(v) { paused = v; }, get airTargeting() { return airTargeting; }, set airTargeting(v) { airTargeting = v; }, get bomberTargeting() { return bomberTargeting; }, set bomberTargeting(v) { bomberTargeting = v; }, get view() { return view; }, get pointers() { return pointers; }, get drag() { return drag; }, set drag(v) { drag = v; }, get pinch() { return pinch; }, set pinch(v) { pinch = v; }, get lastTap() { return lastTap; }, set lastTap(v) { lastTap = v; }, get lastTapCell() { return lastTapCell; }, set lastTapCell(v) { lastTapCell = v; }, cellCenter: cellCenter, floatText: floatText, shockwave: shockwave, drainEvents: drainEvents, endMatch: endMatch, bark: bark, tileName: tileName, renderUnits: renderUnits, renderBuildings: renderBuildings, renderFog: renderFog, renderOrbital: renderOrbital, setTab: setTab, renderQueues: renderQueues, get orbitalTargeting() { return orbitalTargeting; }, set orbitalTargeting(v) { orbitalTargeting = v; } };
 })();
 
 /* ---------- Actions (bot + online share one path) ---------- */
@@ -3288,7 +4301,78 @@ const Actions = (() => {
     else if (r.error === 'hasmine') Core.toast(t('hasMine'));
     else if (r.error === 'notdeposit') Core.toast(t('notDeposit'));
     else if (r.error === 'hasharvester') Core.toast(t('hasHarvester'));
+    else if (r.error === 'queuefull') Core.toast(t('queueFull'));
+    else if (r.error === 'needbuilding') Core.toast(t('needBuilding'));
+    else if (r.error === 'occupied') Core.toast(t('bldOccupied'));
+    else if (r.error === 'notyours') Core.toast(t('notYours'));
+    else if (r.error === 'badcell') Core.toast(t('badCell'));
+    else if (r.error === 'fullhp') Core.toast(t('fullHp'));
+    else if (r.error === 'badtype') Core.toast(t('notEnoughRes'));
     else if (r.error) Core.toast(t('notEnoughRes'));
+  }
+
+  function doPlace(kind, cellId) {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') { Core.toast(t('botOnly')); return; }
+    const r = Engine.placeBuilding(m, 'player', kind, cellId);
+    if (r.ok) { Game.placing = null; SFX.play('deploy'); Game.bark(t('bldStarted')); Game.renderAll(); }
+    else errToast(r);
+  }
+  function doQueue(kind) {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') { Core.toast(t('botOnly')); return; }
+    const r = Engine.queueUnit(m, 'player', kind);
+    if (r.ok) { SFX.play('click'); Game.renderAll(); }
+    else errToast(r);
+  }
+  function doCancelQueue(at, idx) {
+    const m = Game.match;
+    if (!m) return;
+    const r = Engine.cancelQueue(m, 'player', at, idx);
+    if (r.ok) Game.renderAll();
+    else errToast(r);
+  }
+  function doOrbital(cellId) {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') { Core.toast(t('botOnly')); return; }
+    const r = Engine.useOrbital(m, 'player', cellId);
+    if (r.ok) { Game.orbitalTargeting = false; SFX.play('air'); Game.renderAll(); }
+    else errToast(r);
+  }
+  function doRepairBldg() {
+    const m = Game.match;
+    if (!m || !Game.selBldg) return;
+    const b = (m.buildings || []).find(x => x.id === Game.selBldg);
+    if (!b) return;
+    const r = Engine.repairBuilding(m, 'player', b.cellId);
+    if (r.ok) { SFX.play('capture'); Game.renderAll(); }
+    else errToast(r);
+  }
+  function doSellBldg() {
+    const m = Game.match;
+    if (!m || !Game.selBldg) return;
+    const b = (m.buildings || []).find(x => x.id === Game.selBldg);
+    if (!b) return;
+    const r = Engine.sellBuilding(m, 'player', b.cellId);
+    if (r.ok) { Game.selBldg = null; SFX.play('click'); Game.renderAll(); }
+    else errToast(r);
+  }
+  function doCommand(cmd) {
+    const m = Game.match;
+    if (!m) return;
+    if (cmd === 'stop') {
+      (Game.selUnits || []).forEach(id => Engine.orderUnit(m, 'player', id, { type: 'stop' }));
+      Game.cmdMode = null;
+      Game.bark(t('barkStop'));
+      Game.renderAll();
+      return;
+    }
+    Game.cmdMode = cmd;
+    Game.bark(t('bark' + cmd.charAt(0).toUpperCase() + cmd.slice(1)));
+    Game.renderAll();
   }
   async function doSend(fromId, toId) {
     const m = Game.match;
@@ -3400,7 +4484,7 @@ const Actions = (() => {
     else if (r.error === 'cooldown') { Core.toast(t('actionCd'), true); SFX.play('error'); }
     else errToast(r);
   }
-  return { doSend, multiSend, doTank, doWalker, doSquad, doCarrier, doAir, doBomber, doTactic, errToast };
+  return { doSend, multiSend, doTank, doWalker, doSquad, doCarrier, doAir, doBomber, doTactic, errToast, doPlace, doQueue, doCancelQueue, doOrbital, doRepairBldg, doSellBldg, doCommand };
 })();
 
 /* ---------- Map input (touch first, desktop fallback) ---------- */
@@ -3413,13 +4497,15 @@ function setupMapInput() {
     return { x: (e.clientX - r.left) / Game.view.scale, y: (e.clientY - r.top) / Game.view.scale };
   }
   function cellAt(p) {
+    const m = Game.match;
+    const colsN = m ? m.cols : 10, rowsN = m ? m.rows : 6;
     const col = Math.floor(p.x / (CQ.CELL + CQ.GAP));
     const row = Math.floor(p.y / (CQ.CELL + CQ.GAP));
-    if (col < 0 || col > 9 || row < 0 || row > 5) return null;
+    if (col < 0 || col >= colsN || row < 0 || row >= rowsN) return null;
     const lx = p.x - col * (CQ.CELL + CQ.GAP), ly = p.y - row * (CQ.CELL + CQ.GAP);
     if (lx > CQ.CELL || ly > CQ.CELL) return null;
-    const id = row * 10 + col;
-    const c = Game.match && Engine.cellById(Game.match, id);
+    const id = row * colsN + col;
+    const c = m && Engine.cellById(m, id);
     return c && c.land ? c : null;
   }
   function showArrow(fromId, p, multi) {
@@ -3482,7 +4568,7 @@ function setupMapInput() {
     const owned0 = !!(cell0 && cell0.owner === Game.meId());
     /* Double-tap re-centres only when neither tap lands on an owned cell,
        so a fast tap-select then tap-attack never misfires as a re-centre. */
-    if (Game.pointers.size === 0 && !lastDownOwned && !owned0 && now - lastDownAt < 300 && Math.abs(e.clientX - lastDownX) < 48 && Math.abs(e.clientY - lastDownY) < 48) {
+    if (Game.pointers.size === 0 && !lastDownOwned && !owned0 && !unitAt(toInner(e)) && now - lastDownAt < 300 && Math.abs(e.clientX - lastDownX) < 48 && Math.abs(e.clientY - lastDownY) < 48) {
       lastDownAt = 0; lastDownOwned = false;
       Game.centerOnCapital();
       return;
@@ -3498,8 +4584,23 @@ function setupMapInput() {
     }
     const p = toInner(e);
     const cell = cellAt(p);
+    if (Game.placing) {
+      showGhost(cell);
+      Game.drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: Game.view.x, vy: Game.view.y, moved: false, start: Date.now(), cell: cell };
+      return;
+    }
     if (e.button === 2) {
+      if (Game.selUnits.length) { Game.drag = { mode: 'rorder', sx: e.clientX, sy: e.clientY, vx: Game.view.x, vy: Game.view.y, moved: false, cell: cell }; return; }
       Game.drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: Game.view.x, vy: Game.view.y, moved: false };
+      return;
+    }
+    const unit0 = unitAt(p);
+    if (unit0 && e.button === 0) {
+      Game.drag = { mode: 'unit', unitId: unit0.id, sx: e.clientX, sy: e.clientY, moved: false, start: Date.now() };
+      return;
+    }
+    if (e.pointerType === 'mouse' && e.button === 0 && cell && cell.owner !== Game.meId()) {
+      Game.drag = { mode: 'box', sx: e.clientX, sy: e.clientY, moved: false, start: Date.now() };
       return;
     }
     if (cell && cell.owner === Game.meId()) {
@@ -3527,6 +4628,16 @@ function setupMapInput() {
     const drag = Game.drag;
     if (!drag) return;
     if (Math.abs(e.clientX - drag.sx) > 8 || Math.abs(e.clientY - drag.sy) > 8) drag.moved = true;
+    if (Game.placing) showGhost(cellAt(toInner(e)));
+    if (drag.mode === 'box') { updateSelBox(drag, e); return; }
+    if (drag.mode === 'unit') {
+      if (drag.moved) { drag.mode = 'box'; updateSelBox(drag, e); }
+      return;
+    }
+    if (drag.mode === 'rorder') {
+      if (drag.moved) { Game.view.x = drag.vx + (e.clientX - drag.sx); Game.view.y = drag.vy + (e.clientY - drag.sy); Game.clampView(); Game.applyView(); }
+      return;
+    }
     if (drag.mode === 'attack') {
       if (drag.moved) {
         const p2 = toInner(e);
@@ -3557,11 +4668,33 @@ function setupMapInput() {
     }
     const drag = Game.drag;
     Game.drag = null;
+    hideSelBox(); hideGhost();
     if (!drag) { hideArrow(); return; }
     const p = toInner(e);
     const cell = cellAt(p);
     const now = Date.now();
     if (bldgTap && !drag.moved) { openBuilding(bldgTap); return; }
+    if (drag.mode === 'box') {
+      if (drag.moved) selectBox(drag, e);
+      else handleTap(cell, now, e);
+      return;
+    }
+    if (drag.mode === 'unit') {
+      if (!drag.moved) {
+        const u = Game.match.units.find(x => x.id === drag.unitId);
+        if (u) {
+          if (e.shiftKey) Game.selUnits = Game.selUnits.includes(u.id) ? Game.selUnits.filter(x => x !== u.id) : Game.selUnits.concat([u.id]);
+          else Game.selUnits = [u.id];
+          Game.bark(t('barkSelect'));
+          Game.renderAll();
+        }
+      } else selectBox(drag, e);
+      return;
+    }
+    if (drag.mode === 'rorder') {
+      if (!drag.moved) issueOrderAt(cell, e.shiftKey);
+      return;
+    }
     if (drag.mode === 'attack') {
       hideArrow();
       if (drag.moved && cell && cell.id !== drag.from && cell.owner !== Game.meId()) {
@@ -3577,15 +4710,24 @@ function setupMapInput() {
           Game.clampView(); Game.applyView();
         }
       } else if (!drag.moved) {
-        handleTap(cell, now);
+        handleTap(cell, now, e);
       }
     } else if (drag.mode === 'pan') {
-      if (!drag.moved) handleTap(cell, now);
+      if (!drag.moved) handleTap(cell, now, e);
     }
     Game.pinch = null;
   }
   outer.addEventListener('pointerup', onUp);
   outer.addEventListener('pointercancel', onUp);
+  outer.addEventListener('dblclick', e => {
+    if (!Game.match || Game.match.status !== 'playing' || Game.paused) return;
+    const unit = unitAt(toInner(e));
+    if (unit) {
+      Game.selUnits = Game.match.units.filter(u => u.owner === Game.meId() && u.kind === unit.kind).map(u => u.id);
+      Game.bark(t('barkSelect'));
+      Game.renderAll();
+    }
+  });
   outer.addEventListener('wheel', e => {
     e.preventDefault();
     const p = toInner(e);
@@ -3608,13 +4750,198 @@ function setupMapInput() {
       if (!Core.$('#cqView-play').classList.contains('cq-hidden-view')) Game.fitView();
     }, 150);
   });
+
+  function unitAt(p) {
+    const m = Game.match;
+    if (!m || !m.units) return null;
+    const cx = p.x / (CQ.CELL + CQ.GAP), cy = p.y / (CQ.CELL + CQ.GAP);
+    return m.units.find(u => u.owner === Game.meId() && Math.abs(u.cx - cx) < 0.7 && Math.abs(u.cy - cy) < 0.7) || null;
+  }
+  function showGhost(cell) {
+    const g = Core.$('#cqGhost');
+    if (!g || !Game.placing || !cell) { hideGhost(); return; }
+    const v = Engine.validateBuild(Game.match, 'player', Game.placing, cell.id);
+    g.classList.remove('hidden');
+    g.classList.toggle('bad', !v.ok);
+    g.style.left = (cell.x * (CQ.CELL + CQ.GAP)) + 'px';
+    g.style.top = (cell.y * (CQ.CELL + CQ.GAP)) + 'px';
+  }
+  function hideGhost() { const g = Core.$('#cqGhost'); if (g) g.classList.add('hidden'); }
+  function hideSelBox() { const b = Core.$('#cqSelBox'); if (b) b.classList.add('hidden'); }
+  function updateSelBox(drag, e) {
+    const b = Core.$('#cqSelBox');
+    const outer = Core.$('#cqMapOuter');
+    if (!b || !outer) return;
+    const r = outer.getBoundingClientRect();
+    const x0 = Math.min(drag.sx, e.clientX) - r.left, y0 = Math.min(drag.sy, e.clientY) - r.top;
+    b.style.left = x0 + 'px'; b.style.top = y0 + 'px';
+    b.style.width = Math.abs(e.clientX - drag.sx) + 'px'; b.style.height = Math.abs(e.clientY - drag.sy) + 'px';
+    b.classList.remove('hidden');
+  }
+  function selectBox(drag, e) {
+    const outer = Core.$('#cqMapOuter');
+    const m = Game.match;
+    if (!outer || !m) return;
+    const r = outer.getBoundingClientRect();
+    const x0 = Math.min(drag.sx, e.clientX) - r.left, x1 = Math.max(drag.sx, e.clientX) - r.left;
+    const y0 = Math.min(drag.sy, e.clientY) - r.top, y1 = Math.max(drag.sy, e.clientY) - r.top;
+    const cellW = CQ.CELL + CQ.GAP;
+    const ids = m.units.filter(u => u.owner === Game.meId()).filter(u => {
+      const px = u.cx * cellW + CQ.CELL / 2, py = u.cy * cellW + CQ.CELL / 2;
+      const sx = px * Game.view.scale + Game.view.x, sy = py * Game.view.scale + Game.view.y;
+      return sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1;
+    }).map(u => u.id);
+    Game.selUnits = e.shiftKey ? Array.from(new Set(Game.selUnits.concat(ids))) : ids;
+    if (ids.length) Game.bark(t('barkSelect'));
+    Game.renderAll();
+  }
+  function issueOrderAt(cell, append) {
+    const m = Game.match;
+    if (!m || !cell || !Game.selUnits.length) return;
+    const enemy = cell.owner && cell.owner !== Game.meId();
+    const type = enemy ? 'attack' : 'move';
+    let n = 0;
+    Game.selUnits.forEach(id => { const r = Engine.orderUnit(m, 'player', id, { type: type, targetCell: cell.id }, append); if (r.ok) n++; });
+    if (n) { Game.bark(enemy ? t('barkAttack') : t('barkMove')); SFX.play('deploy'); Game.renderAll(); }
+  }
+  let hvIdx = 0;
+  function idleHarvester() {
+    const m = Game.match;
+    if (!m) return;
+    const list = m.units.filter(u => u.owner === Game.meId() && u.kind === 'harvester' && u.state === 'idle');
+    if (!list.length) { Core.toast(t('noIdleHarvester')); return; }
+    const u = list[hvIdx % list.length]; hvIdx++;
+    Game.selUnits = [u.id];
+    const c = Game.cellCenter(Math.round(u.cy) * m.cols + Math.round(u.cx));
+    Game.centerOnMapPoint(c.x, c.y);
+    Game.bark(t('barkSelect'));
+    Game.renderAll();
+  }
+  function selectAllArmy() {
+    const m = Game.match;
+    if (!m) return;
+    Game.selUnits = m.units.filter(u => u.owner === Game.meId()).map(u => u.id);
+    Game.bark(t('barkSelect'));
+    Game.renderAll();
+  }
+  let edgeRAF = null, mousePos = null;
+  outer.addEventListener('mousemove', e => { mousePos = { x: e.clientX, y: e.clientY }; });
+  outer.addEventListener('mouseleave', () => { mousePos = null; });
+  function edgeTick() {
+    edgeRAF = requestAnimationFrame(edgeTick);
+    const m = Game.match;
+    if (!m || Game.paused || m.status !== 'playing') return;
+    const playView = Core.$('#cqView-play');
+    if (playView && playView.classList.contains('cq-hidden-view')) return;
+    if (!mousePos) return;
+    const r = outer.getBoundingClientRect();
+    const x = mousePos.x - r.left, y = mousePos.y - r.top;
+    let dx = 0, dy = 0;
+    if (x >= 0 && x < 24) dx = -12; else if (x > r.width - 24 && x <= r.width) dx = 12;
+    if (y >= 0 && y < 24) dy = -12; else if (y > r.height - 24 && y <= r.height) dy = 12;
+    if (dx || dy) { Game.view.x += dx; Game.view.y += dy; Game.clampView(); Game.applyView(); }
+  }
+  edgeRAF = requestAnimationFrame(edgeTick);
   document.addEventListener('keydown', e => {
     if (!Game.match) return;
-    if (e.key >= '1' && e.key <= '4') setRatio([25, 50, 75, 100][Number(e.key) - 1]);
-    if (e.key === 'Escape') { Game.selected = null; Game.airTargeting = false; Game.bomberTargeting = false; Game.renderAll(); }
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'Escape') { Game.selected = null; Game.selUnits = []; Game.selBldg = null; Game.airTargeting = false; Game.bomberTargeting = false; Game.placing = null; Game.cmdMode = null; Game.orbitalTargeting = false; const hm = Core.$('#cqHotkeyModal'); if (hm) hm.classList.add('hidden'); Game.renderAll(); return; }
+    if (e.key === 'F1') { e.preventDefault(); const m = Core.$('#cqHotkeyModal'); if (m) { renderHotkeyBody(); m.classList.remove('hidden'); } return; }
+    if (e.key === 'Tab') { e.preventDefault(); const tabs = ['buildings', 'infantry', 'vehicles', 'aircraft']; const i = tabs.indexOf(Game.activeTab); Game.setTab(tabs[(i + 1) % tabs.length]); return; }
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key >= '1' && e.key <= '4') {
+        e.preventDefault();
+        if (Game.selUnits.length) { Game.groups[e.key] = Game.selUnits.slice(); Core.toast(t('groupSet') + ' ' + e.key); Game.renderAll(); }
+        return;
+      }
+      if (e.key === 'a' || e.key === 'A') { e.preventDefault(); selectAllArmy(); return; }
+      return;
+    }
+    if (e.key >= '1' && e.key <= '4') {
+      Game.selUnits = (Game.groups[e.key] || []).filter(id => Game.match.units.some(u => u.id === id));
+      if (Game.selUnits.length) Game.bark(t('barkSelect'));
+      Game.renderAll();
+      return;
+    }
+    if (e.key && e.key.indexOf('Arrow') === 0) {
+      e.preventDefault();
+      const step = 48;
+      if (e.key === 'ArrowLeft') Game.view.x += step;
+      if (e.key === 'ArrowRight') Game.view.x -= step;
+      if (e.key === 'ArrowUp') Game.view.y += step;
+      if (e.key === 'ArrowDown') Game.view.y -= step;
+      Game.clampView(); Game.applyView();
+      return;
+    }
+    const k = (e.key || '').toLowerCase();
+    if (k === 'a') { Actions.doCommand('attack'); return; }
+    if (k === 'm') { Actions.doCommand('move'); return; }
+    if (k === 's') { Actions.doCommand('stop'); return; }
+    if (k === 'p') { Actions.doCommand('patrol'); return; }
+    if (k === 'g') { Actions.doCommand('guard'); return; }
+    if (k === 'h') { idleHarvester(); return; }
+    if (['q', 'w', 'e', 'r', 't', 'y'].indexOf(k) >= 0) {
+      const btn = document.querySelector('.cq-tab-panel:not(.hidden) .cq-bld-btn[data-hotkey="' + k + '"], .cq-tab-panel:not(.hidden) .cq-qbtn[data-hotkey="' + k + '"]');
+      if (btn && !btn.disabled) btn.click();
+      return;
+    }
   });
-  function handleTap(cell, now) {
+  function handleTap(cell, now, ev) {
     if (!Game.match) return;
+    if (Game.placing) {
+      if (cell) Actions.doPlace(Game.placing, cell.id);
+      else { Game.placing = null; Game.renderAll(); }
+      return;
+    }
+    if (Game.orbitalTargeting) {
+      if (cell && cell.land) Actions.doOrbital(cell.id);
+      else { Game.orbitalTargeting = false; Game.renderAll(); }
+      return;
+    }
+    if (Game.rallyMode) {
+      const mp = Game.myPlayer();
+      if (mp && cell) { mp.rally[Game.rallyMode] = cell.id; Core.toast(t('rallySet')); }
+      Game.rallyMode = null;
+      Game.renderAll();
+      return;
+    }
+    if (Game.cmdMode) {
+      const cmd = Game.cmdMode;
+      Game.cmdMode = null;
+      if (cell && Game.selUnits.length) {
+        const append = !!(ev && ev.shiftKey);
+        Game.selUnits.forEach(id => {
+          if (cmd === 'attack') Engine.orderUnit(Game.match, 'player', id, { type: 'attack', targetCell: cell.id }, append);
+          else if (cmd === 'move') Engine.orderUnit(Game.match, 'player', id, { type: 'move', targetCell: cell.id }, append);
+          else if (cmd === 'patrol') { const u = Game.match.units.find(x => x.id === id); const from = u ? Math.round(u.cy) * Game.match.cols + Math.round(u.cx) : cell.id; Engine.orderUnit(Game.match, 'player', id, { type: 'patrol', targetCell: cell.id, patrolA: from, patrolB: cell.id }, append); }
+          else if (cmd === 'guard') Engine.orderUnit(Game.match, 'player', id, { type: 'guard' }, append);
+        });
+        Game.bark(cmd === 'attack' ? t('barkAttack') : cmd === 'move' ? t('barkMove') : cmd === 'patrol' ? t('barkPatrol') : t('barkGuard'));
+        SFX.play('deploy');
+      }
+      Game.renderAll();
+      return;
+    }
+    if (cell) {
+      const unit = Game.match.units.find(u => u.owner === Game.meId() && Math.round(u.cx) === cell.x && Math.round(u.cy) === cell.y);
+      if (unit && !Game.selUnits.includes(unit.id)) {
+        Game.selUnits = [unit.id];
+        Game.bark(t('barkSelect'));
+        Game.renderAll();
+        return;
+      }
+      const bldg = (Game.match.buildings || []).find(b => b.cellId === cell.id && b.owner === Game.meId() && b.kind !== 'yard');
+      if (bldg) {
+        Game.selBldg = bldg.id;
+        if (window.innerWidth < 768) { const sb = Core.$('#cqSidebar'); if (sb) sb.classList.add('open'); }
+        Game.renderAll();
+        return;
+      }
+      if (Game.selUnits.length) {
+        issueOrderAt(cell, !!(ev && ev.shiftKey));
+        return;
+      }
+    }
     if (Game.airTargeting) {
       Game.airTargeting = false;
       if (cell && cell.owner && cell.owner !== Game.meId()) Actions.doAir(cell.id);
@@ -3629,7 +4956,7 @@ function setupMapInput() {
       Game.renderAll();
       return;
     }
-    if (!cell) { Game.selected = null; Game.renderAll(); return; }
+    if (!cell) { Game.selected = null; Game.selUnits = []; Game.selBldg = null; Game.renderAll(); return; }
     if (cell.owner === Game.meId()) {
       Game.selected = Game.selected === cell.id ? null : cell.id;
       Game.renderAll();
@@ -3651,6 +4978,57 @@ function setupMapInput() {
     const l = Core.$('#cqRatioLabel'); if (l) l.textContent = v + '%';
     Core.$$('#cqRatioPills button').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === v));
   }
+
+  Core.$$('#cqSideTabs .cq-side-tab').forEach(b => b.addEventListener('click', () => Game.setTab(b.dataset.tab)));
+  document.querySelectorAll('.cq-bld-btn').forEach(b => b.addEventListener('click', () => {
+    Game.placing = Game.placing === b.dataset.kind ? null : b.dataset.kind;
+    Game.cmdMode = null; Game.orbitalTargeting = false;
+    if (Game.placing) Core.toast(t('bldPlaceHint'));
+    Game.renderAll();
+  }));
+  document.querySelectorAll('.cq-qbtn').forEach(b => b.addEventListener('click', () => Actions.doQueue(b.dataset.unit)));
+  document.addEventListener('click', e => {
+    const c = e.target && e.target.closest ? e.target.closest('.cq-qcancel') : null;
+    if (c) Actions.doCancelQueue(c.dataset.at, Number(c.dataset.idx));
+  });
+  const orbBtn = Core.$('#cqAbOrbital');
+  if (orbBtn) orbBtn.addEventListener('click', () => {
+    Game.orbitalTargeting = !Game.orbitalTargeting;
+    Game.placing = null; Game.cmdMode = null;
+    if (Game.orbitalTargeting) Core.toast(t('orbPick'));
+    Game.renderAll();
+  });
+  document.querySelectorAll('.cq-cmd').forEach(b => b.addEventListener('click', () => Actions.doCommand(b.dataset.cmd)));
+  document.querySelectorAll('.cq-group').forEach(b => b.addEventListener('click', () => {
+    const g = b.dataset.group;
+    if (Game.selUnits.length && !(Game.groups[g] || []).length) { Game.groups[g] = Game.selUnits.slice(); Core.toast(t('groupSet') + ' ' + g); }
+    else if ((Game.groups[g] || []).length) { Game.selUnits = Game.groups[g].filter(id => Game.match && Game.match.units.some(u => u.id === id)); Game.renderAll(); }
+  }));
+  const hkBtn = Core.$('#cqHotkeyBtn'), hkModal = Core.$('#cqHotkeyModal'), hkClose = Core.$('#cqHotkeyClose');
+  if (hkBtn && hkModal) hkBtn.addEventListener('click', () => { renderHotkeyBody(); hkModal.classList.remove('hidden'); });
+  if (hkClose && hkModal) hkClose.addEventListener('click', () => hkModal.classList.add('hidden'));
+  if (hkModal) hkModal.addEventListener('click', e => { if (e.target === hkModal) hkModal.classList.add('hidden'); });
+  const rpBtn = Core.$('#cqBldgRepair'), slBtn = Core.$('#cqBldgSell'), ryBtn = Core.$('#cqBldgRally');
+  if (rpBtn) rpBtn.addEventListener('click', () => Actions.doRepairBldg());
+  if (slBtn) slBtn.addEventListener('click', () => Actions.doSellBldg());
+  if (ryBtn) ryBtn.addEventListener('click', () => {
+    const m = Game.match;
+    if (!m || !Game.selBldg) return;
+    const b = (m.buildings || []).find(x => x.id === Game.selBldg);
+    if (!b) return;
+    Game.rallyMode = b.kind;
+    Core.toast(t('rallyPick'));
+  });
+  function renderHotkeyBody() {
+    const el = Core.$('#cqHotkeyBody');
+    if (!el) return;
+    const rows = [
+      ['1-4', t('hkGroups')], ['Ctrl+1-4', t('hkGroupsSet')], ['A', t('hkAttack')], ['M', t('hkMove')], ['S', t('hkStop')], ['P', t('hkPatrol')], ['G', t('hkGuard')],
+      ['H', t('hkHarvester')], ['Ctrl+A', t('hkArmy')], ['Tab', t('hkTab')], ['Q / W / E / R / T', t('hkBuild')], ['Arrow keys', t('hkCamera')],
+      ['Shift+Click', t('hkShift')], ['Double-click', t('hkDouble')], ['Right-click', t('hkRight')], ['Esc', t('hkEsc')], ['F1', t('hkHelp')]
+    ];
+    el.innerHTML = '<table class="cq-hotkey-table">' + rows.map(r => '<tr><td>' + Core.esc(r[0]) + '</td><td>' + Core.esc(r[1]) + '</td></tr>').join('') + '</table>';
+  }
   Core.$$('#cqRatioPills button').forEach(b => b.addEventListener('click', () => setRatio(Number(b.dataset.r))));
   document.querySelectorAll('#cqTactics .cq-tactic').forEach(b => b.addEventListener('click', () => Actions.doTactic(b.dataset.act)));
   function toggleSidebar(forceClose) {
@@ -3667,7 +5045,10 @@ function setupMapInput() {
   }
   function openBuilding(building) {
     if (building === 'command') { showView('hq'); return; }
-    const secId = { barracks: 'cqSideSecTroops', factory: 'cqSideSecVehicles', airfield: 'cqSideSecAir', refinery: 'cqSideSecTactics' }[building];
+    const secId = { barracks: 'cqTabInfantry', factory: 'cqTabVehicles', airfield: 'cqTabAircraft', refinery: 'cqTabAircraft' }[building];
+    if (building === 'barracks') Game.setTab('infantry');
+    if (building === 'factory') Game.setTab('vehicles');
+    if (building === 'airfield' || building === 'refinery') Game.setTab('aircraft');
     const sb = Core.$('#cqSidebar'), bd = Core.$('#cqSideBackdrop');
     if (sb) {
       if (window.innerWidth < 768) { sb.classList.add('open'); if (bd) bd.classList.remove('hidden'); }
@@ -3823,6 +5204,16 @@ const Views = (() => {
       '<div class="cq-howto-sec"><h3>' + t('howtoEnergy') + '</h3><p class="note">' + t('howtoEnergyText') + '</p></div>' +
       '<div class="cq-howto-sec"><h3>' + t('howtoUnits') + '</h3><div class="cq-howto-units">' + Icons.unitSVG('infantry', 30, 'currentColor') + Icons.unitSVG('tank', 30, 'currentColor') + Icons.unitSVG('ship', 30, 'currentColor') + Icons.unitSVG('plane', 30, 'currentColor') + Icons.unitSVG('bomber', 30, 'currentColor') + '</div><p class="note">' + t('howtoUnitsText') + '</p></div>' +
       '<div class="cq-howto-sec"><h3>' + t('howtoTactics') + '</h3><div class="cq-howto-units">' + Icons.logo('repair', 26) + Icons.logo('shield', 26) + Icons.logo('mine', 26) + Icons.logo('troop', 26) + Icons.logo('harvester', 26) + Icons.logo('medic', 26) + '</div><p class="note">' + t('howtoTacticsText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoBase') + '</h3><p class="note">' + t('howtoBaseText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoPower') + '</h3><p class="note">' + t('howtoPowerText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoFog') + '</h3><p class="note">' + t('howtoFogText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoHarvest') + '</h3><p class="note">' + t('howtoHarvestText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoQueue') + '</h3><p class="note">' + t('howtoQueueText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoVet') + '</h3><p class="note">' + t('howtoVetText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoOrbital') + '</h3><p class="note">' + t('howtoOrbitalText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoDiff') + '</h3><p class="note">' + t('howtoDiffText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoHotkeys') + '</h3><p class="note">' + t('howtoHotkeysText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoInspired') + '</h3><p class="note">' + t('howtoInspiredText') + '</p></div>' +
       '<div class="cq-howto-sec"><h3>' + t('howtoWeather') + '</h3><p class="note">' + t('howtoWeatherText') + '</p></div>' +
       '<div class="cq-howto-sec"><h3>' + t('howtoOutposts') + '</h3><p class="note">' + t('howtoOutpostsText') + '</p></div>' +
       '<div class="cq-howto-sec"><h3>' + t('howtoHQ') + '</h3><p class="note">' + t('howtoHQText') + '</p></div>' +
@@ -4185,6 +5576,7 @@ async function boot() {
   applyI18n();
   Icons.paint();
   await Store.open();
+  await Assets.load();
   await Account.init();
   Progress.reload();
   Views.renderHome();
@@ -4221,9 +5613,18 @@ async function boot() {
   Core.$('#cqPauseHowToBtn').addEventListener('click', () => { Core.$('#cqPauseModal').classList.add('hidden'); showView('howto'); });
   Core.$('#cqOnlineBtn').addEventListener('click', () => showView('online'));
   Core.$('#cqFactionBack').addEventListener('click', () => showView('home'));
+  function renderDiffSeg() {
+    const s = Settings.get();
+    const d = s.difficulty || 'normal';
+    Core.$$('#cqDiffSeg button').forEach(b => b.classList.toggle('on', b.dataset.diff === d));
+    const note = Core.$('#cqDiffNote');
+    if (note) note.textContent = t('diff' + d.charAt(0).toUpperCase() + d.slice(1) + 'Text');
+  }
+  Core.$$('#cqDiffSeg button').forEach(b => b.addEventListener('click', () => { Settings.set('difficulty', b.dataset.diff); renderDiffSeg(); }));
+  renderDiffSeg();
   Core.$('#cqFactionStart').addEventListener('click', () => {
     const s = Settings.get();
-    Game.startBotMatch(s.map || 'archipelago', s.faction || 'iron', s.color || Factions.byId(s.faction || 'iron').color);
+    Game.startBotMatch(s.map || 'archipelago', s.faction || 'iron', s.color || Factions.byId(s.faction || 'iron').color, s.difficulty || 'normal');
   });
   /* online */
   Core.$('#cqOnlineTabCreate').addEventListener('click', () => OnlineView.setTab('create'));
@@ -4353,7 +5754,7 @@ if (document.readyState === 'complete' || document.readyState === 'interactive')
 else window.addEventListener('DOMContentLoaded', boot);
 
 /* ---------- Test export ---------- */
-window.__nesConquest = { Core, Store, Settings, Account, Progress, Achievements, Factions, Maps, Engine, HQ, Missions, Online, SFX, Lofi, Cutscene, Game, Views, OnlineView, Actions, Icons, t, CQ, hqCost, hqCostLabel, attackEnergyCost, terrainGen, terrainName, terrainFx, TERRAIN, APP_VERSION };
+window.__nesConquest = { Core, Store, Settings, Account, Progress, Achievements, Factions, Maps, Engine, HQ, Missions, Online, SFX, Lofi, Cutscene, Game, Views, OnlineView, Actions, Icons, Assets, t, CQ, hqCost, hqCostLabel, attackEnergyCost, terrainGen, terrainName, terrainFx, TERRAIN, APP_VERSION };
 </script>
 </body>
 </html>
