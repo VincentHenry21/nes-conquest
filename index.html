@@ -1,0 +1,2961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<title>NES:Conquest - Grand Strategy</title>
+<link rel="icon" href="logo-violet-512.png">
+<link rel="apple-touch-icon" href="logo-violet-tile.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2fb; --surface:#ffffff; --surface-2:#ece8f8; --ink:#17131f; --muted:#6b6480;
+  --line:#ddd6f0; --line-strong:#b9aede; --accent:#7c3aed; --accent-dark:#5b21b6; --accent-soft:#ede9fe;
+  --bw:#17131f; --radius-md:14px; --radius-lg:20px; --header-h:56px;
+  --shadow-sm:0 1px 2px rgba(23,19,31,.08); --shadow-lg:0 12px 32px rgba(23,19,31,.18);
+  --font-body:'Inter',system-ui,-apple-system,'Noto Sans Myanmar',sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,'Noto Sans Myanmar',sans-serif;
+  --green:#22a35a; --red:#dc2626; --gold:#d97706; --steel:#64748b; --fuel:#ea580c;
+  --water:#1e3a5f; --water-2:#274b73; --land:#e8e2d2;
+}
+html[data-apptheme="mint"]{ --accent:#059669; --accent-dark:#047857; --accent-soft:#d1fae5; }
+html[data-apptheme="peach"]{ --accent:#ea7c4d; --accent-dark:#c2410c; --accent-soft:#ffedd5; }
+html[data-apptheme="sky"]{ --accent:#0284c7; --accent-dark:#0369a1; --accent-soft:#e0f2fe; }
+html[data-apptheme="rose"]{ --accent:#db2777; --accent-dark:#be185d; --accent-soft:#fce7f3; }
+html.dark{
+  --bg:#0d0a16; --surface:#171226; --surface-2:#201838; --ink:#f0ecfb; --muted:#a79ec2;
+  --line:#2c2347; --line-strong:#453a6b; --bw:#f0ecfb; --accent:#a78bfa; --accent-dark:#c4b5fd; --accent-soft:#2e1065;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow-lg:0 12px 32px rgba(0,0,0,.5);
+  --water:#0f2540; --water-2:#14304f; --land:#2a2438;
+}
+html.dark[data-apptheme="mint"]{ --accent:#34d399; --accent-dark:#6ee7b7; }
+html.dark[data-apptheme="peach"]{ --accent:#fb923c; --accent-dark:#fdba74; }
+html.dark[data-apptheme="sky"]{ --accent:#38bdf8; --accent-dark:#7dd3fc; }
+html.dark[data-apptheme="rose"]{ --accent:#f472b6; --accent-dark:#f9a8d4; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ -webkit-text-size-adjust:100%; }
+body{ background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:15px; line-height:1.5; min-height:100vh; }
+h1,h2,h3{ font-family:var(--font-head); line-height:1.25; }
+a{ color:var(--accent-dark); }
+button{ font-family:inherit; cursor:pointer; }
+img{ max-width:100%; }
+.hidden{ display:none !important; }
+.num{ font-variant-numeric:tabular-nums; }
+.note{ color:var(--muted); font-size:13.5px; }
+.cq-ico{ width:20px; height:20px; flex:none; }
+/* ---------- Loading screen ---------- */
+#cqBoot{ position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; transition:opacity .4s; }
+#cqBoot.done{ opacity:0; pointer-events:none; }
+#cqBoot img{ width:96px; height:96px; border-radius:24px; box-shadow:var(--shadow-lg); }
+#cqBoot .cq-boot-name{ font-family:var(--font-head); font-size:26px; font-weight:700; letter-spacing:.5px; }
+#cqBoot .cq-boot-sub{ color:var(--muted); font-size:14px; }
+.cq-boot-track{ width:200px; height:6px; border-radius:3px; background:var(--surface-2); overflow:hidden; }
+.cq-boot-fill{ height:100%; width:0%; background:var(--accent); border-radius:3px; transition:width .2s; }
+/* ---------- Header / nav ---------- */
+.cq-header{ position:sticky; top:0; z-index:50; height:var(--header-h); display:flex; align-items:center; gap:10px; padding:0 12px; background:var(--surface); border-bottom:1px solid var(--line); }
+.cq-header .cq-logo{ width:36px; height:36px; border-radius:10px; }
+.cq-header .cq-title{ font-family:var(--font-head); font-weight:700; font-size:17px; line-height:1.1; }
+.cq-header .cq-title small{ display:block; font-size:11px; color:var(--muted); font-weight:500; }
+.cq-header .cq-spacer{ flex:1; }
+.cq-icon-btn{ width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); display:flex; align-items:center; justify-content:center; position:relative; }
+.cq-icon-btn:active{ transform:scale(.94); }
+.cq-dot{ position:absolute; top:6px; right:6px; width:9px; height:9px; border-radius:50%; background:var(--red); border:2px solid var(--surface); }
+.cq-nav{ position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:var(--surface); border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.cq-nav button{ flex:1; border:0; background:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; font-weight:600; padding:4px 0; border-radius:10px; }
+.cq-nav button.on{ color:var(--accent-dark); }
+.cq-main{ padding:16px 14px 96px; max-width:720px; margin:0 auto; }
+.cq-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); padding:16px; box-shadow:var(--shadow-sm); margin-bottom:14px; }
+.cq-card h2{ font-size:18px; margin-bottom:4px; }
+.cq-card h3{ font-size:15px; margin-bottom:6px; }
+.cq-btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:12px; padding:12px 18px; font-size:15px; font-weight:700; background:var(--accent); color:#fff; }
+.cq-btn:active{ transform:scale(.97); }
+.cq-btn.secondary{ background:var(--surface-2); color:var(--ink); border:1px solid var(--line); }
+.cq-btn.ghost{ background:transparent; color:var(--accent-dark); border:1px solid var(--line); }
+.cq-btn.danger{ background:var(--red); color:#fff; }
+.cq-btn:disabled{ opacity:.45; cursor:not-allowed; }
+.cq-btn.big{ width:100%; padding:14px; font-size:16px; }
+.cq-btn .cq-cost{ font-size:12px; font-weight:600; opacity:.85; }
+.cq-row{ display:flex; align-items:center; gap:10px; }
+.cq-row.between{ justify-content:space-between; }
+.cq-chip{ display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; background:var(--surface-2); font-size:12.5px; font-weight:600; border:1px solid var(--line); }
+.cq-seg{ display:flex; gap:6px; flex-wrap:wrap; }
+.cq-seg button{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:10px; padding:8px 12px; font-size:13.5px; font-weight:600; }
+.cq-seg button.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+input[type=text],input[type=password],input[type=email],select{ font-family:inherit; font-size:15px; padding:11px 12px; border-radius:12px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); width:100%; }
+label.cq-lab{ display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 5px; }
+/* ---------- Modals / gates ---------- */
+.cq-modal{ position:fixed; inset:0; z-index:120; background:rgba(10,6,20,.55); display:flex; align-items:flex-end; justify-content:center; }
+.cq-modal-card{ background:var(--surface); border-radius:22px 22px 0 0; width:100%; max-width:560px; max-height:88vh; overflow-y:auto; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); box-shadow:var(--shadow-lg); }
+.cq-modal-card h2{ font-size:19px; margin-bottom:6px; }
+@media(min-width:640px){ .cq-modal{ align-items:center; } .cq-modal-card{ border-radius:22px; } }
+/* ---------- Toast ---------- */
+#cqToast{ position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(20px); z-index:150; background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:999px; font-size:14px; font-weight:600; opacity:0; pointer-events:none; transition:all .25s; max-width:92vw; text-align:center; }
+#cqToast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+#cqToast.shake{ animation:cqShake .4s; }
+@keyframes cqShake{ 0%,100%{ transform:translateX(-50%) translateY(0);} 20%{ transform:translateX(calc(-50% - 8px)) translateY(0);} 40%{ transform:translateX(calc(-50% + 8px)) translateY(0);} 60%{ transform:translateX(calc(-50% - 5px)) translateY(0);} 80%{ transform:translateX(calc(-50% + 5px)) translateY(0);} }
+</style>
+</head>
+<body>
+<style>
+/* ---------- Home ---------- */
+.cq-hero{ text-align:center; padding:8px 4px 4px; }
+.cq-hero img{ width:84px; height:84px; border-radius:22px; box-shadow:var(--shadow-lg); }
+.cq-hero h1{ font-size:26px; margin-top:10px; }
+.cq-hero p{ color:var(--muted); font-size:14px; max-width:420px; margin:6px auto 0; }
+.cq-hero-stats{ display:flex; justify-content:center; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.cq-map-pick{ display:grid; grid-template-columns:1fr; gap:10px; }
+@media(min-width:560px){ .cq-map-pick{ grid-template-columns:repeat(3,1fr); } }
+.cq-map-card{ border:2px solid var(--line); border-radius:var(--radius-md); padding:12px; background:var(--surface); text-align:left; }
+.cq-map-card.on{ border-color:var(--accent); background:var(--accent-soft); }
+.cq-map-card .cq-map-mini{ height:64px; border-radius:10px; margin-bottom:8px; position:relative; overflow:hidden; }
+.cq-map-card h3{ font-size:15px; }
+.cq-map-card p{ font-size:12.5px; color:var(--muted); }
+/* ---------- Faction select ---------- */
+.cq-faction-scroll{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 12px; -webkit-overflow-scrolling:touch; }
+.cq-faction-card{ flex:0 0 272px; scroll-snap-align:center; border-radius:var(--radius-lg); padding:16px; color:#fff; border:3px solid transparent; position:relative; min-height:250px; display:flex; flex-direction:column; }
+.cq-faction-card.on{ border-color:#fff; box-shadow:0 0 0 3px var(--accent), var(--shadow-lg); }
+.cq-faction-card .cq-faction-emblem{ width:56px; height:56px; border-radius:16px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+.cq-faction-card h3{ font-size:19px; }
+.cq-faction-card .cq-faction-lore{ font-size:13.5px; opacity:.92; font-style:italic; margin:4px 0 10px; }
+.cq-faction-card .cq-faction-perk{ margin-top:auto; background:rgba(0,0,0,.28); border-radius:10px; padding:9px 10px; font-size:13px; line-height:1.4; }
+.cq-faction-card .cq-faction-perk b{ display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.8; }
+.cq-faction-dots{ display:flex; justify-content:center; gap:6px; margin-bottom:10px; }
+.cq-faction-dots i{ width:7px; height:7px; border-radius:50%; background:var(--line-strong); }
+.cq-faction-dots i.on{ background:var(--accent); }
+.cq-swatches{ display:flex; gap:10px; flex-wrap:wrap; }
+.cq-swatches button{ width:44px; height:44px; border-radius:50%; border:3px solid transparent; }
+.cq-swatches button.on{ border-color:var(--ink); box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+/* ---------- Play / map ---------- */
+.cq-play-wrap{ padding:0 0 96px; }
+.cq-hud{ position:sticky; top:var(--header-h); z-index:40; background:var(--surface); border-bottom:1px solid var(--line); padding:8px 10px; }
+.cq-hud-top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.cq-res{ display:flex; align-items:center; gap:5px; font-weight:700; font-size:14px; }
+.cq-res small{ font-weight:500; color:var(--muted); font-size:11px; }
+.cq-res .cq-res-ico{ width:18px; height:18px; }
+.cq-energy{ flex:1 1 100%; min-width:90px; }
+.cq-energy .cq-energy-bar{ height:10px; border-radius:5px; background:var(--surface-2); border:1px solid var(--line); overflow:hidden; }
+.cq-energy .cq-energy-fill{ height:100%; background:linear-gradient(90deg,#38bdf8,#2563eb); border-radius:5px; transition:width .3s; }
+.cq-energy .cq-energy-label{ font-size:11px; font-weight:700; color:var(--muted); display:flex; justify-content:space-between; }
+.cq-energy.low .cq-energy-fill{ background:linear-gradient(90deg,#f87171,#dc2626); }
+.cq-hud-top .cq-timer{ font-weight:700; font-size:14px; white-space:nowrap; }
+.cq-leader{ display:flex; gap:6px; overflow-x:auto; padding-top:8px; scrollbar-width:none; }
+.cq-leader::-webkit-scrollbar{ display:none; }
+.cq-leader .cq-leader-item{ display:flex; align-items:center; gap:5px; white-space:nowrap; font-size:12px; font-weight:600; padding:3px 8px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); }
+.cq-leader .cq-leader-item.me{ border-color:var(--accent); background:var(--accent-soft); }
+.cq-leader .cq-leader-dot{ width:10px; height:10px; border-radius:50%; flex:none; }
+.cq-map-outer{ position:relative; width:100%; overflow:hidden; background:linear-gradient(180deg,var(--water),var(--water-2)); touch-action:none; user-select:none; -webkit-user-select:none; }
+.cq-map-inner{ position:relative; transform-origin:0 0; will-change:transform; }
+.cq-terr{ position:absolute; border-radius:7px; border:2px solid rgba(255,255,255,.55); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-weight:800; cursor:pointer; transition:box-shadow .15s; overflow:hidden; }
+.cq-terr .cq-terr-count{ font-size:15px; line-height:1; text-shadow:0 1px 2px rgba(0,0,0,.45); }
+.cq-terr .cq-terr-kind{ width:14px; height:14px; opacity:.95; }
+.cq-terr.sel{ box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--accent); z-index:5; }
+.cq-terr.capital{ border-color:#fff; border-width:3px; }
+.cq-terr.capital .cq-terr-star{ width:15px; height:15px; }
+.cq-terr.deposit{ animation:cqDepositGlow 2s ease-in-out infinite; }
+@keyframes cqDepositGlow{ 0%,100%{ box-shadow:0 0 0 2px rgba(167,139,250,.9), 0 0 10px rgba(167,139,250,.7);} 50%{ box-shadow:0 0 0 3px rgba(237,233,254,.95), 0 0 18px rgba(167,139,250,.95);} }
+.cq-terr.neutral{ background:#b8b0a0 !important; color:#3f3a33; }
+html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
+.cq-terr.target-hint{ box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--red); z-index:5; }
+.cq-march-dot{ position:absolute; width:9px; height:9px; border-radius:50%; border:1.5px solid #fff; z-index:6; pointer-events:none; }
+.cq-float-num{ position:absolute; z-index:7; font-weight:800; font-size:13px; pointer-events:none; animation:cqFloat 1.1s ease-out forwards; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+@keyframes cqFloat{ from{ opacity:1; transform:translate(-50%,0);} to{ opacity:0; transform:translate(-50%,-26px);} }
+.cq-shock{ position:absolute; border-radius:50%; border:3px solid #fff; z-index:7; pointer-events:none; animation:cqShock .6s ease-out forwards; }
+@keyframes cqShock{ from{ opacity:.9; transform:translate(-50%,-50%) scale(.3);} to{ opacity:0; transform:translate(-50%,-50%) scale(1.6);} }
+.cq-arrow-svg{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:visible; }
+.cq-dom{ background:var(--red); color:#fff; text-align:center; font-weight:800; padding:7px; font-size:14px; }
+.cq-abilities{ position:absolute; right:10px; top:50%; transform:translateY(-50%); z-index:20; display:flex; flex-direction:column; gap:10px; }
+.cq-ability{ width:56px; height:56px; border-radius:50%; border:2px solid var(--line); background:var(--surface); color:var(--ink); position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:9.5px; font-weight:700; box-shadow:var(--shadow-lg); }
+.cq-ability:disabled{ opacity:.45; }
+.cq-ability.armed{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft), var(--shadow-lg); }
+.cq-ability .cq-cd{ position:absolute; inset:-2px; border-radius:50%; background:conic-gradient(rgba(0,0,0,.45) var(--cd,0%), transparent 0); pointer-events:none; }
+.cq-ability .cq-ability-cost{ font-size:8.5px; color:var(--muted); font-weight:600; }
+.cq-bottombar{ position:sticky; bottom:64px; z-index:40; background:var(--surface); border-top:1px solid var(--line); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+.cq-bottombar .cq-ratio-row{ display:flex; align-items:center; gap:8px; }
+.cq-bottombar .cq-ratio-row input[type=range]{ flex:1; accent-color:var(--accent); height:28px; }
+.cq-ratio-pills{ display:flex; gap:6px; margin-top:6px; }
+.cq-ratio-pills button{ flex:1; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:9px; padding:8px 0; font-weight:700; font-size:13px; }
+.cq-ratio-pills button.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.cq-attack-preview{ font-size:13px; font-weight:600; text-align:center; margin-top:6px; min-height:19px; color:var(--muted); }
+.cq-attack-preview b{ color:var(--ink); }
+/* ---------- HQ ---------- */
+.cq-hq-scene{ background:linear-gradient(180deg,#1e293b,#0f172a); border-radius:var(--radius-md); padding:14px; color:#e2e8f0; margin-bottom:12px; }
+.cq-hq-scene svg{ width:100%; height:auto; display:block; }
+.cq-hq-row{ display:flex; gap:10px; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--line); }
+.cq-hq-row:last-child{ border-bottom:0; }
+.cq-hq-row .cq-hq-ico{ width:46px; height:46px; border-radius:12px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; flex:none; }
+.cq-hq-row .cq-hq-info{ flex:1; }
+.cq-hq-lvl{ display:flex; gap:3px; margin:4px 0; }
+.cq-hq-lvl i{ width:18px; height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--line); }
+.cq-hq-lvl i.on{ background:var(--accent); border-color:var(--accent); }
+/* ---------- Missions ---------- */
+.cq-mission{ padding:12px 0; border-bottom:1px solid var(--line); }
+.cq-mission:last-child{ border-bottom:0; }
+.cq-mission .cq-mission-bar{ height:8px; border-radius:4px; background:var(--surface-2); overflow:hidden; margin:8px 0; }
+.cq-mission .cq-mission-fill{ height:100%; background:var(--accent); border-radius:4px; transition:width .3s; }
+/* ---------- Medals ---------- */
+.cq-medal-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.cq-medal{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); padding:12px 8px; text-align:center; }
+.cq-medal.locked{ opacity:.55; filter:grayscale(.8); }
+.cq-medal .cq-medal-svg{ width:58px; height:58px; margin:0 auto 6px; }
+.cq-medal h4{ font-size:12.5px; }
+.cq-medal p{ font-size:11px; color:var(--muted); }
+.cq-medal .cq-medal-prog{ height:5px; border-radius:3px; background:var(--surface-2); margin-top:7px; overflow:hidden; }
+.cq-medal .cq-medal-prog i{ display:block; height:100%; background:var(--accent); }
+/* ---------- Avatars ---------- */
+.cq-avatar-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.cq-avatar-grid button{ border:2px solid var(--line); border-radius:14px; background:var(--surface-2); padding:6px; aspect-ratio:1; }
+.cq-avatar-grid button.on{ border-color:var(--accent); background:var(--accent-soft); }
+.cq-avatar-grid svg{ width:100%; height:100%; }
+/* ---------- Patch notes path ---------- */
+.cq-path{ position:relative; padding:8px 0 8px 8px; }
+.cq-path-stop{ display:flex; gap:12px; padding:10px 0; position:relative; }
+.cq-path-stop .cq-path-dot{ width:34px; height:34px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex:none; z-index:1; }
+.cq-path-stop:not(:last-child)::before{ content:''; position:absolute; left:24px; top:44px; bottom:-6px; width:2px; background:var(--line-strong); }
+.cq-path-stop:nth-child(even){ flex-direction:row-reverse; text-align:right; }
+.cq-path-stop:nth-child(even):not(:last-child)::before{ left:auto; right:24px; }
+/* ---------- Maintenance ---------- */
+#cqMaint{ position:fixed; inset:0; z-index:300; background:var(--bg); overflow-y:auto; padding:24px 16px 40px; text-align:center; }
+#cqMaint img{ width:84px; height:84px; border-radius:22px; }
+#cqMaint .cq-maint-time{ font-family:var(--font-head); font-size:30px; font-weight:700; margin:10px 0; }
+#cqMaint canvas{ width:100%; max-width:520px; height:150px; background:var(--surface); border:1px solid var(--line); border-radius:14px; margin-top:14px; }
+.cq-lofi{ display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:14px; text-align:left; }
+.cq-lofi .cq-lofi-track{ flex:1; font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* ---------- Online ---------- */
+.cq-code-big{ font-family:var(--font-head); font-size:34px; font-weight:700; letter-spacing:.35em; text-align:center; padding:10px; background:var(--surface-2); border-radius:12px; border:1px dashed var(--line-strong); }
+.cq-player-row{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+.cq-player-row .cq-conn{ margin-left:auto; font-size:12px; font-weight:700; }
+.cq-conn.waiting{ color:var(--gold); } .cq-conn.playing{ color:var(--green); } .cq-conn.left{ color:var(--red); }
+/* ---------- Footer ---------- */
+.cq-footer{ text-align:center; color:var(--muted); font-size:12.5px; padding:18px 10px 8px; }
+.cq-footer img{ height:22px; vertical-align:middle; }
+.cq-hidden-view{ display:none; }
+</style>
+<body>
+<div id="cqBoot">
+  <img src="logo-violet.png" alt="NES:Conquest logo">
+  <div class="cq-boot-name">NES:Conquest</div>
+  <div class="cq-boot-sub" data-i18n="bootSub">Grand strategy. Your map. Your move.</div>
+  <div class="cq-boot-track"><div class="cq-boot-fill" id="cqBootFill"></div></div>
+</div>
+
+<div id="cqTermsGate" class="cq-modal hidden">
+  <div class="cq-modal-card">
+    <h2 data-i18n="termsTitle">Before you play</h2>
+    <p class="note" data-i18n="termsShort">NES:Conquest is a game. Your account, progress, Gold, Steel and Fuel stay on your device. Online matches use a shared code and a server only to move the game between devices. No real money is ever involved. Read the full Terms to continue.</p>
+    <div class="cq-row" style="margin-top:16px;">
+      <button class="cq-btn big" id="cqTermsAgree" data-i18n="agree">I agree</button>
+      <button class="cq-btn secondary big" id="cqTermsReview" data-i18n="reviewTerms">Review terms</button>
+    </div>
+    <p class="note" style="margin-top:10px; text-align:center;" data-i18n="declineNote">If you do not agree, you can close the app. Nothing is saved.</p>
+  </div>
+</div>
+
+<div id="cqWhatsNew" class="cq-modal hidden">
+  <div class="cq-modal-card">
+    <h2 id="cqWhatsNewTitle">What is new</h2>
+    <div id="cqWhatsNewBody"></div>
+    <button class="cq-btn big" id="cqWhatsNewClose" style="margin-top:14px;" data-i18n="gotIt">Got it</button>
+  </div>
+</div>
+
+<div id="cqMaint" class="hidden">
+  <img src="logo-violet.png" alt="NES:Conquest logo">
+  <h1 style="margin-top:10px;" data-i18n="maintTitle">Under maintenance</h1>
+  <p class="note" data-i18n="maintSub">We are updating NES:Conquest. We will be back soon.</p>
+  <p class="note" data-i18n="maintFor">Under maintenance for</p>
+  <div class="cq-maint-time num" id="cqMaintTime">00:00:00</div>
+  <div class="cq-lofi">
+    <button class="cq-icon-btn" id="cqLofiPlay" aria-label="Play lofi"><svg class="cq-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <span class="cq-lofi-track" id="cqLofiName">Tokyo Lofi · ZephiraMusic</span>
+    <button class="cq-icon-btn" id="cqLofiNext" aria-label="Next track"><svg class="cq-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l9 8-9 8z"/><rect x="16" y="4" width="3" height="16"/></svg></button>
+  </div>
+  <p class="note" style="margin-top:14px;" data-i18n="maintGameNote">While you wait, jump the dino. Tap or press Space.</p>
+  <canvas id="cqDino" width="520" height="150"></canvas>
+</div>
+
+<header class="cq-header">
+  <img src="logo-violet.png" class="cq-logo" alt="NES:Conquest">
+  <div class="cq-title">NES:Conquest<small data-i18n="hdrSub">Grand Strategy</small></div>
+  <div class="cq-spacer"></div>
+  <button class="cq-icon-btn" id="cqMissionsBtn" aria-label="Daily missions">
+    <svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span class="cq-dot hidden" id="cqMissionDot"></span>
+  </button>
+  <button class="cq-icon-btn" id="cqSoundBtn" aria-label="Sound on or off">
+    <svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  </button>
+  <button class="cq-icon-btn" id="cqThemeBtn" aria-label="Dark or light mode">
+    <svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+  </button>
+</header>
+
+<main id="cqMain">
+<!-- ================= HOME ================= -->
+<section id="cqView-home" class="cq-view">
+  <div class="cq-main">
+    <div class="cq-hero">
+      <img src="logo-violet.png" alt="NES:Conquest logo">
+      <h1>NES:Conquest</h1>
+      <p data-i18n="heroTag">A real-time grand strategy game. Pick a faction, take the map, and rule it all.</p>
+      <div class="cq-hero-stats">
+        <span class="cq-chip"><span data-i18n="statWins">Wins</span>: <b class="num" id="cqHomeWins">0</b></span>
+        <span class="cq-chip"><span data-i18n="statGold">Gold</span>: <b class="num" id="cqHomeGold">0</b></span>
+        <span class="cq-chip"><span data-i18n="statRank">Rank</span>: <b id="cqHomeRank">Rookie</b></span>
+      </div>
+    </div>
+    <div class="cq-card" style="margin-top:16px;">
+      <h2 data-i18n="chooseMap">Choose your map</h2>
+      <p class="note" data-i18n="chooseMapNote">Every map is seeded, so the same map plays the same every time.</p>
+      <div class="cq-map-pick" id="cqMapPick" style="margin-top:12px;"></div>
+    </div>
+    <button class="cq-btn big" id="cqPlayBtn" style="margin-bottom:10px;" data-i18n="playBtn">Play</button>
+    <button class="cq-btn secondary big" id="cqOnlineBtn" style="margin-bottom:10px;" data-i18n="onlineBtn">Play with friends (online)</button>
+    <div class="cq-card">
+      <div class="cq-row between"><h3 data-i18n="dailyMissions">Daily missions</h3><button class="cq-btn ghost" id="cqMissionsOpen2" data-i18n="viewAll">View all</button></div>
+      <div id="cqHomeMissions"></div>
+    </div>
+    <div class="cq-card">
+      <h3 data-i18n="howTo">How to play</h3>
+      <p class="note" data-i18n="howToText">Drag from one of your territories to a neighbour to send troops. Your territories grow troops over time. Sending troops costs Energy, 2 Energy returns every second. Capture industrial land for Steel and oil land for Fuel. Take the whole map, or hold 80 percent for 15 seconds, to win.</p>
+    </div>
+    <div class="cq-footer">
+      <span id="cqFooterVersion">NES:Conquest v1.0.0</span> · <span data-i18n="devBy">Developed by HEZ Lab</span><br>
+      <img src="hez-lab-logo.png" alt="HEZ Lab"> · <a href="#support" data-i18n="supportLink">Support</a> · <a href="#patchnotes" data-i18n="patchLink">Patch Notes</a>
+    </div>
+  </div>
+</section>
+<!-- ================= FACTION SELECT ================= -->
+<section id="cqView-faction" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <h2 data-i18n="chooseFaction">Choose your faction</h2>
+      <p class="note" data-i18n="chooseFactionNote">Swipe the cards. Each faction fights differently. Your colour tints the whole game.</p>
+      <div class="cq-faction-scroll" id="cqFactionScroll" style="margin-top:14px;"></div>
+      <div class="cq-faction-dots" id="cqFactionDots"></div>
+      <label class="cq-lab" data-i18n="yourColor">Your territory colour</label>
+      <div class="cq-swatches" id="cqSwatches"></div>
+      <p class="note" style="margin-top:8px;" data-i18n="colorNote">AI factions always get colours that never clash with yours.</p>
+      <div class="cq-row" style="margin-top:16px;">
+        <button class="cq-btn secondary big" id="cqFactionBack" data-i18n="back">Back</button>
+        <button class="cq-btn big" id="cqFactionStart" data-i18n="startMatch">Start match</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAY ================= -->
+<section id="cqView-play" class="cq-view cq-hidden-view">
+  <div class="cq-play-wrap">
+    <div class="cq-hud">
+      <div class="cq-hud-top">
+        <span class="cq-res" title="Gold"><svg class="cq-res-ico" viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" fill="#fde68a"/></svg><span class="num" id="cqHudGold">0</span><small data-i18n="resGold">Gold</small></span>
+        <span class="cq-res" title="Steel"><svg class="cq-res-ico" viewBox="0 0 24 24" fill="#64748b"><rect x="4" y="7" width="16" height="10" rx="2"/><rect x="7" y="4" width="10" height="4" rx="1"/></svg><span class="num" id="cqHudSteel">0</span><small data-i18n="resSteel">Steel</small></span>
+        <span class="cq-res" title="Fuel"><svg class="cq-res-ico" viewBox="0 0 24 24" fill="#ea580c"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M15 9h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9.5L20 5"/></svg><span class="num" id="cqHudFuel">0</span><small data-i18n="resFuel">Fuel</small></span>
+        <span class="cq-res" title="Tericium"><svg class="cq-res-ico" viewBox="0 0 24 24" fill="#a78bfa"><path d="M12 2 L19 9 L12 22 L5 9 Z"/><path d="M12 2 L12 22 M5 9 L19 9" stroke="#ede9fe" stroke-width="1.2" fill="none"/></svg><span class="num" id="cqHudTeri">0</span><small data-i18n="resTeri">Tericium</small></span>
+        <div class="cq-energy" id="cqEnergyBox">
+          <div class="cq-energy-label"><span data-i18n="energy">Energy</span><span class="num" id="cqEnergyNum">100 / 100</span></div>
+          <div class="cq-energy-bar"><div class="cq-energy-fill" id="cqEnergyFill" style="width:100%"></div></div>
+        </div>
+        <span class="cq-timer num" id="cqHudTimer">00:00</span>
+        <button class="cq-icon-btn" id="cqPauseBtn" aria-label="Pause">
+          <svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
+        </button>
+      </div>
+      <div class="cq-leader" id="cqLeader"></div>
+    </div>
+    <div class="cq-dom hidden" id="cqDomBar"></div>
+    <div class="cq-map-outer" id="cqMapOuter">
+      <div class="cq-map-inner" id="cqMapInner">
+        <div id="cqTerrLayer"></div>
+        <div id="cqMarchLayer"></div>
+        <div id="cqFxLayer"></div>
+        <svg class="cq-arrow-svg" id="cqArrowSvg"><line id="cqArrowLine" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 6" style="display:none"/><polygon id="cqArrowHead" fill="#fff" style="display:none"/><text id="cqArrowText" fill="#fff" font-size="15" font-weight="800" style="display:none; text-shadow:0 1px 3px rgba(0,0,0,.6);"></text></svg>
+      </div>
+      <div class="cq-abilities">
+        <button class="cq-ability" id="cqAbTank" title="Tank Division">
+          <svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="10" width="14" height="7" rx="2"/><circle cx="7" cy="19" r="2"/><circle cx="13" cy="19" r="2"/><path d="M16 10l4-3"/></svg>
+          <span data-i18n="abTank">Tank</span><span class="cq-ability-cost" id="cqAbTankCost"></span><span class="cq-cd" id="cqAbTankCd"></span>
+        </button>
+        <button class="cq-ability" id="cqAbCarrier" title="Amphibious Carrier">
+          <svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M4 16l1.5-5h11L18 16H4z"/><path d="M12 11V6"/></svg>
+          <span data-i18n="abCarrier">Carrier</span><span class="cq-ability-cost" id="cqAbCarrierCost"></span><span class="cq-cd" id="cqAbCarrierCd"></span>
+        </button>
+        <button class="cq-ability" id="cqAbAir" title="Air Strike">
+          <svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5 0 1 .5 1.1L9 10l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 1.7 4.7c.1.5.6.7 1.1.5l.5-.3c.4-.2.6-.6.5-1.1z"/></svg>
+          <span data-i18n="abAir">Air</span><span class="cq-ability-cost" id="cqAbAirCost"></span><span class="cq-cd" id="cqAbAirCd"></span>
+        </button>
+      </div>
+    </div>
+    <div class="cq-bottombar">
+      <div class="cq-row between"><span class="note" data-i18n="sendRatio">Troops to send</span><b class="num" id="cqRatioLabel">50%</b></div>
+      <div class="cq-ratio-row">
+        <input type="range" id="cqRatio" min="25" max="100" step="25" value="50" aria-label="Troop send ratio">
+      </div>
+      <div class="cq-ratio-pills" id="cqRatioPills">
+        <button data-r="25">25%</button><button data-r="50" class="on">50%</button><button data-r="75">75%</button><button data-r="100">100%</button>
+      </div>
+      <div class="cq-attack-preview" id="cqAttackPreview"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ONLINE ================= -->
+<section id="cqView-online" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <h2 data-i18n="onlineTitle">Play with friends</h2>
+      <p class="note" data-i18n="onlineNote">One player hosts and shares a 6-letter code. 2 to 4 players per match. Everyone picks a different faction and colour. The map seed comes from the server, so every device sees the same map.</p>
+      <div class="cq-seg" style="margin-top:12px;">
+        <button id="cqOnlineTabCreate" class="on" data-i18n="hostMatch">Host a match</button>
+        <button id="cqOnlineTabJoin" data-i18n="joinMatch">Join a match</button>
+      </div>
+      <div id="cqOnlineCreate" style="margin-top:14px;">
+        <label class="cq-lab" data-i18n="chooseMap">Choose your map</label>
+        <div class="cq-map-pick" id="cqOnlineMapPick"></div>
+        <label class="cq-lab" data-i18n="chooseFaction">Choose your faction</label>
+        <div class="cq-seg" id="cqOnlineFactions"></div>
+        <label class="cq-lab" data-i18n="yourColor">Your territory colour</label>
+        <div class="cq-swatches" id="cqOnlineSwatches"></div>
+        <button class="cq-btn big" id="cqOnlineCreateBtn" style="margin-top:16px;" data-i18n="createCode">Create match code</button>
+      </div>
+      <div id="cqOnlineJoin" class="hidden" style="margin-top:14px;">
+        <label class="cq-lab" data-i18n="enterCode">Match code</label>
+        <input type="text" id="cqOnlineCode" maxlength="6" placeholder="ABCDEF" style="text-transform:uppercase; letter-spacing:.3em; font-weight:700; text-align:center;">
+        <label class="cq-lab" data-i18n="chooseFaction">Choose your faction</label>
+        <div class="cq-seg" id="cqOnlineJoinFactions"></div>
+        <label class="cq-lab" data-i18n="yourColor">Your territory colour</label>
+        <div class="cq-swatches" id="cqOnlineJoinSwatches"></div>
+        <button class="cq-btn big" id="cqOnlineJoinBtn" style="margin-top:16px;" data-i18n="joinMatch">Join a match</button>
+      </div>
+      <div id="cqOnlineLobby" class="hidden" style="margin-top:14px;">
+        <p class="note" data-i18n="shareCode">Share this code with your friends</p>
+        <div class="cq-code-big num" id="cqOnlineLobbyCode">------</div>
+        <div id="cqOnlinePlayers" style="margin-top:10px;"></div>
+        <div class="cq-row" style="margin-top:14px;">
+          <button class="cq-btn secondary big" id="cqOnlineLeaveBtn" data-i18n="leave">Leave</button>
+          <button class="cq-btn big hidden" id="cqOnlineStartBtn" data-i18n="startMatch">Start match</button>
+        </div>
+        <p class="note" style="margin-top:8px;" data-i18n="lobbyNote">The host starts when 2 to 4 players are in. If a player leaves mid-match, their lands turn neutral after 30 seconds.</p>
+      </div>
+      <p class="note hidden" id="cqOnlineError" style="margin-top:10px; color:var(--red);"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HQ ================= -->
+<section id="cqView-hq" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <h2 data-i18n="hqTitle">Command HQ</h2>
+      <p class="note" data-i18n="hqNote">Spend match Gold, Steel and Fuel to upgrade your HQ for good. Upgrades apply to every match you play.</p>
+      <div class="cq-row" style="margin-top:12px;">
+        <span class="cq-chip">Gold: <b class="num" id="cqHqGold">0</b></span>
+        <span class="cq-chip">Steel: <b class="num" id="cqHqSteel">0</b></span>
+        <span class="cq-chip">Fuel: <b class="num" id="cqHqFuel">0</b></span>
+        <span class="cq-chip">Tericium: <b class="num" id="cqHqTeri">0</b></span>
+      </div>
+      <div class="cq-hq-scene" id="cqHqScene" style="margin-top:14px;"></div>
+      <div id="cqHqList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MISSIONS MODAL ================= -->
+<div id="cqMissionsModal" class="cq-modal hidden">
+  <div class="cq-modal-card">
+    <div class="cq-row between"><h2 data-i18n="dailyMissions">Daily missions</h2><button class="cq-icon-btn" id="cqMissionsClose" aria-label="Close"><svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button></div>
+    <p class="note" data-i18n="missionsNote">New missions every day. Claim your Gold when a mission is done.</p>
+    <div id="cqMissionsList"></div>
+  </div>
+</div>
+
+<!-- ================= PAUSE / SUMMARY MODALS ================= -->
+<div id="cqPauseModal" class="cq-modal hidden">
+  <div class="cq-modal-card">
+    <h2 data-i18n="paused">Paused</h2>
+    <p class="note" data-i18n="pausedNote">Take a breath, commander. The map waits for you.</p>
+    <div style="display:grid; gap:10px; margin-top:16px;">
+      <button class="cq-btn big" id="cqResumeBtn" data-i18n="resume">Resume</button>
+      <button class="cq-btn secondary big" id="cqPauseMissionsBtn" data-i18n="dailyMissions">Daily missions</button>
+      <button class="cq-btn secondary big" id="cqPauseQuitBtn" data-i18n="quitMatch">Quit match</button>
+    </div>
+  </div>
+</div>
+
+<div id="cqSummaryModal" class="cq-modal hidden">
+  <div class="cq-modal-card" style="text-align:center;">
+    <h2 id="cqSummaryTitle">Victory</h2>
+    <p class="note" id="cqSummarySub"></p>
+    <div class="cq-row" style="justify-content:center; margin-top:14px; flex-wrap:wrap;">
+      <span class="cq-chip"><span data-i18n="mapControl">Map control</span>: <b class="num" id="cqSumControl">0%</b></span>
+      <span class="cq-chip"><span data-i18n="matchTime">Time</span>: <b class="num" id="cqSumTime">00:00</b></span>
+      <span class="cq-chip"><span data-i18n="goldEarned">Gold earned</span>: <b class="num" id="cqSumGold">0</b></span>
+    </div>
+    <div style="display:grid; gap:10px; margin-top:18px;">
+      <button class="cq-btn big" id="cqPlayAgainBtn" data-i18n="playAgain">Play again</button>
+      <button class="cq-btn secondary big" id="cqSummaryHomeBtn" data-i18n="home">Home</button>
+    </div>
+  </div>
+</div>
+<!-- ================= MEDALS ================= -->
+<section id="cqView-medals" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <div class="cq-row between"><h2 data-i18n="medals">Medals</h2><b id="cqMedalCount">0 / 20</b></div>
+      <p class="note" data-i18n="medalsNote">Every medal is earned from real play. Nothing here is given away.</p>
+      <div class="cq-medal-grid" id="cqMedalGrid" style="margin-top:14px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACCOUNT ================= -->
+<section id="cqView-account" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <h2 data-i18n="account">Account</h2>
+      <div id="cqAccountSignedOut">
+        <p class="note" data-i18n="accountNote">Your account lives on this device only. Sign in to keep your progress, Gold, medals and HQ on this device.</p>
+        <label class="cq-lab" data-i18n="yourName">Your name</label>
+        <input type="text" id="cqAccName" maxlength="24" placeholder="Henry">
+        <label class="cq-lab" data-i18n="contact">Phone or email</label>
+        <input type="text" id="cqAccContact" maxlength="60" placeholder="you@example.com">
+        <label class="cq-lab" data-i18n="password">Password</label>
+        <input type="password" id="cqAccPass" maxlength="64">
+        <div class="cq-row" style="margin-top:14px;">
+          <button class="cq-btn big" id="cqAccCreate" data-i18n="createAccount">Create account</button>
+          <button class="cq-btn secondary big" id="cqAccSignIn" data-i18n="signIn">Sign in</button>
+        </div>
+        <p class="note" style="margin-top:8px;" data-i18n="guestNote">Playing as Guest works too. Your progress stays on this device.</p>
+      </div>
+      <div id="cqAccountSignedIn" class="hidden">
+        <div class="cq-row" style="gap:14px;">
+          <div id="cqAccAvatarBig" style="width:72px; height:72px; flex:none;"></div>
+          <div><h3 id="cqAccNameBig">Guest</h3><p class="note" id="cqAccMeta"></p></div>
+        </div>
+        <div class="cq-row" style="margin-top:14px; flex-wrap:wrap;">
+          <span class="cq-chip"><span data-i18n="statWins">Wins</span>: <b class="num" id="cqAccWins">0</b></span>
+          <span class="cq-chip"><span data-i18n="statGold">Gold</span>: <b class="num" id="cqAccGold">0</b></span>
+          <span class="cq-chip"><span data-i18n="level">Level</span>: <b class="num" id="cqAccLevel">1</b></span>
+          <span class="cq-chip">XP: <b class="num" id="cqAccXp">0</b></span>
+        </div>
+        <label class="cq-lab" data-i18n="pickAvatar">Pick an avatar</label>
+        <div class="cq-avatar-grid" id="cqAvatarGrid"></div>
+        <label class="cq-lab" data-i18n="yourPhoto">Your photo (stays on this device only)</label>
+        <div class="cq-row">
+          <input type="file" id="cqPhotoInput" accept="image/*" class="hidden">
+          <button class="cq-btn secondary" id="cqPhotoUpload" data-i18n="uploadPhoto">Upload photo</button>
+          <button class="cq-btn ghost hidden" id="cqPhotoRemove" data-i18n="removePhoto">Remove photo</button>
+        </div>
+        <p class="note" style="margin-top:6px;" data-i18n="photoNote">Photos are stored on this device only and are never uploaded anywhere.</p>
+        <button class="cq-btn danger big" id="cqAccSignOut" style="margin-top:16px;" data-i18n="signOut">Sign out</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section id="cqView-settings" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <h2 data-i18n="settings">Settings</h2>
+      <label class="cq-lab" data-i18n="language">Language</label>
+      <div class="cq-seg" id="cqLangSeg">
+        <button data-lang="en" class="on">English</button><button data-lang="my">မြန်မာ</button>
+      </div>
+      <label class="cq-lab" data-i18n="theme">Theme</label>
+      <div class="cq-seg" id="cqThemeSeg">
+        <button data-theme="violet" class="on" data-i18n="themeViolet">Violet</button>
+        <button data-theme="mint">Mint</button><button data-theme="peach">Peach</button>
+        <button data-theme="sky">Sky</button><button data-theme="rose">Rose</button>
+      </div>
+      <label class="cq-lab" data-i18n="sound">Sound</label>
+      <div class="cq-seg" id="cqSoundSeg">
+        <button data-sound="on" class="on" data-i18n="soundOn">On</button><button data-sound="off" data-i18n="soundOff">Off</button>
+      </div>
+      <label class="cq-lab" data-i18n="dangerZone">Danger zone</label>
+      <button class="cq-btn danger" id="cqClearData" data-i18n="clearData">Clear all my data</button>
+      <p class="note" style="margin-top:6px;" data-i18n="clearNote">This deletes every account, all progress, Gold, Steel, Fuel and HQ upgrades on this device.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUPPORT ================= -->
+<section id="cqView-support" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <h2 data-i18n="support">Support</h2>
+      <p class="note" data-i18n="supportNote">Questions, a bug, or an idea? Reach us here.</p>
+      <div style="display:grid; gap:10px; margin-top:14px;">
+        <a class="cq-btn secondary big" href="mailto:hezlabdev@gmail.com" style="text-decoration:none;">hezlabdev@gmail.com</a>
+        <a class="cq-btn secondary big" href="https://t.me/hezlabdev" target="_blank" rel="noopener" style="text-decoration:none;" data-i18n="telegramBtn">Chat on Telegram</a>
+      </div>
+    </div>
+    <div class="cq-card">
+      <h2 data-i18n="coffeeTitle">Buy us a coffee</h2>
+      <p class="note" data-i18n="coffeeNote">A coffee keeps the games going. Scan with KBZPay, then upload your screenshot. Nothing is sent to a server.</p>
+      <img src="kbzpay-qr.jpg" alt="KBZPay QR" style="width:100%; max-width:280px; border-radius:12px; display:block; margin:12px auto;">
+      <div class="cq-row">
+        <input type="file" id="cqCoffeeInput" accept="image/*" class="hidden">
+        <button class="cq-btn big" id="cqCoffeeUpload" data-i18n="uploadShot">Upload screenshot</button>
+      </div>
+      <div id="cqCoffeeList" style="margin-top:12px;"></div>
+    </div>
+    <div class="cq-card">
+      <h2 data-i18n="resourcesTitle">Resources</h2>
+      <p class="note" data-i18n="resourcesNote">Live income from the land you hold right now.</p>
+      <div id="cqResourcesView" style="margin-top:10px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PATCH NOTES ================= -->
+<section id="cqView-patchnotes" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <h2 data-i18n="patchNotes">Patch Notes</h2>
+      <p class="note" data-i18n="patchNote">Every version, on the path.</p>
+      <div class="cq-path" id="cqPatchPath"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TERMS / COOKIES ================= -->
+<section id="cqView-terms" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <h2 data-i18n="termsTitle">Terms</h2>
+      <p class="note" data-i18n="termsFull">NES:Conquest is a free game by HEZ Lab. Your account and progress are stored on your own device. Online matches use a shared code and a server only to move the game between the devices in that match. Gold, Steel and Fuel are virtual only and have no real-world value. Do not share your password with anyone. We may update the game at any time. Play fair, and have fun.</p>
+    </div>
+  </div>
+</section>
+<section id="cqView-cookies" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <h2 data-i18n="cookiesTitle">Cookie Policy</h2>
+      <p class="note" data-i18n="cookiesFull">NES:Conquest stores your settings, progress and account on your own device (local storage and IndexedDB). We do not use advertising cookies. The game may load fonts and music from public CDNs.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="cq-nav" id="cqNav">
+  <button data-view="home" class="on"><svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span data-i18n="navHome">Home</span></button>
+  <button data-view="play"><svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg><span data-i18n="navPlay">Play</span></button>
+  <button data-view="hq"><svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span data-i18n="navHQ">HQ</span></button>
+  <button data-view="medals"><svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><path d="M8.5 8.5L6 3h5l1 4 1-4h5l-2.5 5.5"/></svg><span data-i18n="navMedals">Medals</span></button>
+  <button data-view="account"><svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span data-i18n="navAccount">Account</span></button>
+</nav>
+
+<div id="cqToast"></div>
+<script>
+'use strict';
+/* ================= NES:Conquest v1.0.0 ================= */
+const APP_VERSION = '1.0.0';
+const TERMS_VERSION = '1.0';
+const MAINTENANCE = false; /* set true to show the maintenance screen, false for live */
+const WHATS_NEW = { '1.0.0': ['A brand new grand strategy game: pick a faction, take the map, rule it all.'] };
+const PATCH_DATES = { '1.0.0': '10 Dec 2026' };
+
+/* ---------- Core ---------- */
+const Core = (() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  function uid() { return 'id' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashSeed(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmtTime(s) { s = Math.max(0, Math.floor(s)); const m = Math.floor(s / 60); return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function fmtClock(s) { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60; return [h, m, ss].map(n => String(n).padStart(2, '0')).join(':'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function hexDist(a, b) {
+    const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16));
+    const pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
+    return Math.sqrt(pa.reduce((s, v, i) => s + (v - pb[i]) * (v - pb[i]), 0));
+  }
+  async function sha256(str) {
+    try {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) { /* fall through */ }
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+  }
+  let toastTimer = null;
+  function toast(msg, shake) {
+    const el = $('#cqToast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (shake) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  return { $, $$, uid, mulberry32, hashSeed, clamp, fmtTime, fmtClock, esc, hexDist, sha256, toast };
+})();
+
+/* ---------- i18n ---------- */
+const I18N = {
+  en: {
+    bootSub: 'Grand strategy. Your map. Your move.', hdrSub: 'Grand Strategy',
+    termsTitle: 'Before you play', agree: 'I agree', reviewTerms: 'Review terms',
+    declineNote: 'If you do not agree, you can close the app. Nothing is saved.',
+    termsShort: 'NES:Conquest is a game. Your account, progress, Gold, Steel and Fuel stay on your device. Online matches use a shared code and a server only to move the game between devices. No real money is ever involved. Read the full Terms to continue.',
+    gotIt: 'Got it', maintTitle: 'Under maintenance', maintSub: 'We are updating NES:Conquest. We will be back soon.',
+    maintFor: 'Under maintenance for', maintGameNote: 'While you wait, jump the dino. Tap or press Space.',
+    heroTag: 'A real-time grand strategy game. Pick a faction, take the map, and rule it all.',
+    statWins: 'Wins', statGold: 'Gold', statRank: 'Rank', chooseMap: 'Choose your map',
+    chooseMapNote: 'Every map is seeded, so the same map plays the same every time.',
+    playBtn: 'Play', onlineBtn: 'Play with friends (online)', dailyMissions: 'Daily missions', viewAll: 'View all',
+    howTo: 'How to play', howToText: 'Drag from one of your territories to a neighbour to send troops. Your territories grow troops over time. Sending troops costs Energy, 2 Energy returns every second. Capture industrial land for Steel and oil land for Fuel. Take the whole map, or hold 80 percent for 15 seconds, to win.',
+    devBy: 'Developed by HEZ Lab', supportLink: 'Support', patchLink: 'Patch Notes',
+    chooseFaction: 'Choose your faction', chooseFactionNote: 'Swipe the cards. Each faction fights differently. Your colour tints the whole game.',
+    yourColor: 'Your territory colour', colorNote: 'AI factions always get colours that never clash with yours.',
+    back: 'Back', startMatch: 'Start match', energy: 'Energy', resGold: 'Gold', resSteel: 'Steel', resFuel: 'Fuel',
+    sendRatio: 'Troops to send', abTank: 'Tank', abCarrier: 'Carrier', abAir: 'Air',
+    onlineTitle: 'Play with friends', onlineNote: 'One player hosts and shares a 6-letter code. 2 to 4 players per match. Everyone picks a different faction and colour. The map seed comes from the server, so every device sees the same map.',
+    hostMatch: 'Host a match', joinMatch: 'Join a match', createCode: 'Create match code', enterCode: 'Match code',
+    shareCode: 'Share this code with your friends', leave: 'Leave', lobbyNote: 'The host starts when 2 to 4 players are in. If a player leaves mid-match, their lands turn neutral after 30 seconds.',
+    hqTitle: 'Command HQ', hqNote: 'Spend match Gold, Steel and Fuel to upgrade your HQ for good. Upgrades apply to every match you play.',
+    missionsNote: 'New missions every day. Claim your Gold when a mission is done.',
+    paused: 'Paused', pausedNote: 'Take a breath, commander. The map waits for you.', resume: 'Resume', quitMatch: 'Quit match',
+    mapControl: 'Map control', matchTime: 'Time', goldEarned: 'Gold earned', playAgain: 'Play again', home: 'Home',
+    medals: 'Medals', medalsNote: 'Every medal is earned from real play. Nothing here is given away.',
+    account: 'Account', accountNote: 'Your account lives on this device only. Sign in to keep your progress, Gold, medals and HQ on this device.',
+    yourName: 'Your name', contact: 'Phone or email', password: 'Password', createAccount: 'Create account', signIn: 'Sign in',
+    guestNote: 'Playing as Guest works too. Your progress stays on this device.',
+    pickAvatar: 'Pick an avatar', yourPhoto: 'Your photo (stays on this device only)', uploadPhoto: 'Upload photo', removePhoto: 'Remove photo',
+    photoNote: 'Photos are stored on this device only and are never uploaded anywhere.', signOut: 'Sign out', level: 'Level',
+    settings: 'Settings', language: 'Language', theme: 'Theme', themeViolet: 'Violet', sound: 'Sound', soundOn: 'On', soundOff: 'Off',
+    dangerZone: 'Danger zone', clearData: 'Clear all my data', clearNote: 'This deletes every account, all progress, Gold, Steel, Fuel and HQ upgrades on this device.',
+    support: 'Support', supportNote: 'Questions, a bug, or an idea? Reach us here.', telegramBtn: 'Chat on Telegram',
+    coffeeTitle: 'Buy us a coffee', coffeeNote: 'A coffee keeps the games going. Scan with KBZPay, then upload your screenshot. Nothing is sent to a server.',
+    uploadShot: 'Upload screenshot', resourcesTitle: 'Resources', resourcesNote: 'Live income from the land you hold right now.',
+    patchNotes: 'Patch Notes', patchNote: 'Every version, on the path.', cookiesTitle: 'Cookie Policy',
+    cookiesFull: 'NES:Conquest stores your settings, progress and account on your own device (local storage and IndexedDB). We do not use advertising cookies. The game may load fonts and music from public CDNs.',
+    termsFull: 'NES:Conquest is a free game by HEZ Lab. Your account and progress are stored on your own device. Online matches use a shared code and a server only to move the game between the devices in that match. Gold, Steel and Fuel are virtual only and have no real-world value. Do not share your password with anyone. We may update the game at any time. Play fair, and have fun.',
+    navHome: 'Home', navPlay: 'Play', navHQ: 'HQ', navMedals: 'Medals', navAccount: 'Account',
+    claim: 'Claim', claimed: 'Claimed', done: 'Done', inProgress: 'In progress',
+    notEnoughEnergy: 'Not enough Energy. Wait for it to refill.',
+    notEnoughRes: 'Not enough resources.',
+    attackPreview: 'Send {n} troops to {t} for {e} Energy.',
+    selectTarget: 'Tap one of your lands, then drag to a neighbour.',
+    tankArmed: 'Tank Division ready. Your next attack is armoured.',
+    carrierOn: 'Carrier active for 60 seconds. Sea crossings open.',
+    airReady: 'Air Strike ready. Tap an enemy land.',
+    airCooldown: 'Air Strike recharging.',
+    needCarrier: 'Sea crossing needs a Carrier.',
+    notAdjacent: 'Only neighbouring lands can be attacked.',
+    ownLand: 'That land is already yours.',
+    needTroops: 'That land needs more than 1 troop to attack.',
+    victory: 'Victory', defeat: 'Defeat', winDomination: 'You held 80 percent of the map. The world is yours.',
+    winConquer: 'You conquered the whole map. The world is yours.',
+    loseAll: 'You lost your last land. The campaign ends here.',
+    leftMatch: 'You left the match.',
+    waitingForPlayers: 'Waiting for players', youAreHost: 'You are the host.',
+    playerLeft: 'left the match.', connWaiting: 'waiting', connPlaying: 'playing', connLeft: 'left',
+    onlineUnreachable: 'The online server is unreachable right now. Bot matches still work.',
+    codeNotFound: 'No match with that code.', codeFull: 'That match is full.', factionTaken: 'That faction is taken. Pick another.',
+    colorTaken: 'That colour is taken. Pick another.', needPlayers: 'Need at least 2 players to start.',
+    noGold: 'Not enough Gold.', noSteel: 'Not enough Steel.', noFuel: 'Not enough Fuel.',
+    upgraded: 'Upgraded.', maxLevel: 'Max level.',
+    missionReset: 'New missions today.',
+    energyRate: 'Energy returns at 2 per second, up to 100.',
+    steelRate: 'Steel: +2 every 10 seconds per industrial land.',
+    fuelRate: 'Fuel: +2 every 10 seconds per oil land.',
+    goldRate: 'Gold: +5 per capture, +25 per capital, +50 per win.',
+    noMatch: 'No match running. Start one from Home.',
+    yourCapital: 'Your capital', enemyCapital: 'Enemy capital', medalUnlocked: 'Medal unlocked',
+    needFactory: 'Upgrade the War Factory to unlock Tank Divisions.',
+    resTeri: 'Tericium', teriRate: 'Tericium: +1 every 30 seconds per deposit you hold.',
+    teriLore: 'Tericium is a fictional crystal found only in this war. No army knew it existed before the first shells cracked the deep rock. It powers the strongest weapons of the war.',
+    noTeri: 'Not enough Tericium.', teriArmor: 'Tericium-armored Tank Division',
+    teriDeposit: 'Tericium deposit. Hold it to mine Tericium.'
+  },
+  my: {
+    bootSub: 'မဟာဗျူဟာ။ သင့်မြေ။ သင့်အလှည့်။', hdrSub: 'မဟာဗျူဟာ',
+    termsTitle: 'ကစားမည့်အကြောင်း', agree: 'သဘောတူသည်', reviewTerms: 'စည်းကမ်းများ ဖတ်ရန်',
+    declineNote: 'သဘောမတူပါက အက်ပ်ကို ပိတ်နိုင်သည်။ ဘာမှ မသိမ်းဆည်းပါ။',
+    termsShort: 'NES:Conquest သည် ဂိမ်းတစ်ခုဖြစ်သည်။ သင့်အကောင့်၊ တိုးတက်မှု၊ Gold၊ Steel နှင့် Fuel များသည် သင့်စက်တွင်သာ ရှိသည်။ အွန်လိုင်းပွဲများတွင် ကုဒ်တစ်ခုနှင့် ဆာဗာတစ်ခုသာ သုံးသည်။ ငွေအစစ် မပါဝင်ပါ။ ဆက်ရန် စည်းကမ်းအပြည့်အစုံကို ဖတ်ပါ။',
+    gotIt: 'ရပြီ', maintTitle: 'ပြုပြင်နေသည်', maintSub: 'NES:Conquest ကို အပ်ဒိတ်လုပ်နေသည်။ မကြာမီ ပြန်လာမည်။',
+    maintFor: 'ပြုပြင်နေသည်မှာ', maintGameNote: 'စောင့်နေတုန်း ဒိုင်နိုဆော့ကို ခုန်ပါ။ တို့ပါ သို့မဟုတ် Space နှိပ်ပါ။',
+    heroTag: 'အချိန်နှင့်တစ်ပြေးညီ မဟာဗျူဟာဂိမ်း။ အဖွဲ့ရွေးပါ၊ မြေပုံကို သိမ်းပါ၊ အုပ်ချုပ်ပါ။',
+    statWins: 'နိုင်ပွဲ', statGold: 'Gold', statRank: 'အဆင့်', chooseMap: 'မြေပုံရွေးပါ',
+    chooseMapNote: 'မြေပုံတိုင်းတွင် seed ပါသဖြင့် တူညီသောမြေပုံသည် အမြဲတူညီစွာ ကစားနိုင်သည်။',
+    playBtn: 'ကစားမည်', onlineBtn: 'သူငယ်ချင်းများနှင့် ကစားမည် (အွန်လိုင်း)', dailyMissions: 'နေ့စဉ် မစ်ရှင်များ', viewAll: 'အားလုံးကြည့်ရန်',
+    howTo: 'ကစားနည်း', howToText: 'သင့်နယ်မြေတစ်ခုမှ အိမ်နီးချင်းနယ်မြေသို့ ဆွဲပြီး တပ်များ ပို့ပါ။ သင့်နယ်မြေများသည် အချိန်နှင့်အမျှ တပ်များ ထုတ်လုပ်သည်။ တပ်ပို့ခြင်းတွင် Energy ကုန်သည်။ ၁ စက္ကန့်လျှင် Energy ၂ ပြန်ရသည်။ စက်မှုနယ်မြေမှ Steel၊ ရေနံနယ်မြေမှ Fuel ရသည်။ မြေပုံတစ်ခုလုံးကို သိမ်းပါ၊ သို့မဟုတ် ၈၀ ရာခိုင်နှုန်းကို ၁၅ စက္ကန့် ကိုင်ထားပါက နိုင်သည်။',
+    devBy: 'HEZ Lab မှ ဖန်တီးသည်', supportLink: 'အကူအညီ', patchLink: 'Patch Notes',
+    chooseFaction: 'အဖွဲ့ရွေးပါ', chooseFactionNote: 'ကတ်များကို ပွတ်ဆွဲပါ။ အဖွဲ့တိုင်းတွင် တိုက်ပုံတိုက်နည်း မတူပါ။ သင့်အရောင်က ဂိမ်းတစ်ခုလုံးကို ပြောင်းလဲပေးသည်။',
+    yourColor: 'သင့်နယ်မြေအရောင်', colorNote: 'AI အဖွဲ့များသည် သင့်အရောင်နှင့် ဘယ်တော့မှ မတိုက်ဆိုင်သော အရောင်များကို ရသည်။',
+    back: 'နောက်သို့', startMatch: 'ပွဲစတင်မည်', energy: 'Energy', resGold: 'Gold', resSteel: 'Steel', resFuel: 'Fuel',
+    sendRatio: 'ပို့မည့် တပ်အချိုး', abTank: 'Tank', abCarrier: 'Carrier', abAir: 'Air',
+    onlineTitle: 'သူငယ်ချင်းများနှင့် ကစားမည်', onlineNote: 'တစ်ဦးက ပွဲကို ဖွင့်ပြီး ၆ လုံးကုဒ်ကို မျှဝေသည်။ တစ်ပွဲလျှင် ၂ ဦးမှ ၄ ဦးအထိ။ လူတိုင်း မတူညီသော အဖွဲ့နှင့် အရောင်ကို ရွေးရသည်။ မြေပုံ seed ကို ဆာဗာမှ ပေးသဖြင့် စက်တိုင်း တူညီသောမြေပုံကို မြင်ရသည်။',
+    hostMatch: 'ပွဲဖွင့်မည်', joinMatch: 'ပွဲဝင်မည်', createCode: 'ပွဲကုဒ် ဖန်တီးမည်', enterCode: 'ပွဲကုဒ်',
+    shareCode: 'ဤကုဒ်ကို သင့်သူငယ်ချင်းများနှင့် မျှဝေပါ', leave: 'ထွက်မည်', lobbyNote: '၂ ဦးမှ ၄ ဦးအထိ ရောက်လျှင် host က ပွဲကို စတင်နိုင်သည်။ ပွဲအတွင်း တစ်ဦးထွက်သွားပါက ၎င်းနယ်မြေများသည် စက္ကန့် ၃၀ အကြာတွင် ကြားနေဖြစ်သွားသည်။',
+    hqTitle: 'Command HQ', hqNote: 'ပွဲမှ ရသော Gold၊ Steel နှင့် Fuel ဖြင့် HQ ကို အမြဲတမ်း အဆင့်မြှင့်ပါ။ အဆင့်မြှင့်မှုများသည် ပွဲတိုင်းတွင် အကျိုးသက်ရောက်သည်။',
+    missionsNote: 'နေ့တိုင်း မစ်ရှင်အသစ်များ။ မစ်ရှင်ပြီးလျှင် Gold ကို ထုတ်ယူပါ။',
+    paused: 'ခေတ္တရပ်ထားသည်', pausedNote: 'အနားယူပါ၊ ဗိုလ်မှူး။ မြေပုံက သင့်ကို စောင့်နေသည်။', resume: 'ဆက်ကစားမည်', quitMatch: 'ပွဲမှ ထွက်မည်',
+    mapControl: 'မြေပုံ ထိန်းချုပ်မှု', matchTime: 'အချိန်', goldEarned: 'ရသော Gold', playAgain: 'ထပ်ကစားမည်', home: 'ပင်မ',
+    medals: 'ဆုတံဆိပ်', medalsNote: 'ဆုတံဆိပ်တိုင်းကို တကယ့်ကစားမှုမှ ရသည်။ အလကား ဘာမှ မပေးပါ။',
+    account: 'အကောင့်', accountNote: 'သင့်အကောင့်သည် ဤစက်တွင်သာ ရှိသည်။ တိုးတက်မှု၊ Gold၊ ဆုတံဆိပ်နှင့် HQ များကို ဤစက်တွင် သိမ်းထားရန် ဝင်ပါ။',
+    yourName: 'သင့်နာမည်', contact: 'ဖုန်း သို့မဟုတ် အီးမေးလ်', password: 'စကားဝှက်', createAccount: 'အကောင့် ဖန်တီးမည်', signIn: 'ဝင်မည်',
+    guestNote: 'Guest အဖြစ် ကစားခြင်းလည်း ရသည်။ တိုးတက်မှုသည် ဤစက်တွင် ရှိနေမည်။',
+    pickAvatar: 'အရုပ်ရွေးပါ', yourPhoto: 'သင့်ဓာတ်ပုံ (ဤစက်တွင်သာ ရှိသည်)', uploadPhoto: 'ဓာတ်ပုံ တင်မည်', removePhoto: 'ဓာတ်ပုံ ဖျက်မည်',
+    photoNote: 'ဓာတ်ပုံများကို ဤစက်တွင်သာ သိမ်းသည်။ ဘယ်နေရာမှ တင်ပို့ခြင်း မရှိပါ။', signOut: 'ထွက်မည်', level: 'အဆင့်',
+    settings: 'ဆက်တင်များ', language: 'ဘာသာစကား', theme: 'အပြင်အဆင်', themeViolet: 'ခရမ်းရောင်', sound: 'အသံ', soundOn: 'ဖွင့်မည်', soundOff: 'ပိတ်မည်',
+    dangerZone: 'အန္တရာယ်ရှိသော နေရာ', clearData: 'ဒေတာအားလုံး ဖျက်မည်', clearNote: 'ဤစက်ရှိ အကောင့်တိုင်း၊ တိုးတက်မှုအားလုံး၊ Gold၊ Steel၊ Fuel နှင့် HQ အဆင့်မြှင့်မှုများကို ဖျက်ပစ်မည်။',
+    support: 'အကူအညီ', supportNote: 'မေးခွန်း၊ ချို့ယွင်းချက် သို့မဟုတ် အကြံဉာဏ်ရှိပါသလား။ ဤနေရာမှ ဆက်သွယ်ပါ။', telegramBtn: 'Telegram တွင် စကားပြောမည်',
+    coffeeTitle: 'ကော်ဖီ ဝယ်ပေးပါ', coffeeNote: 'ကော်ဖီတစ်ခွက်က ဂိမ်းများကို ဆက်လက်ရှင်သန်စေသည်။ KBZPay ဖြင့် စကင်ဖတ်ပြီး screenshot ကို တင်ပါ။ ဆာဗာသို့ ဘာမှ မပို့ပါ။',
+    uploadShot: 'Screenshot တင်မည်', resourcesTitle: 'အရင်းအမြစ်များ', resourcesNote: 'ယခုလက်ရှိ သင်ကိုင်ထားသော မြေမှ ရသော ဝင်ငွေ။',
+    patchNotes: 'Patch Notes', patchNote: 'ဗားရှင်းတိုင်း၊ လမ်းကြောင်းပေါ်တွင်။', cookiesTitle: 'Cookie မူဝါဒ',
+    cookiesFull: 'NES:Conquest သည် သင့်ဆက်တင်များ၊ တိုးတက်မှုနှင့် အကောင့်ကို သင့်စက်တွင် သိမ်းသည်။ ကြော်ငြာ cookie များ မသုံးပါ။ ဂိမ်းသည် အများပြည်သူ CDN များမှ ဖောင့်နှင့် သီချင်းများကို ဖွင့်နိုင်သည်။',
+    termsFull: 'NES:Conquest သည် HEZ Lab ၏ အခမဲ့ဂိမ်းဖြစ်သည်။ သင့်အကောင့်နှင့် တိုးတက်မှုကို သင့်စက်တွင် သိမ်းသည်။ အွန်လိုင်းပွဲများတွင် ကုဒ်တစ်ခုနှင့် ဆာဗာတစ်ခုသာ သုံး၍ ပွဲကို စက်များအကြား ရွှေ့သည်။ Gold၊ Steel နှင့် Fuel များသည် အတုသာ ဖြစ်ပြီး တကယ့်တန်ဖိုး မရှိပါ။ သင့်စကားဝှက်ကို မည်သူ့ကိုမှ မမျှဝေပါနှင့်။ ဂိမ်းကို အချိန်မရွေး အပ်ဒိတ်လုပ်နိုင်သည်။ တရားမျှတစွာ ကစားပြီး ပျော်ရွှင်ပါ။',
+    navHome: 'ပင်မ', navPlay: 'ကစားမည်', navHQ: 'HQ', navMedals: 'ဆုတံဆိပ်', navAccount: 'အကောင့်',
+    claim: 'ထုတ်ယူမည်', claimed: 'ထုတ်ယူပြီး', done: 'ပြီးပြီ', inProgress: 'လုပ်နေဆဲ',
+    notEnoughEnergy: 'Energy မလုံလောက်ပါ။ ပြန်ပြည့်ရန် စောင့်ပါ။',
+    notEnoughRes: 'အရင်းအမြစ် မလုံလောက်ပါ။',
+    attackPreview: '{t} သို့ တပ် {n} ဦး ပို့မည်။ Energy {e} ကုန်မည်။',
+    selectTarget: 'သင့်မြေတစ်ခုကို တို့ပြီး အိမ်နီးချင်းသို့ ဆွဲပါ။',
+    tankArmed: 'Tank Division အဆင်သင့်။ နောက်တိုက်ခိုက်မှုမှာ သံချပ်ကာ ပါမည်။',
+    carrierOn: 'Carrier ကို စက္ကန့် ၆၀ အသုံးပြုနိုင်သည်။ ပင်လယ်လမ်းများ ပွင့်သွားပြီ။',
+    airReady: 'Air Strike အဆင်သင့်။ ရန်သူ့မြေကို တို့ပါ။',
+    airCooldown: 'Air Strike အားပြန်ဖြည့်နေသည်။',
+    needCarrier: 'ပင်လယ်ဖြတ်ရန် Carrier လိုအပ်သည်။',
+    notAdjacent: 'အိမ်နီးချင်းမြေကိုသာ တိုက်ခိုက်နိုင်သည်။',
+    ownLand: 'ထိုမြေသည် သင့်မြေ ဖြစ်နေပြီ။',
+    needTroops: 'ထိုမြေတွင် တိုက်ခိုက်ရန် တပ် ၁ ဦးထက် ပိုလိုသည်။',
+    victory: 'အောင်ပွဲ', defeat: 'ရှုံးနိမ့်မှု', winDomination: 'မြေပုံ၏ ၈၀ ရာခိုင်နှုန်းကို ကိုင်ထားနိုင်ခဲ့သည်။ ကမ္ဘာသည် သင့်လက်ထဲတွင် ရှိသည်။',
+    winConquer: 'မြေပုံတစ်ခုလုံးကို သိမ်းပိုက်ခဲ့သည်။ ကမ္ဘာသည် သင့်လက်ထဲတွင် ရှိသည်။',
+    loseAll: 'သင့်နောက်ဆုံးမြေ ဆုံးရှုံးခဲ့သည်။ စစ်ဆင်ရေး ဤနေရာတွင် ပြီးဆုံးသည်။',
+    leftMatch: 'ပွဲမှ ထွက်ခဲ့သည်။',
+    waitingForPlayers: 'ကစားသမားများကို စောင့်နေသည်', youAreHost: 'သင်သည် host ဖြစ်သည်။',
+    playerLeft: 'ပွဲမှ ထွက်သွားသည်။', connWaiting: 'စောင့်နေသည်', connPlaying: 'ကစားနေသည်', connLeft: 'ထွက်သွားသည်',
+    onlineUnreachable: 'အွန်လိုင်းဆာဗာသို့ ယခု ဆက်သွယ်၍ မရပါ။ Bot ပွဲများ ကစားနိုင်သေးသည်။',
+    codeNotFound: 'ထိုကုဒ်နှင့် ပွဲ မရှိပါ။', codeFull: 'ထိုပွဲ ပြည့်နေသည်။', factionTaken: 'ထိုအဖွဲ့ကို ယူထားပြီးဖြစ်သည်။ အခြားအဖွဲ့ ရွေးပါ။',
+    colorTaken: 'ထိုအရောင်ကို ယူထားပြီးဖြစ်သည်။ အခြားအရောင် ရွေးပါ။', needPlayers: 'စတင်ရန် အနည်းဆုံး ၂ ဦး လိုအပ်သည်။',
+    noGold: 'Gold မလုံလောက်ပါ။', noSteel: 'Steel မလုံလောက်ပါ။', noFuel: 'Fuel မလုံလောက်ပါ။',
+    upgraded: 'အဆင့်မြှင့်ပြီးပြီ။', maxLevel: 'အမြင့်ဆုံးအဆင့် ရောက်ပြီ။',
+    missionReset: 'ယနေ့ မစ်ရှင်အသစ်များ။',
+    energyRate: 'Energy ကို ၁ စက္ကန့်လျှင် ၂ ပြန်ဖြည့်သည်။ အများဆုံး ၁၀၀။',
+    steelRate: 'Steel: စက်မှုမြေ တစ်ခုလျှင် ၁၀ စက္ကန့်တိုင်း +၂။',
+    fuelRate: 'Fuel: ရေနံမြေ တစ်ခုလျှင် ၁၀ စက္ကန့်တိုင်း +၂။',
+    goldRate: 'Gold: သိမ်းတိုင်း +၅၊ မြို့တော်တိုင်း +၂၅၊ နိုင်တိုင်း +၅၀။',
+    noMatch: 'ပွဲ မရှိသေးပါ။ ပင်မမှ စတင်ပါ။',
+    yourCapital: 'သင့်မြို့တော်', enemyCapital: 'ရန်သူ့မြို့တော်', medalUnlocked: 'ဆုတံဆိပ် ရရှိပြီ',
+    needFactory: 'Tank Division များကို ဖွင့်ရန် War Factory ကို အဆင့်မြှင့်ပါ။',
+    resTeri: 'Tericium', teriRate: 'Tericium: သင်ကိုင်ထားသော deposit တစ်ခုလျှင် စက္ကန့် ၃၀ တိုင်း +၁။',
+    teriLore: 'Tericium သည် ဤစစ်ပွဲတွင်သာ တွေ့ရသော စိတ်ကူးယဉ် ကျောက်ဖြစ်သည်။ ပထမဆုံး ဗုံးများ နက်ရှိုင်းသော ကျောက်ကို ခွဲလိုက်ချိန်အထိ မည်သည့်တပ်ကမှ ၎င်းရှိကြောင်း မသိခဲ့ပါ။ စစ်ပွဲ၏ အစွမ်းထက်ဆုံး လက်နက်များကို ၎င်းက စွမ်းအားပေးသည်။',
+    noTeri: 'Tericium မလုံလောက်ပါ။', teriArmor: 'Tericium သံချပ်ကာ Tank Division',
+    teriDeposit: 'Tericium deposit။ ကိုင်ထားလျှင် Tericium တူးနိုင်သည်။'
+  }
+};
+let LANG = 'en';
+function t(key, vars) {
+  let s = (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key;
+  if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
+  return s;
+}
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.documentElement.lang = LANG === 'my' ? 'my' : 'en';
+}
+
+/* ---------- Game constants ---------- */
+const CQ = {
+  COLS: 10, ROWS: 6, CELL: 64, GAP: 4,
+  ENERGY_MAX: 100, ENERGY_REGEN: 2,
+  GEN_RATE: 0.5, TROOP_CAP: 999,
+  MARCH_LAND: 2.0, MARCH_SEA: 3.0, TANK_SPEED: 1.5,
+  TANK_STEEL: 40, TANK_ENERGY: 20, CARRIER_FUEL: 30, CARRIER_ENERGY: 20, CARRIER_SECS: 60,
+  AIR_GOLD: 30, AIR_ENERGY: 30, AIR_CD: 45, AIR_PCT: 0.30,
+  GOLD_CAPTURE: 5, GOLD_CAPITAL: 25, GOLD_WIN: 50,
+  STEEL_RATE: 0.2, FUEL_RATE: 0.2,
+  TERI_RATE: 1 / 30, TERI_WF_COST: 15, TERI_CC_COST: 15,
+  TANK_TERI_SIEGE: 1.60, TANK_TERI_SPEED: 1.75,
+  DOM_PCT: 0.80, DOM_SECS: 15,
+  HQ_MAX: 5
+};
+function attackEnergyCost(troops) { return Math.max(2, Math.ceil(troops / 10)); }
+/* Cost to upgrade from `level` to `level + 1`. The two top-tier upgrades also need Tericium. */
+function hqCost(kind, level) {
+  const table = {
+    barracks: [{ res: 'steel', amt: 40 }, { res: 'steel', amt: 80 }, { res: 'steel', amt: 160 }, { res: 'steel', amt: 320 }, { res: 'steel', amt: 640 }],
+    factory: [{ res: 'fuel', amt: 40 }, { res: 'fuel', amt: 80 }, { res: 'fuel', amt: 160 }, { res: 'fuel', amt: 320 }, { res: 'fuel', amt: 640, teri: CQ.TERI_WF_COST }],
+    command: [{ res: 'gold', amt: 60 }, { res: 'gold', amt: 120 }, { res: 'gold', amt: 240 }, { res: 'gold', amt: 480 }, { res: 'gold', amt: 640, teri: CQ.TERI_CC_COST }]
+  };
+  return table[kind][level] || null;
+}
+function hqCostLabel(cost) {
+  if (!cost) return '';
+  const names = { gold: 'Gold', steel: 'Steel', fuel: 'Fuel' };
+  let s = cost.amt + ' ' + names[cost.res];
+  if (cost.teri) s += ' + ' + cost.teri + ' Tericium';
+  return s;
+}
+
+/* ---------- Store (IndexedDB with localStorage fallback) ---------- */
+const Store = (() => {
+  const DB = 'nes-conquest-db';
+  let db = null, dbOk = false;
+  function open() {
+    return new Promise(res => {
+      try {
+        const req = indexedDB.open(DB, 2);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('accounts')) d.createObjectStore('accounts', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('donations')) d.createObjectStore('donations', { keyPath: 'id', autoIncrement: true });
+        };
+        req.onsuccess = e => { db = e.target.result; dbOk = true; res(true); };
+        req.onerror = () => res(false);
+      } catch (e) { res(false); }
+    });
+  }
+  function tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      if (!dbOk) { rej(new Error('nodb')); return; }
+      const t = db.transaction(store, mode);
+      const s = t.objectStore(store);
+      const out = fn(s);
+      t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
+      t.onerror = () => rej(t.error);
+    });
+  }
+  async function put(store, val) { try { await tx(store, 'readwrite', s => s.put(val)); } catch (e) { /* fallback below */ } }
+  async function get(store, key) {
+    try { return await tx(store, 'readonly', s => s.get(key)); }
+    catch (e) { return null; }
+  }
+  async function getAll(store) {
+    try { return await tx(store, 'readonly', s => s.getAll()); }
+    catch (e) { return []; }
+  }
+  async function del(store, key) { try { await tx(store, 'readwrite', s => s.delete(key)); } catch (e) {} }
+  return { open, put, get, getAll, del, isOk: () => dbOk };
+})();
+
+/* ---------- Settings ---------- */
+const Settings = (() => {
+  const KEY = 'nes_conquest_settings';
+  const DEF = { lang: 'en', dark: false, apptheme: 'violet', sound: true, termsAccepted: '', lastSeen: '', ratio: 50, map: 'archipelago', faction: 'iron', color: '' };
+  let s = Object.assign({}, DEF);
+  try { const raw = localStorage.getItem(KEY); if (raw) s = Object.assign({}, DEF, JSON.parse(raw)); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function get() { return s; }
+  function set(k, v) { s[k] = v; save(); }
+  return { get, set, save };
+})();
+
+/* ---------- Avatars (12, inline SVG) ---------- */
+const Avatars = (() => {
+  const KEYS = ['fox', 'panda', 'cat', 'owl', 'rabbit', 'tiger', 'frog', 'bird', 'lion', 'monkey', 'penguin', 'koala'];
+  const PAL = {
+    fox: ['#f97316', '#fdba74', '#7c2d12'], panda: ['#f8fafc', '#e2e8f0', '#0f172a'], cat: ['#f59e0b', '#fde68a', '#78350f'],
+    owl: ['#a78bfa', '#c4b5fd', '#4c1d95'], rabbit: ['#f9a8d4', '#fce7f3', '#9d174d'], tiger: ['#fb923c', '#fed7aa', '#7c2d12'],
+    frog: ['#4ade80', '#bbf7d0', '#14532d'], bird: ['#38bdf8', '#bae6fd', '#0c4a6e'], lion: ['#fbbf24', '#fde68a', '#78350f'],
+    monkey: ['#a16207', '#d6a35c', '#451a03'], penguin: ['#334155', '#94a3b8', '#0f172a'], koala: ['#94a3b8', '#e2e8f0', '#334155']
+  };
+  function svgFor(key) {
+    const p = PAL[key] || PAL.fox;
+    const gid = 'g' + key;
+    let ears = '';
+    if (key === 'fox' || key === 'cat' || key === 'tiger') ears = '<path d="M28 26 L36 8 L48 24 Z" fill="' + p[0] + '"/><path d="M72 26 L64 8 L52 24 Z" fill="' + p[0] + '"/>';
+    if (key === 'rabbit') ears = '<ellipse cx="34" cy="14" rx="7" ry="16" fill="' + p[1] + '"/><ellipse cx="66" cy="14" rx="7" ry="16" fill="' + p[1] + '"/>';
+    if (key === 'panda' || key === 'koala' || key === 'monkey') ears = '<circle cx="26" cy="30" r="10" fill="' + p[2] + '"/><circle cx="74" cy="30" r="10" fill="' + p[2] + '"/>';
+    if (key === 'owl') ears = '<path d="M24 30 L30 12 L40 26 Z" fill="' + p[0] + '"/><path d="M76 30 L70 12 L60 26 Z" fill="' + p[0] + '"/>';
+    if (key === 'lion') ears = '<circle cx="50" cy="50" r="34" fill="' + p[1] + '" opacity=".55"/>';
+    if (key === 'frog') ears = '<circle cx="32" cy="22" r="10" fill="' + p[0] + '"/><circle cx="68" cy="22" r="10" fill="' + p[0] + '"/>';
+    if (key === 'penguin') ears = '<ellipse cx="50" cy="62" rx="20" ry="14" fill="#f8fafc"/>';
+    if (key === 'bird') ears = '<path d="M50 18 L62 30 L50 34 Z" fill="' + p[2] + '"/>';
+    const face = key === 'panda'
+      ? '<ellipse cx="36" cy="46" rx="8" ry="11" fill="#0f172a"/><ellipse cx="64" cy="46" rx="8" ry="11" fill="#0f172a"/>'
+      : '';
+    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="' + gid + '" cx="35%" cy="30%"><stop offset="0%" stop-color="' + p[1] + '"/><stop offset="100%" stop-color="' + p[0] + '"/></radialGradient></defs>'
+      + ears + '<circle cx="50" cy="52" r="34" fill="url(#' + gid + ')"/>'
+      + (key === 'tiger' ? '<path d="M30 30 L44 34 M70 30 L56 34 M28 44 L42 46 M72 44 L58 46" stroke="' + p[2] + '" stroke-width="3" stroke-linecap="round"/>' : '')
+      + face
+      + '<circle cx="38" cy="48" r="5.5" fill="#1f2937"/><circle cx="62" cy="48" r="5.5" fill="#1f2937"/><circle cx="40" cy="46" r="1.8" fill="#fff"/><circle cx="64" cy="46" r="1.8" fill="#fff"/>'
+      + (key === 'owl' ? '<circle cx="38" cy="48" r="9" fill="none" stroke="#fff" stroke-width="2"/><circle cx="62" cy="48" r="9" fill="none" stroke="#fff" stroke-width="2"/>' : '')
+      + '<ellipse cx="50" cy="64" rx="6" ry="4.5" fill="' + p[2] + '"/>'
+      + '<path d="M44 72 Q50 77 56 72" stroke="' + p[2] + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="30" cy="60" r="4" fill="#fda4af" opacity=".6"/><circle cx="70" cy="60" r="4" fill="#fda4af" opacity=".6"/></svg>';
+  }
+  return { KEYS, svgFor };
+})();
+
+/* ---------- Account ---------- */
+const Account = (() => {
+  const CUR_KEY = 'nes_conquest_current_account';
+  const GUEST_ID = 'guest';
+  let current = null;
+  function guest() { return { id: GUEST_ID, name: 'Guest', contact: '', avatar: 'fox', guest: true }; }
+  function get() { return current || guest(); }
+  async function init() {
+    try {
+      const id = localStorage.getItem(CUR_KEY);
+      if (id && id !== GUEST_ID) {
+        const acc = await Store.get('accounts', id);
+        if (acc) { current = acc; return; }
+      }
+    } catch (e) {}
+    current = null;
+    try {
+      const ga = localStorage.getItem('nes_conquest_guest_avatar');
+      if (ga) guestAvatar = ga;
+    } catch (e) {}
+  }
+  let guestAvatar = 'fox';
+  function avatarHTML(acc) {
+    const photo = acc && acc.photo;
+    if (photo) return '<img src="' + photo + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">';
+    const key = (acc && acc.avatar) || guestAvatar;
+    return Avatars.svgFor(key);
+  }
+  async function create(name, contact, pass) {
+    const norm = String(contact || '').trim().toLowerCase();
+    if (!name || !norm || !pass) return { error: 'missing' };
+    const all = await Store.getAll('accounts');
+    if (all.some(a => (a.contact || '').toLowerCase() === norm)) return { error: 'exists' };
+    const hash = await Core.sha256(norm + '::' + pass);
+    const acc = { id: Core.uid(), name: String(name).trim().slice(0, 24), contact: norm, pass: hash, avatar: 'fox', created: Date.now() };
+    await Store.put('accounts', acc);
+    current = acc;
+    try { localStorage.setItem(CUR_KEY, acc.id); } catch (e) {}
+    return { ok: true, acc };
+  }
+  async function signIn(contact, pass) {
+    const norm = String(contact || '').trim().toLowerCase();
+    const hash = await Core.sha256(norm + '::' + pass);
+    const all = await Store.getAll('accounts');
+    const acc = all.find(a => (a.contact || '').toLowerCase() === norm && a.pass === hash);
+    if (!acc) return { error: 'bad' };
+    current = acc;
+    try { localStorage.setItem(CUR_KEY, acc.id); } catch (e) {}
+    return { ok: true, acc };
+  }
+  function signOut() {
+    current = null;
+    try { localStorage.removeItem(CUR_KEY); } catch (e) {}
+  }
+  async function setAvatar(key) {
+    if (!Avatars.KEYS.includes(key)) return;
+    if (current) { current.avatar = key; await Store.put('accounts', current); }
+    else { guestAvatar = key; try { localStorage.setItem('nes_conquest_guest_avatar', key); } catch (e) {} }
+  }
+  function getGuestAvatar() { return guestAvatar; }
+  async function setPhoto(dataUrl) {
+    const id = get().id;
+    await Store.put('photos', { id: id, data: dataUrl });
+    if (current) { current.photo = dataUrl; await Store.put('accounts', current); }
+    else { try { localStorage.setItem('nes_conquest_guest_photo', dataUrl); } catch (e) {} }
+  }
+  async function removePhoto() {
+    const id = get().id;
+    await Store.del('photos', id);
+    if (current) { delete current.photo; await Store.put('accounts', current); }
+    else { try { localStorage.removeItem('nes_conquest_guest_photo'); } catch (e) {} }
+  }
+  async function loadPhoto() {
+    const id = get().id;
+    const row = await Store.get('photos', id);
+    if (row && row.data) return row.data;
+    if (id === GUEST_ID) { try { return localStorage.getItem('nes_conquest_guest_photo'); } catch (e) {} }
+    return null;
+  }
+  return { get, init, create, signIn, signOut, avatarHTML, setAvatar, getGuestAvatar, setPhoto, removePhoto, loadPhoto };
+})();
+
+/* ---------- Progress (per-account stats, resources, HQ) ---------- */
+const Progress = (() => {
+  function key() { return 'nes_conquest_progress_' + Account.get().id; }
+  function blank() {
+    return {
+      gold: 0, steel: 0, fuel: 0, tericium: 0, xp: 0, wins: 0, losses: 0, matches: 0,
+      captures: 0, eliminations: 0, tanks: 0, airstrikes: 0, carriers: 0,
+      goldEarned: 0, bestControl: 0, fastWins: 0, dominationWins: 0,
+      winsByFaction: {}, winsByMap: {}, hq: { barracks: 0, factory: 0, command: 0 },
+      missions: {}, missionStreak: 0, lastMissionDate: ''
+    };
+  }
+  let _p = null;
+  function get() { if (!_p) _p = load(); return _p; }
+  function load() {
+    try {
+      const raw = localStorage.getItem(key());
+      if (raw) { const p = JSON.parse(raw); return Object.assign(blank(), p, { hq: Object.assign({ barracks: 0, factory: 0, command: 0 }, p.hq || {}) }); }
+    } catch (e) {}
+    return blank();
+  }
+  function save() { try { localStorage.setItem(key(), JSON.stringify(_p)); } catch (e) {} }
+  function reload() { _p = load(); }
+  function level() { return 1 + Math.floor(get().xp / 200); }
+  function rankName() {
+    const w = get().wins;
+    if (w >= 25) return 'Grandmaster'; if (w >= 15) return 'Warlord'; if (w >= 10) return 'General';
+    if (w >= 5) return 'Commander'; if (w >= 2) return 'Captain'; if (w >= 1) return 'Soldier';
+    return 'Rookie';
+  }
+  return { get, save, reload, level, rankName };
+})();
+
+/* ---------- Achievements (20 medals, real stats only) ---------- */
+const Achievements = (() => {
+  const MEDAL_COLORS = {
+    gold: { a: '#fde68a', b: '#d97706', c: '#92400e' },
+    silver: { a: '#f1f5f9', b: '#94a3b8', c: '#475569' },
+    bronze: { a: '#fcd34d', b: '#b45309', c: '#78350f' }
+  };
+  const LIST = [
+    { id: 'first-blood', tier: 'bronze', name: 'First Blood', desc: 'Capture your first territory', check: p => p.captures >= 1, prog: p => [Math.min(p.captures, 1), 1] },
+    { id: 'conquer-10', tier: 'bronze', name: 'Conqueror 10', desc: 'Capture 10 territories', check: p => p.captures >= 10, prog: p => [Math.min(p.captures, 10), 10] },
+    { id: 'conquer-50', tier: 'silver', name: 'Conqueror 50', desc: 'Capture 50 territories', check: p => p.captures >= 50, prog: p => [Math.min(p.captures, 50), 50] },
+    { id: 'conquer-200', tier: 'gold', name: 'Conqueror 200', desc: 'Capture 200 territories', check: p => p.captures >= 200, prog: p => [Math.min(p.captures, 200), 200] },
+    { id: 'first-win', tier: 'bronze', name: 'First Victory', desc: 'Win your first match', check: p => p.wins >= 1, prog: p => [Math.min(p.wins, 1), 1] },
+    { id: 'veteran', tier: 'silver', name: 'Veteran', desc: 'Win 5 matches', check: p => p.wins >= 5, prog: p => [Math.min(p.wins, 5), 5] },
+    { id: 'warlord', tier: 'gold', name: 'Warlord', desc: 'Win 10 matches', check: p => p.wins >= 10, prog: p => [Math.min(p.wins, 10), 10] },
+    { id: 'domination', tier: 'silver', name: 'Domination', desc: 'Win by holding 80 percent', check: p => p.dominationWins >= 1, prog: p => [Math.min(p.dominationWins, 1), 1] },
+    { id: 'blitz', tier: 'gold', name: 'Blitz', desc: 'Win a match in under 5 minutes', check: p => p.fastWins >= 1, prog: p => [Math.min(p.fastWins, 1), 1] },
+    { id: 'eliminator', tier: 'silver', name: 'Eliminator', desc: 'Eliminate 3 factions in one match', check: p => (p.bestElims || 0) >= 3, prog: p => [Math.min(p.bestElims || 0, 3), 3] },
+    { id: 'tank-commander', tier: 'bronze', name: 'Tank Commander', desc: 'Deploy your first Tank Division', check: p => p.tanks >= 1, prog: p => [Math.min(p.tanks, 1), 1] },
+    { id: 'air-power', tier: 'bronze', name: 'Air Power', desc: 'Call your first Air Strike', check: p => p.airstrikes >= 1, prog: p => [Math.min(p.airstrikes, 1), 1] },
+    { id: 'sea-wolf', tier: 'bronze', name: 'Sea Wolf', desc: 'Cross a sea lane with a Carrier', check: p => p.carriers >= 1, prog: p => [Math.min(p.carriers, 1), 1] },
+    { id: 'quartermaster', tier: 'silver', name: 'Quartermaster', desc: 'Reach HQ total level 5', check: p => (p.hq.barracks + p.hq.factory + p.hq.command) >= 5, prog: p => [Math.min(p.hq.barracks + p.hq.factory + p.hq.command, 5), 5] },
+    { id: 'fortress', tier: 'gold', name: 'Fortress', desc: 'Reach HQ total level 10', check: p => (p.hq.barracks + p.hq.factory + p.hq.command) >= 10, prog: p => [Math.min(p.hq.barracks + p.hq.factory + p.hq.command, 10), 10] },
+    { id: 'gold-hoarder', tier: 'silver', name: 'Gold Hoarder', desc: 'Earn 500 Gold in total', check: p => p.goldEarned >= 500, prog: p => [Math.min(p.goldEarned, 500), 500] },
+    { id: 'world-ruler', tier: 'gold', name: 'World Ruler', desc: 'Win on the World map', check: p => (p.winsByMap.world || 0) >= 1, prog: p => [Math.min(p.winsByMap.world || 0, 1), 1] },
+    { id: 'island-hopper', tier: 'silver', name: 'Island Hopper', desc: 'Win on Archipelago', check: p => (p.winsByMap.archipelago || 0) >= 1, prog: p => [Math.min(p.winsByMap.archipelago || 0, 1), 1] },
+    { id: 'continental-power', tier: 'silver', name: 'Continental Power', desc: 'Win on Continental', check: p => (p.winsByMap.continental || 0) >= 1, prog: p => [Math.min(p.winsByMap.continental || 0, 1), 1] },
+    { id: 'faction-master', tier: 'gold', name: 'Faction Master', desc: 'Win with all 5 factions', check: p => Object.keys(p.winsByFaction || {}).filter(k => p.winsByFaction[k] >= 1).length >= 5, prog: p => [Object.keys(p.winsByFaction || {}).filter(k => p.winsByFaction[k] >= 1).length, 5] }
+  ];
+  function medalSVG(medal, unlocked) {
+    const c = MEDAL_COLORS[medal.tier];
+    const grey = !unlocked;
+    const g1 = grey ? '#9ca3af' : c.a, g2 = grey ? '#6b7280' : c.b, g3 = grey ? '#4b5563' : c.c;
+    return '<svg class="cq-medal-svg" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M20 6 L26 22 L34 22 L40 6" fill="' + (medal.tier === 'gold' ? '#f59e0b' : medal.tier === 'silver' ? '#cbd5e1' : '#b45309') + '" opacity="' + (grey ? .5 : .95) + '"/>'
+      + '<circle cx="30" cy="38" r="17" fill="url(#mg' + medal.id + ')"/>'
+      + '<defs><radialGradient id="mg' + medal.id + '" cx="35%" cy="30%"><stop offset="0%" stop-color="' + g1 + '"/><stop offset="60%" stop-color="' + g2 + '"/><stop offset="100%" stop-color="' + g3 + '"/></radialGradient></defs>'
+      + '<circle cx="30" cy="38" r="12.5" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>'
+      + (medal.tier === 'gold' ? '<path d="M30 28 L32.5 35 L40 35 L34 39.5 L36 47 L30 42.5 L24 47 L26 39.5 L20 35 L27.5 35 Z" fill="#fff" opacity=".9"/>' : '<path d="M30 31 L31.8 36.4 L37.5 36.6 L33 40.2 L34.6 45.8 L30 42.8 L25.4 45.8 L27 40.2 L22.5 36.6 L28.2 36.4 Z" fill="#fff" opacity="' + (unlocked ? '.95' : '.35') + '"/>')
+      + (grey ? '<g transform="translate(40,10)"><rect x="0" y="5" width="12" height="9" rx="2" fill="#6b7280"/><path d="M2.5 5 V3 a3.5 3.5 0 0 1 7 0 V5" fill="none" stroke="#6b7280" stroke-width="1.8"/></g>' : '')
+      + '</svg>';
+  }
+  function unlockedSet() {
+    const p = Progress.get();
+    try { return new Set(JSON.parse(localStorage.getItem('nes_conquest_medals_' + Account.get().id) || '[]')); }
+    catch (e) { return new Set(); }
+  }
+  function checkAll() {
+    const p = Progress.get();
+    const set = unlockedSet();
+    const newly = [];
+    LIST.forEach(m => { if (!set.has(m.id) && m.check(p)) { set.add(m.id); newly.push(m); } });
+    if (newly.length) {
+      try { localStorage.setItem('nes_conquest_medals_' + Account.get().id, JSON.stringify(Array.from(set))); } catch (e) {}
+      newly.forEach(m => Core.toast(t('medalUnlocked') + ': ' + m.name));
+    }
+    return newly;
+  }
+  return { LIST, medalSVG, unlockedSet, checkAll };
+})();
+
+/* ---------- Factions ---------- */
+const Factions = (() => {
+  const LIST = [
+    { id: 'iron', name: 'Iron Vanguard', lore: 'Steel does not bend. Neither do we.', color: '#E63946', border: '#FF6B6B', dark: '#1D1E22', perk: 'tank', perkLabel: 'Armour perk', perkText: '+15% Tank Division siege damage and faster War Factory cooldowns.', emblem: 'anvil' },
+    { id: 'cobalt', name: 'Cobalt Syndicate', lore: 'Every move calculated. Every second counted.', color: '#2563EB', border: '#38BDF8', dark: '#0F172A', perk: 'speed', perkLabel: 'Speed perk', perkText: '+10% faster troop movement speed across land and sea lanes.', emblem: 'circuit' },
+    { id: 'emerald', name: 'Emerald Legion', lore: 'The forest fights back.', color: '#10B981', border: '#6EE7B7', dark: '#064E3B', perk: 'growth', perkLabel: 'Growth perk', perkText: '+12% faster troop generation in all owned territories.', emblem: 'leaf' },
+    { id: 'solar', name: 'Solar Imperium', lore: 'From above, there is no escape.', color: '#F59E0B', border: '#FDE68A', dark: '#1C1917', perk: 'air', perkLabel: 'Air perk', perkText: 'Air Strikes deal +20% extra damage and recharge 15% faster.', emblem: 'sun' },
+    { id: 'phantom', name: 'Phantom Coalition', lore: 'You will never see us coming.', color: '#8B5CF6', border: '#C4B5FD', dark: '#18181B', perk: 'defense', perkLabel: 'Defense perk', perkText: '+15% defense bonus when holding fortified borders and capitals.', emblem: 'ghost' }
+  ];
+  const AI_ONLY = [
+    { id: 'crimson', name: 'Crimson Horde', color: '#DC2626', border: '#F87171', dark: '#450A0A', perk: 'tank', emblem: 'flame' },
+    { id: 'azure', name: 'Azure Pact', color: '#0EA5E9', border: '#7DD3FC', dark: '#0C4A6E', perk: 'speed', emblem: 'wave' },
+    { id: 'khanate', name: 'Golden Khanate', color: '#D97706', border: '#FCD34D', dark: '#451A03', perk: 'growth', emblem: 'crown' }
+  ];
+  const ALL = LIST.concat(AI_ONLY);
+  const SWATCHES = ['#E63946', '#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6', '#F97316'];
+  const SPARE_COLORS = ['#DC2626', '#0EA5E9', '#D97706', '#EC4899', '#14B8A6', '#F97316', '#84CC16', '#A855F7', '#06B6D4', '#EAB308'];
+  function byId(id) { return ALL.find(f => f.id === id) || LIST[0]; }
+  function emblemSVG(emblem, size, color) {
+    const s = size || 28;
+    const inner = {
+      anvil: '<path d="M6 10h20l-3 5h-8l-2 8H9l2-8H6z" fill="' + color + '"/><rect x="4" y="23" width="24" height="4" rx="1" fill="' + color + '"/>',
+      circuit: '<rect x="8" y="8" width="16" height="16" rx="3" fill="none" stroke="' + color + '" stroke-width="2.5"/><circle cx="16" cy="16" r="3.5" fill="' + color + '"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/>',
+      leaf: '<path d="M16 3C8 8 5 16 8 26c2 4 6 3 8 0 3-5 3-13 0-23z" fill="' + color + '"/><path d="M16 8v18" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>',
+      sun: '<circle cx="16" cy="16" r="7" fill="' + color + '"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M26 6l-3 3M6 26l3-3M26 26l-3-3" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/>',
+      ghost: '<path d="M8 28V15a8 8 0 0 1 16 0v13l-2.7-2.7L18.7 28l-2.7-2.7L13.3 28l-2.7-2.7L8 28z" fill="' + color + '"/><circle cx="13" cy="15" r="1.8" fill="#fff"/><circle cx="19" cy="15" r="1.8" fill="#fff"/>',
+      flame: '<path d="M16 3c4 5 8 8 8 14a8 8 0 0 1-16 0c0-3 2-5 3-7 1 2 2 3 3 3 0-4 1-7 2-10z" fill="' + color + '"/>',
+      wave: '<path d="M3 12c3-3 6-3 9 0s6 3 9 0M3 20c3-3 6-3 9 0s6 3 9 0M3 28c3-3 6-3 9 0" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/>',
+      crown: '<path d="M5 24l-1-12 6 5 6-8 6 8 6-5-1 12z" fill="' + color + '"/><rect x="6" y="25" width="20" height="3" rx="1" fill="' + color + '"/>'
+    }[emblem] || '';
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+  }
+  function assignAiColors(playerColor, aiFactions, rng) {
+    const used = [playerColor.toUpperCase()];
+    return aiFactions.map(f => {
+      let color = f.color;
+      if (used.some(u => Core.hexDist(u, color) < 90)) {
+        const spare = SPARE_COLORS.find(c => used.every(u => Core.hexDist(u, c) >= 110));
+        if (spare) color = spare;
+      }
+      used.push(color.toUpperCase());
+      return Object.assign({}, f, { color: color });
+    });
+  }
+  return { LIST, AI_ONLY, ALL, SWATCHES, byId, emblemSVG, assignAiColors };
+})();
+
+/* ---------- Maps ---------- */
+const Maps = (() => {
+  const DEFS = [
+    { id: 'archipelago', name: 'Archipelago', desc: 'Island chains and sea lanes. Carriers rule the waves.' },
+    { id: 'continental', name: 'Continental', desc: 'One great landmass. Borders everywhere.' },
+    { id: 'world', name: 'World', desc: 'Two continents and far islands. The full campaign.' }
+  ];
+  function landMask(mapId, rng) {
+    const land = new Array(60).fill(false);
+    if (mapId === 'continental') {
+      for (let i = 0; i < 60; i++) land[i] = true;
+      const lakes = [14, 15, 27, 33, 44, 8, 22, 38, 51, 57];
+      lakes.forEach(i => { land[i] = false; });
+    } else if (mapId === 'archipelago') {
+      const blobs = [[1, 1], [6, 0], [2, 3], [7, 3], [4, 4]];
+      blobs.forEach(b => {
+        const [cx, cy] = b;
+        for (let y = Math.max(0, cy - 1); y <= Math.min(5, cy + 1); y++)
+          for (let x = Math.max(0, cx - 1); x <= Math.min(9, cx + 1); x++)
+            if (rng() < 0.92) land[y * 10 + x] = true;
+      });
+      land[0] = true; land[9] = true; land[50] = true; land[59] = true;
+    } else { /* world */
+      for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) {
+        if (x <= 3 || x >= 6) land[y * 10 + x] = rng() < 0.90;
+        else land[y * 10 + x] = rng() < 0.10;
+      }
+      land[4] = true; land[15] = true; land[46] = true; land[55] = true;
+    }
+    return land;
+  }
+  function genMap(mapId, seed) {
+    const rng = Core.mulberry32(seed);
+    const land = landMask(mapId, rng);
+    const cells = [];
+    for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) {
+      const id = y * 10 + x;
+      cells.push({ id: id, x: x, y: y, land: land[id], kind: 'plain', owner: null, troops: 0, capital: false });
+    }
+    const landCells = cells.filter(c => c.land);
+    const coastal = landCells.filter(c => {
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      return nb.some(d => { const nx = c.x + d[0], ny = c.y + d[1]; return nx < 0 || ny < 0 || nx > 9 || ny > 5 || !land[ny * 10 + nx]; });
+    });
+    const shuffled = landCells.slice().sort(() => rng() - 0.5);
+    const industrial = new Set();
+    shuffled.slice(0, Math.floor(landCells.length * 0.20)).forEach(c => industrial.add(c.id));
+    const oil = new Set();
+    coastal.slice().sort(() => rng() - 0.5).slice(0, Math.floor(landCells.length * 0.15)).forEach(c => { if (!industrial.has(c.id)) oil.add(c.id); });
+    landCells.forEach(c => { if (industrial.has(c.id)) c.kind = 'industrial'; else if (oil.has(c.id)) c.kind = 'oil'; });
+    const adj = {};
+    const sea = {};
+    cells.forEach(c => {
+      if (!c.land) return;
+      adj[c.id] = [];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => {
+        const nx = c.x + d[0], ny = c.y + d[1];
+        if (nx < 0 || ny < 0 || nx > 9 || ny > 5) return;
+        const nid = ny * 10 + nx;
+        if (land[nid]) adj[c.id].push(nid);
+        else {
+          const bx = c.x + d[0] * 2, by = c.y + d[1] * 2;
+          if (bx < 0 || by < 0 || bx > 9 || by > 5) return;
+          const bid = by * 10 + bx;
+          if (land[bid]) sea[Math.min(c.id, bid) + '-' + Math.max(c.id, bid)] = true;
+        }
+      });
+    });
+    return { mapId: mapId, seed: seed, cells: cells, adj: adj, sea: sea, landCount: landCells.length };
+  }
+  function pickCapitals(map, count, rng) {
+    const landCells = map.cells.filter(c => c.land);
+    const nbCount = c => (map.adj[c.id] || []).length;
+    const shuffled = landCells.slice().sort(() => rng() - 0.5);
+    const picked = [];
+    for (const c of shuffled) {
+      if (picked.length >= count) break;
+      if (nbCount(c) < 3) continue; // keep at least one neutral neighbour to expand into after the 2 starting lands
+      if (picked.every(p => Math.abs(p.x - c.x) + Math.abs(p.y - c.y) >= 3)) picked.push(c);
+    }
+    for (const c of shuffled) {
+      if (picked.length >= count) break;
+      if (picked.every(p => Math.abs(p.x - c.x) + Math.abs(p.y - c.y) >= 3)) picked.push(c);
+    }
+    for (const c of shuffled) {
+      if (picked.length >= count) break;
+      if (!picked.includes(c)) picked.push(c);
+    }
+    return picked;
+  }
+  return { DEFS, genMap, pickCapitals };
+})();
+
+/* ---------- Engine (pure game logic, shared shape with the server) ---------- */
+const Engine = (() => {
+  function playerObj(id, kind, name, faction, color, hq, isPlayer) {
+    return {
+      id: id, kind: kind, name: name, faction: faction, color: color,
+      energy: CQ.ENERGY_MAX, gold: 0, steel: 0, fuel: 0, tericium: 0,
+      alive: true, isPlayer: !!isPlayer, connection: 'playing', leftAt: 0,
+      abilities: { tankArmed: false, tankKind: 'tank', carrierUntil: 0, carrierCd: 0, airCd: 0 },
+      hq: hq || { barracks: 0, factory: 0, command: 0 },
+      stats: { captures: 0, elims: 0, tanks: 0, airstrikes: 0, carriers: 0, goldEarned: 0 }
+    };
+  }
+  function cellById(state, id) { return state.cells[id]; }
+  function isFortified(state, cell) {
+    if (cell.capital) return true;
+    const nb = state.adj[cell.id] || [];
+    return nb.some(n => { const c = state.cells[n]; return c.land && c.owner && c.owner !== cell.owner; });
+  }
+  function genMult(p) {
+    let m = 1 + 0.08 * (p.hq.barracks || 0);
+    if (Factions.byId(p.faction).perk === 'growth') m *= 1.12;
+    return m;
+  }
+  function defMult(state, p, cell) {
+    let m = cell.capital ? 1.25 : 1;
+    m *= 1 + 0.10 * (p.hq.command || 0);
+    if (Factions.byId(p.faction).perk === 'defense' && isFortified(state, cell)) m *= 1.15;
+    return m;
+  }
+  function siegeMult(p, target, kind) {
+    if (!target.capital) return 1;
+    let m = 1;
+    if (kind === 'tank') m = 1.35;
+    else if (kind === 'teri-tank') m = CQ.TANK_TERI_SIEGE;
+    else return 1;
+    if (Factions.byId(p.faction).perk === 'tank') m += 0.15;
+    m += 0.05 * (p.hq.factory || 0);
+    return m;
+  }
+  function marchDuration(p, sea, kind) {
+    let d = sea ? CQ.MARCH_SEA : CQ.MARCH_LAND;
+    if (kind === 'tank') d /= CQ.TANK_SPEED;
+    else if (kind === 'teri-tank') d /= CQ.TANK_TERI_SPEED;
+    if (Factions.byId(p.faction).perk === 'speed') d /= 1.10;
+    return d;
+  }
+  function ownedCells(state, pid) { return state.cells.filter(c => c.land && c.owner === pid); }
+  function placeDeposits(state, rng) {
+    const caps = state.cells.filter(c => c.capital);
+    const cands = state.cells.filter(c => c.land && !c.capital).map(c => {
+      const d = Math.min.apply(null, caps.map(cp => Math.abs(cp.x - c.x) + Math.abs(cp.y - c.y)));
+      return { cell: c, dist: d };
+    });
+    cands.sort((a, b) => b.dist - a.dist || (rng() - 0.5));
+    const n = 2 + (rng() < 0.5 ? 1 : 0);
+    cands.slice(0, n).forEach(o => { o.cell.kind = 'tericium'; o.cell.troops = 25; });
+    return cands.slice(0, n).length;
+  }
+  function newMatch(opts) {
+    const mapId = opts.mapId || 'archipelago';
+    const seed = opts.seed || Core.hashSeed(mapId + ':' + Date.now());
+    const rng = Core.mulberry32(seed);
+    const map = Maps.genMap(mapId, seed);
+    const hq = opts.hq || { barracks: 0, factory: 0, command: 0 };
+    const playerFaction = Factions.byId(opts.faction || 'iron');
+    const playerColor = opts.color || playerFaction.color;
+    const aiFactions = Factions.assignAiColors(playerColor, Factions.ALL.filter(f => f.id !== playerFaction.id).slice(0, 7), rng);
+    const players = [playerObj('player', 'human', opts.name || 'You', playerFaction.id, playerColor, hq, true)];
+    aiFactions.forEach((f, i) => players.push(playerObj('ai' + i, 'ai', f.name, f.id, f.color, { barracks: 0, factory: 0, command: 0 }, false)));
+    const state = {
+      mapId: mapId, seed: seed, cells: map.cells, adj: map.adj, sea: map.sea, landCount: map.landCount,
+      players: players, marches: [], time: 0, status: 'playing', winner: null, loser: null,
+      domination: { holder: null, t: 0 }, aiTimer: 0, events: [], deposits: 0, mode: 'bot'
+    };
+    const caps = Maps.pickCapitals(map, players.length, rng);
+    players.forEach((p, i) => {
+      const cap = caps[i];
+      cap.owner = p.id; cap.capital = true; cap.troops = 30 + 10 * (p.hq.command || 0);
+      (state.adj[cap.id] || []).slice(0, 2).forEach(nid => {
+        const c = state.cells[nid];
+        if (c.land && !c.owner) { c.owner = p.id; c.troops = 10; }
+      });
+    });
+    state.cells.forEach(c => {
+      if (c.land && !c.owner) c.troops = 5 + Math.floor(rng() * 11);
+    });
+    state.deposits = placeDeposits(state, rng);
+    return state;
+  }
+  function send(state, playerId, fromId, toId, ratio, opts) {
+    if (state.status !== 'playing') return { error: 'notactive' };
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || !p.alive) return { error: 'noplayer' };
+    const from = state.cells[fromId], to = state.cells[toId];
+    if (!from || !to || !from.land || !to.land) return { error: 'badcell' };
+    if (from.owner !== playerId) return { error: 'notyours' };
+    if (from.troops <= 1) return { error: 'notroops' };
+    const isSea = !!state.sea[Math.min(fromId, toId) + '-' + Math.max(fromId, toId)];
+    const isAdj = (state.adj[fromId] || []).includes(toId);
+    if (!isAdj && !isSea) return { error: 'notadjacent' };
+    if (isSea && state.time > (p.abilities.carrierUntil || 0)) return { error: 'needcarrier' };
+    let sent = Math.floor(from.troops * (ratio || 0.5));
+    if (sent >= from.troops) sent = from.troops - 1;
+    if (sent < 1) return { error: 'notroops' };
+    const cost = attackEnergyCost(sent);
+    if (p.energy < cost) return { error: 'energy', cost: cost };
+    let kind = 'troop';
+    if (p.abilities.tankArmed) { kind = p.abilities.tankKind; p.abilities.tankArmed = false; }
+    from.troops -= sent;
+    p.energy -= cost;
+    const march = { id: Core.uid(), from: fromId, to: toId, owner: playerId, troops: sent, kind: kind, sea: isSea, progress: 0, duration: marchDuration(p, isSea, kind) };
+    state.marches.push(march);
+    return { ok: true, march: march, cost: cost };
+  }
+  function useTank(state, playerId) {
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    if ((p.hq.factory || 0) < 1) return { error: 'needfactory' };
+    if (p.steel < CQ.TANK_STEEL) return { error: 'steel' };
+    if (p.energy < CQ.TANK_ENERGY) return { error: 'energy' };
+    p.steel -= CQ.TANK_STEEL; p.energy -= CQ.TANK_ENERGY;
+    p.abilities.tankArmed = true;
+    p.abilities.tankKind = (p.hq.factory || 0) >= 5 ? 'teri-tank' : 'tank';
+    p.stats.tanks++;
+    state.events.push({ type: 'tank', player: playerId, kind: p.abilities.tankKind });
+    return { ok: true, kind: p.abilities.tankKind };
+  }
+  function useCarrier(state, playerId) {
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    if ((p.abilities.carrierCd || 0) > 0) return { error: 'cooldown' };
+    if (p.fuel < CQ.CARRIER_FUEL) return { error: 'fuel' };
+    if (p.energy < CQ.CARRIER_ENERGY) return { error: 'energy' };
+    p.fuel -= CQ.CARRIER_FUEL; p.energy -= CQ.CARRIER_ENERGY;
+    p.abilities.carrierUntil = state.time + CQ.CARRIER_SECS;
+    p.abilities.carrierCd = CQ.CARRIER_SECS;
+    p.stats.carriers++;
+    state.events.push({ type: 'carrier', player: playerId });
+    return { ok: true };
+  }
+  function useAirStrike(state, playerId, targetId) {
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    if ((p.abilities.airCd || 0) > 0) return { error: 'cooldown' };
+    if (p.gold < CQ.AIR_GOLD) return { error: 'gold' };
+    if (p.energy < CQ.AIR_ENERGY) return { error: 'energy' };
+    const cell = state.cells[targetId];
+    if (!cell || !cell.land || !cell.owner || cell.owner === playerId) return { error: 'badtarget' };
+    p.gold -= CQ.AIR_GOLD; p.energy -= CQ.AIR_ENERGY;
+    let pct = CQ.AIR_PCT;
+    const perk = Factions.byId(p.faction).perk;
+    if (perk === 'air') pct *= 1.20;
+    pct *= 1 + 0.05 * (p.hq.factory || 0);
+    pct = Math.min(pct, 0.60);
+    cell.troops = Math.max(1, Math.floor(cell.troops * (1 - pct)));
+    let cd = CQ.AIR_CD;
+    if (perk === 'air') cd *= 0.85;
+    if (perk === 'tank') cd *= 0.90;
+    cd *= 1 - 0.05 * (p.hq.factory || 0);
+    p.abilities.airCd = Math.max(10, cd);
+    p.stats.airstrikes++;
+    state.events.push({ type: 'airstrike', player: playerId, target: targetId });
+    return { ok: true, pct: pct };
+  }
+  function resolveArrival(state, march) {
+    const target = state.cells[march.to];
+    const attacker = state.players.find(x => x.id === march.owner);
+    if (!target || !target.land) return;
+    if (target.owner === march.owner) {
+      target.troops = Math.min(CQ.TROOP_CAP, target.troops + march.troops);
+      return;
+    }
+    const prevOwner = target.owner;
+    const defPlayer = prevOwner ? state.players.find(x => x.id === prevOwner) : null;
+    const attEff = march.troops * siegeMult(attacker, target, march.kind);
+    const defEff = target.troops * (defPlayer ? defMult(state, defPlayer, target) : 1);
+    if (attEff > defEff) {
+      target.owner = march.owner;
+      target.troops = Math.max(1, Math.round(attEff - defEff));
+      attacker.stats.captures++;
+      attacker.gold += CQ.GOLD_CAPTURE + (target.capital ? CQ.GOLD_CAPITAL : 0);
+      attacker.stats.goldEarned += CQ.GOLD_CAPTURE + (target.capital ? CQ.GOLD_CAPITAL : 0);
+      state.events.push({ type: 'capture', player: march.owner, cell: target.id, capital: target.capital });
+      if (prevOwner) {
+        const left = ownedCells(state, prevOwner).length;
+        if (left === 0) {
+          const prev = state.players.find(x => x.id === prevOwner);
+          if (prev) prev.alive = false;
+          attacker.stats.elims++;
+          state.events.push({ type: 'eliminate', player: march.owner, victim: prevOwner });
+        }
+      }
+    } else {
+      target.troops = Math.max(1, Math.round((defEff - attEff) / (defPlayer ? defMult(state, defPlayer, target) : 1)));
+    }
+  }
+  function aiStep(state, rng) {
+    state.players.forEach(p => {
+      if (p.kind !== 'ai' || !p.alive) return;
+      const mine = ownedCells(state, p.id);
+      if (!mine.length) return;
+      const borders = mine.filter(c => (state.adj[c.id] || []).some(n => { const t = state.cells[n]; return t.land && t.owner !== p.id; }));
+      if (!borders.length) return;
+      const from = borders[Math.floor(rng() * borders.length)];
+      if (from.troops < 12) return;
+      const neighbors = (state.adj[from.id] || []).map(n => state.cells[n]).filter(c => c.land && c.owner !== p.id);
+      const seaNeighbors = Object.keys(state.sea).filter(k => {
+        const parts = k.split('-').map(Number);
+        return parts.includes(from.id);
+      }).map(k => { const parts = k.split('-').map(Number); return state.cells[parts[0] === from.id ? parts[1] : parts[0]]; }).filter(c => c.land && c.owner !== p.id && state.time <= (p.abilities.carrierUntil || 0));
+      const targets = neighbors.concat(seaNeighbors);
+      if (!targets.length) return;
+      const score = c => {
+        let s = c.owner ? 0 : 2;
+        if (c.kind === 'tericium') s += 6;
+        if (c.capital) s += 1;
+        s -= c.troops / 20;
+        return s;
+      };
+      targets.sort((a, b) => score(b) - score(a));
+      const target = targets[0];
+      const isEnemy = !!target.owner;
+      const ratio = isEnemy ? 0.7 : 0.6;
+      const sent = Math.max(1, Math.floor(from.troops * ratio));
+      if (p.energy < attackEnergyCost(sent)) return;
+      if (isEnemy && target.capital && p.steel >= CQ.TANK_STEEL && p.energy >= CQ.TANK_ENERGY + attackEnergyCost(sent) && rng() < 0.5) {
+        p.steel -= CQ.TANK_STEEL; p.energy -= CQ.TANK_ENERGY;
+        p.abilities.tankArmed = true; p.abilities.tankKind = 'tank';
+      }
+      send(state, p.id, from.id, target.id, ratio);
+      if (rng() < 0.06 && p.gold >= CQ.AIR_GOLD && p.energy >= CQ.AIR_ENERGY && (p.abilities.airCd || 0) <= 0) {
+        const human = state.players.find(x => x.isPlayer);
+        if (human && human.alive) {
+          const big = ownedCells(state, human.id).slice().sort((a, b) => b.troops - a.troops)[0];
+          if (big && big.troops >= 30) useAirStrike(state, p.id, big.id);
+        }
+      }
+    });
+  }
+  function tick(state, dt, opts) {
+    if (state.status !== 'playing') return;
+    const step = 0.25;
+    let left = dt;
+    while (left > 0) {
+      const d = Math.min(step, left);
+      left -= d;
+      state.time += d;
+      state.players.forEach(p => {
+        if (!p.alive) return;
+        p.energy = Math.min(CQ.ENERGY_MAX, p.energy + CQ.ENERGY_REGEN * d);
+        const mine = ownedCells(state, p.id);
+        let ind = 0, oil = 0, teri = 0;
+        mine.forEach(c => { if (c.kind === 'industrial') ind++; else if (c.kind === 'oil') oil++; else if (c.kind === 'tericium') teri++; });
+        p.steel += CQ.STEEL_RATE * ind * d;
+        p.fuel += CQ.FUEL_RATE * oil * d;
+        p.tericium += CQ.TERI_RATE * teri * d;
+        mine.forEach(c => { c.troops = Math.min(CQ.TROOP_CAP, c.troops + CQ.GEN_RATE * genMult(p) * d); });
+        if (p.abilities.carrierCd > 0) p.abilities.carrierCd = Math.max(0, p.abilities.carrierCd - d);
+        if (p.abilities.airCd > 0) p.abilities.airCd = Math.max(0, p.abilities.airCd - d);
+      });
+      const done = [];
+      state.marches.forEach(m => {
+        m.progress += d / m.duration;
+        if (m.progress >= 1) { resolveArrival(state, m); done.push(m); }
+      });
+      if (done.length) state.marches = state.marches.filter(m => !done.includes(m));
+      state.aiTimer += d;
+      if (opts && opts.ai && state.aiTimer >= 1) {
+        state.aiTimer = 0;
+        aiStep(state, opts.rng || Math.random);
+      }
+      const landTotal = state.landCount;
+      let holder = null;
+      state.players.forEach(p => {
+        if (!p.alive) return;
+        const n = ownedCells(state, p.id).length;
+        if (n === landTotal) { state.winner = p.id; state.status = 'finished'; state.events.push({ type: 'win', player: p.id, how: 'conquer' }); }
+        else if (n / landTotal >= CQ.DOM_PCT) holder = p.id;
+      });
+      if (state.status === 'finished') return;
+      if (holder) {
+        if (state.domination.holder === holder) {
+          state.domination.t += d;
+          if (state.domination.t >= CQ.DOM_SECS) { state.winner = holder; state.status = 'finished'; state.events.push({ type: 'win', player: holder, how: 'domination' }); }
+        } else { state.domination.holder = holder; state.domination.t = d; }
+      } else { state.domination.holder = null; state.domination.t = 0; }
+      const human = state.players.find(x => x.isPlayer);
+      if (human && human.alive && ownedCells(state, human.id).length === 0) {
+        human.alive = false;
+        state.loser = human.id; state.status = 'finished';
+        const top = state.players.filter(x => x.alive).slice().sort((a, b) => ownedCells(state, b.id).length - ownedCells(state, a.id).length)[0];
+        state.winner = top ? top.id : null;
+        state.events.push({ type: 'lose', player: human.id });
+      }
+      state.players.forEach(p => {
+        if (p.connection === 'left' && p.leftAt && state.time - p.leftAt > 30) {
+          ownedCells(state, p.id).forEach(c => { c.owner = null; c.troops = Math.max(5, Math.floor(c.troops / 2)); });
+          p.alive = false;
+          state.events.push({ type: 'leftgone', player: p.id });
+        }
+      });
+    }
+  }
+  return { playerObj, newMatch, send, useTank, useCarrier, useAirStrike, tick, cellById, ownedCells, isFortified, genMult, defMult, siegeMult, placeDeposits };
+})();
+
+/* ---------- HQ ---------- */
+const HQ = (() => {
+  const DEFS = [
+    { kind: 'barracks', name: 'Barracks', icon: 'barracks', desc: '+8% troop generation speed across all owned territories per level.', res: 'steel' },
+    { kind: 'factory', name: 'War Factory', icon: 'factory', desc: 'Unlocks Tank Divisions at level 1. +5% Tank siege and Air Strike damage per level. Level 5 needs Tericium and unlocks Tericium-armored Tanks.', res: 'fuel' },
+    { kind: 'command', name: 'Command Center', icon: 'command', desc: '+10 starting troops on your capital and +10% defense bonus per level. Level 5 needs Tericium.', res: 'gold' }
+  ];
+  function level(kind) { return Progress.get().hq[kind] || 0; }
+  function cost(kind) { return hqCost(kind, level(kind)); }
+  function canAfford(kind) {
+    const c = cost(kind);
+    if (!c) return { ok: false, why: 'max' };
+    const p = Progress.get();
+    if (p[c.res] < c.amt) return { ok: false, why: c.res };
+    if (c.teri && p.tericium < c.teri) return { ok: false, why: 'tericium' };
+    return { ok: true };
+  }
+  function upgrade(kind) {
+    const p = Progress.get();
+    if (level(kind) >= CQ.HQ_MAX) return { error: 'max' };
+    const c = cost(kind);
+    const chk = canAfford(kind);
+    if (!chk.ok) return { error: chk.why };
+    p[c.res] -= c.amt;
+    if (c.teri) p.tericium -= c.teri;
+    p.hq[kind]++;
+    Progress.save();
+    Achievements.checkAll();
+    return { ok: true, level: p.hq[kind] };
+  }
+  function iconSVG(kind, size) {
+    const s = size || 26;
+    const inner = {
+      barracks: '<path d="M4 20V9l12-6 12 6v11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 20v-7h8v7" fill="none" stroke="currentColor" stroke-width="2"/>',
+      factory: '<path d="M3 21V10l6 4v-4l6 4v-4l6 4v7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 17h2M11 17h2M16 17h2" stroke="currentColor" stroke-width="2"/>',
+      command: '<circle cx="16" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M16 22v6M2 14h4M26 14h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+    }[kind] || '';
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+  }
+  return { DEFS, level, cost, canAfford, upgrade, iconSVG };
+})();
+
+/* ---------- Daily missions ---------- */
+const Missions = (() => {
+  const POOL = [
+    { id: 'cap25', kind: 'captures', target: 25, reward: 80, text: 'Capture 25 territories' },
+    { id: 'cap40', kind: 'captures', target: 40, reward: 120, text: 'Capture 40 territories' },
+    { id: 'elim2', kind: 'elims', target: 2, reward: 100, text: 'Eliminate 2 AI factions' },
+    { id: 'elim3', kind: 'elims', target: 3, reward: 150, text: 'Eliminate 3 AI factions' },
+    { id: 'win1', kind: 'wins', target: 1, reward: 100, text: 'Win a match' },
+    { id: 'fastwin', kind: 'fastWins', target: 1, reward: 150, text: 'Win a match in under 5 minutes' },
+    { id: 'tank3', kind: 'tanks', target: 3, reward: 60, text: 'Deploy 3 Tank Divisions' },
+    { id: 'air5', kind: 'airstrikes', target: 5, reward: 60, text: 'Call 5 Air Strikes' },
+    { id: 'gold200', kind: 'goldEarned', target: 200, reward: 80, text: 'Earn 200 Gold' },
+    { id: 'control50', kind: 'maxControl', target: 50, reward: 100, text: 'Hold 50 percent of a map at once' }
+  ];
+  function todayStr() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function daily() {
+    const date = todayStr();
+    const rng = Core.mulberry32(Core.hashSeed('cq-missions:' + date));
+    const idx = [0, 1, 2].map(() => Math.floor(rng() * POOL.length));
+    while (idx[1] === idx[0]) idx[1] = Math.floor(rng() * POOL.length);
+    while (idx[2] === idx[0] || idx[2] === idx[1]) idx[2] = Math.floor(rng() * POOL.length);
+    return idx.map(i => POOL[i]);
+  }
+  function statsKey() { return 'nes_conquest_mission_stats_' + Account.get().id + '_' + todayStr(); }
+  function dayStats() {
+    try { return JSON.parse(localStorage.getItem(statsKey()) || '{}'); } catch (e) { return {}; }
+  }
+  function record(patch) {
+    const s = dayStats();
+    for (const k in patch) s[k] = Math.max(s[k] || 0, patch[k]);
+    try { localStorage.setItem(statsKey(), JSON.stringify(s)); } catch (e) {}
+  }
+  function add(k, n) {
+    const s = dayStats();
+    s[k] = (s[k] || 0) + (n || 1);
+    try { localStorage.setItem(statsKey(), JSON.stringify(s)); } catch (e) {}
+  }
+  function claimKey() { return 'nes_conquest_mission_claims_' + Account.get().id + '_' + todayStr(); }
+  function claims() { try { return JSON.parse(localStorage.getItem(claimKey()) || '{}'); } catch (e) { return {}; } }
+  function progress(m) { return dayStats()[m.kind] || 0; }
+  function claimable() { return daily().some(m => progress(m) >= m.target && !claims()[m.id]); }
+  function claim(id) {
+    const m = daily().find(x => x.id === id);
+    if (!m) return { error: 'nomission' };
+    const c = claims();
+    if (c[id]) return { error: 'claimed' };
+    if (progress(m) < m.target) return { error: 'notdone' };
+    c[id] = true;
+    try { localStorage.setItem(claimKey(), JSON.stringify(c)); } catch (e) {}
+    const p = Progress.get();
+    p.gold += m.reward; p.goldEarned += m.reward;
+    Progress.save();
+    return { ok: true, reward: m.reward };
+  }
+  return { daily, record, add, claims, progress, claimable, claim, todayStr };
+})();
+
+/* ---------- Online (Vercel API + Neon, same pattern as Chess/Cards) ---------- */
+const Online = (() => {
+  let code = null, me = null, isHost = false, pollTimer = null, lastState = null;
+  async function api(body) {
+    try {
+      const res = await fetch('/api/match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      return { status: res.status, body: data };
+    } catch (e) {
+      return { status: 0, body: { error: 'unreachable' } };
+    }
+  }
+  async function create(mapId, faction, color, name, hq) {
+    const r = await api({ action: 'create', map: mapId, faction: faction, color: color, name: name, hq: hq });
+    if (r.status !== 200) return { error: r.body.error || 'unreachable', status: r.status };
+    code = r.body.code; me = r.body.me; isHost = true;
+    return { ok: true, code: code, me: me };
+  }
+  async function join(joinCode, faction, color, name, hq) {
+    const r = await api({ action: 'join', code: joinCode, faction: faction, color: color, name: name, hq: hq });
+    if (r.status !== 200) return { error: r.body.error || 'unreachable', status: r.status };
+    code = r.body.code; me = r.body.me; isHost = false;
+    return { ok: true, code: code, me: me };
+  }
+  async function start() {
+    const r = await api({ action: 'start', code: code, me: me });
+    if (r.status !== 200) return { error: r.body.error || 'unreachable', status: r.status };
+    return { ok: true, state: r.body.state };
+  }
+  async function action(type, payload) {
+    const r = await api(Object.assign({ action: 'action', code: code, me: me, type: type }, payload || {}));
+    if (r.status !== 200) return { error: r.body.error || 'unreachable', status: r.status };
+    return { ok: true, state: r.body.state };
+  }
+  async function leave() {
+    if (!code) return;
+    await api({ action: 'leave', code: code, me: me });
+    stopPolling();
+    code = null; me = null; isHost = false;
+  }
+  async function fetchState() {
+    if (!code) return null;
+    const r = await api({ action: 'state', code: code });
+    if (r.status !== 200) return null;
+    lastState = r.body.state;
+    return r.body;
+  }
+  function startPolling(cb) {
+    stopPolling();
+    pollTimer = setInterval(async () => { const s = await fetchState(); if (s && cb) cb(s); }, 2000);
+  }
+  function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+  function get() { return { code: code, me: me, isHost: isHost, lastState: lastState }; }
+  return { api, create, join, start, action, leave, fetchState, startPolling, stopPolling, get };
+})();
+
+/* ---------- SFX (synthesized Web Audio) ---------- */
+const SFX = (() => {
+  let ctx = null;
+  function ac() {
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, dur, type, vol, when) {
+    const c = ac(); if (!c || !Settings.get().sound) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    const t0 = c.currentTime + (when || 0);
+    g.gain.setValueAtTime(vol || 0.15, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function noise(dur, vol, freq) {
+    const c = ac(); if (!c || !Settings.get().sound) return;
+    const len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 800;
+    const g = c.createGain(); g.gain.value = vol || 0.2;
+    src.connect(f); f.connect(g); g.connect(c.destination);
+    src.start();
+  }
+  function play(name) {
+    if (!Settings.get().sound) return;
+    if (name === 'deploy') tone(520, 0.12, 'triangle', 0.12);
+    else if (name === 'capture') { tone(660, 0.1, 'sine', 0.14); tone(880, 0.14, 'sine', 0.14, 0.09); }
+    else if (name === 'tank') { noise(0.5, 0.25, 300); tone(70, 0.5, 'sawtooth', 0.12); }
+    else if (name === 'air') { noise(0.8, 0.3, 500); tone(180, 0.6, 'sine', 0.18); }
+    else if (name === 'victory') { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.16, i * 0.13)); }
+    else if (name === 'defeat') { [400, 350, 300, 220].forEach((f, i) => tone(f, 0.25, 'sine', 0.13, i * 0.15)); }
+    else if (name === 'click') tone(700, 0.05, 'square', 0.06);
+    else if (name === 'error') tone(180, 0.18, 'square', 0.1);
+  }
+  return { play };
+})();
+
+/* ---------- Lofi player (maintenance screen) ---------- */
+const Lofi = (() => {
+  const TRACKS = [
+    { name: 'Tokyo Lofi · ZephiraMusic', url: 'https://cdn.pixabay.com/download/audio/2026/09/16/audio_d11dc204cf.mp3?filename=zephiramusic-tokyo-lofi-604786.mp3' },
+    { name: 'Lofi · Sub_Clair', url: 'https://cdn.pixabay.com/download/audio/2026/08/15/audio_7249b5f798.mp3?filename=sub_clair-lofi-586095.mp3' },
+    { name: 'Lofi Music · BLESKSOUND', url: 'https://cdn.pixabay.com/download/audio/2026/11/29/audio_485b046643.mp3?filename=blesksound-lofi-music-643774.mp3' }
+  ];
+  let audio = null, idx = 0, playing = false;
+  function el() { return { play: Core.$('#cqLofiPlay'), name: Core.$('#cqLofiName'), next: Core.$('#cqLofiNext') }; }
+  function load(i) {
+    idx = i;
+    if (!audio) {
+      audio = new Audio();
+      audio.addEventListener('ended', () => next());
+      audio.addEventListener('error', () => next());
+    }
+    audio.src = TRACKS[idx].url;
+    const e = el(); if (e.name) e.name.textContent = TRACKS[idx].name;
+  }
+  function toggle() {
+    if (!audio) load(0);
+    if (playing) { audio.pause(); playing = false; }
+    else { audio.play().catch(() => {}); playing = true; }
+    const e = el(); if (e.play) e.play.innerHTML = playing ? '<svg class="cq-ico" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>' : '<svg class="cq-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
+  }
+  function next() { load((idx + 1) % TRACKS.length); if (playing) audio.play().catch(() => {}); }
+  function stop() { if (audio) { audio.pause(); playing = false; } }
+  return { load, toggle, next, stop, TRACKS };
+})();
+
+/* ---------- Game (match lifecycle, rendering, input) ---------- */
+const Game = (() => {
+  let match = null, mode = 'bot', matchRng = null;
+  let selected = null, ratio = 50, paused = false, airTargeting = false;
+  let view = { x: 0, y: 0, scale: 1 };
+  let pointers = new Map(), drag = null, pinch = null, lastTap = 0, lastTapCell = null;
+  let loopTimer = null, onlinePolling = false;
+  const $ = Core.$;
+  function me() { return match ? match.players.find(p => p.isPlayer) : null; }
+  function meId() { return mode === 'online' ? Online.get().me : 'player'; }
+  function myPlayer() { return match ? match.players.find(p => p.id === meId()) : null; }
+  function startBotMatch(mapId, factionId, color) {
+    const p = Progress.get();
+    match = Engine.newMatch({ mapId: mapId, seed: Core.hashSeed(mapId + ':' + new Date().toDateString()), faction: factionId, color: color, name: Account.get().name, hq: p.hq });
+    mode = 'bot'; selected = null; paused = false; airTargeting = false;
+    matchRng = Core.mulberry32(match.seed + 999);
+    ratio = Settings.get().ratio || 50;
+    showView('play');
+    buildMap(); fitView(); renderAll();
+    startLoop();
+    Core.toast(t('startMatch'));
+  }
+  function adoptOnlineState(serverState) {
+    match = serverState;
+    mode = 'online';
+    if (!match.cells) return;
+    if (!document.querySelector('#cqTerrLayer').children.length) buildMap();
+    renderAll();
+  }
+  function startLoop() {
+    stopLoop();
+    loopTimer = setInterval(() => {
+      if (!match || paused) return;
+      if (mode === 'bot') {
+        Engine.tick(match, 0.25, { ai: true, rng: matchRng });
+        drainEvents();
+      }
+      renderAll();
+      if (match.status === 'finished') endMatch();
+    }, 250);
+  }
+  function stopLoop() { if (loopTimer) { clearInterval(loopTimer); loopTimer = null; } }
+  function drainEvents() {
+    if (!match || !match.events) return;
+    const evs = match.events.splice(0, match.events.length);
+    const p = Progress.get();
+    evs.forEach(ev => {
+      if (ev.type === 'capture' && ev.player === meId()) {
+        SFX.play('capture');
+        Missions.add('captures', 1);
+        p.captures++;
+        const cell = Engine.cellById(match, ev.cell);
+        if (cell) floatText(cell, '+' + (CQ.GOLD_CAPTURE + (ev.capital ? CQ.GOLD_CAPITAL : 0)) + ' Gold', '#f59e0b');
+        if (cell) shockwave(cell);
+      } else if (ev.type === 'eliminate' && ev.player === meId()) {
+        Missions.add('elims', 1);
+        p.eliminations++;
+        Core.toast(Factions.byId(match.players.find(x => x.id === ev.victim).faction).name + ' ' + t('playerLeft'));
+      } else if (ev.type === 'airstrike') SFX.play('air');
+      else if (ev.type === 'tank') SFX.play('tank');
+      else if (ev.type === 'win') { /* handled by endMatch */ }
+    });
+    if (evs.length) { Progress.save(); updateMissionDot(); }
+  }
+  function endMatch() {
+    stopLoop();
+    Online.stopPolling();
+    const p = Progress.get();
+    const mp = myPlayer();
+    const won = match.winner === meId();
+    const landTotal = match.landCount;
+    const mine = Engine.ownedCells(match, meId()).length;
+    const control = Math.round(mine / landTotal * 100);
+    let goldEarned = 0;
+    if (mp) {
+      goldEarned = Math.floor(mp.gold) + (won ? CQ.GOLD_WIN : 0);
+      p.gold += goldEarned;
+      p.steel += Math.floor(mp.steel);
+      p.fuel += Math.floor(mp.fuel);
+      p.tericium += Math.floor(mp.tericium * 0.25);
+      p.goldEarned += goldEarned;
+      p.matches++;
+      if (won) {
+        p.wins++;
+        p.winsByFaction[mp.faction] = (p.winsByFaction[mp.faction] || 0) + 1;
+        p.winsByMap[match.mapId] = (p.winsByMap[match.mapId] || 0) + 1;
+        p.xp += 25;
+        if (match.time < 300) { p.fastWins++; }
+        const how = match.events.find(e => e.type === 'win');
+        if (how && how.how === 'domination') p.dominationWins++;
+      } else {
+        p.losses++;
+        p.xp += 10;
+      }
+      p.bestControl = Math.max(p.bestControl || 0, control);
+      p.bestElims = Math.max(p.bestElims || 0, mp.stats.elims);
+    }
+    Missions.record({ wins: p.wins, fastWins: p.fastWins, goldEarned: p.goldEarned, maxControl: p.bestControl || 0, tanks: p.tanks, airstrikes: p.airstrikes });
+    Missions.add('wins', 0);
+    Progress.save();
+    Achievements.checkAll();
+    const sum = $('#cqSummaryModal');
+    $('#cqSummaryTitle').textContent = won ? t('victory') : t('defeat');
+    $('#cqSummarySub').textContent = won ? (match.events.find(e => e.type === 'win' && e.how === 'domination') ? t('winDomination') : t('winConquer')) : t('loseAll');
+    $('#cqSumControl').textContent = control + '%';
+    $('#cqSumTime').textContent = Core.fmtTime(match.time);
+    $('#cqSumGold').textContent = goldEarned;
+    sum.classList.remove('hidden');
+    SFX.play(won ? 'victory' : 'defeat');
+    renderHome();
+  }
+  /* ----- map rendering ----- */
+  function cellCenter(id) {
+    const c = Engine.cellById(match, id);
+    return { x: c.x * (CQ.CELL + CQ.GAP) + CQ.CELL / 2, y: c.y * (CQ.CELL + CQ.GAP) + CQ.CELL / 2 };
+  }
+  function kindIcon(kind) {
+    if (kind === 'industrial') return '<svg class="cq-terr-kind" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21V10l6 4v-4l6 4v-4l6 4v7z"/></svg>';
+    if (kind === 'oil') return '<svg class="cq-terr-kind" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3v18M7 8l5-5 5 5"/></svg>';
+    if (kind === 'tericium') return '<svg class="cq-terr-kind" viewBox="0 0 24 24" fill="#ede9fe"><path d="M12 2 L19 9 L12 22 L5 9 Z"/></svg>';
+    return '';
+  }
+  function buildMap() {
+    const layer = $('#cqTerrLayer');
+    layer.innerHTML = '';
+    match.cells.forEach(c => {
+      if (!c.land) return;
+      const d = document.createElement('div');
+      d.className = 'cq-terr';
+      d.dataset.id = c.id;
+      d.style.left = (c.x * (CQ.CELL + CQ.GAP)) + 'px';
+      d.style.top = (c.y * (CQ.CELL + CQ.GAP)) + 'px';
+      d.style.width = CQ.CELL + 'px';
+      d.style.height = CQ.CELL + 'px';
+      layer.appendChild(d);
+    });
+    $('#cqMapInner').style.width = (CQ.COLS * CQ.CELL + (CQ.COLS - 1) * CQ.GAP) + 'px';
+    $('#cqMapInner').style.height = (CQ.ROWS * CQ.CELL + (CQ.ROWS - 1) * CQ.GAP) + 'px';
+  }
+  function renderMap() {
+    if (!match) return;
+    const layer = $('#cqTerrLayer');
+    const mp = myPlayer();
+    match.cells.forEach(c => {
+      if (!c.land) return;
+      const el = layer.querySelector('[data-id="' + c.id + '"]');
+      if (!el) return;
+      const owner = c.owner ? match.players.find(p => p.id === c.owner) : null;
+      el.style.background = owner ? owner.color : '';
+      el.classList.toggle('neutral', !owner);
+      el.classList.toggle('capital', !!c.capital);
+      el.classList.toggle('deposit', c.kind === 'tericium');
+      el.classList.toggle('sel', selected === c.id);
+      const star = c.capital ? '<svg class="cq-terr-star" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg>' : '';
+      const emblem = (c.capital && owner && owner.isPlayer) ? Factions.emblemSVG(Factions.byId(owner.faction).emblem, 15, '#fff') : '';
+      el.innerHTML = star + emblem + '<span class="cq-terr-count num">' + Math.floor(c.troops) + '</span>' + kindIcon(c.kind);
+      el.title = c.kind === 'tericium' ? t('teriDeposit') : (c.capital ? (owner && owner.isPlayer ? t('yourCapital') : t('enemyCapital')) : '');
+    });
+    const marchLayer = $('#cqMarchLayer');
+    marchLayer.innerHTML = '';
+    match.marches.forEach(m => {
+      const a = cellCenter(m.from), b = cellCenter(m.to);
+      const owner = match.players.find(p => p.id === m.owner);
+      const col = owner ? owner.color : '#fff';
+      for (let k = 0; k < 3; k++) {
+        const pr = Core.clamp(m.progress - k * 0.06, 0, 1);
+        const x = a.x + (b.x - a.x) * pr, y = a.y + (b.y - a.y) * pr;
+        const dot = document.createElement('div');
+        dot.className = 'cq-march-dot';
+        dot.style.left = (x - 5) + 'px'; dot.style.top = (y - 5) + 'px';
+        dot.style.background = col; dot.style.opacity = String(1 - k * 0.3);
+        marchLayer.appendChild(dot);
+      }
+    });
+  }
+  function floatText(cell, text, color) {
+    const layer = $('#cqFxLayer');
+    const c = cellCenter(cell.id);
+    const el = document.createElement('div');
+    el.className = 'cq-float-num';
+    el.style.left = c.x + 'px'; el.style.top = (c.y - 14) + 'px'; el.style.color = color || '#fff';
+    el.textContent = text;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+  function shockwave(cell) {
+    const layer = $('#cqFxLayer');
+    const c = cellCenter(cell.id);
+    const el = document.createElement('div');
+    el.className = 'cq-shock';
+    el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
+    el.style.width = '30px'; el.style.height = '30px';
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 700);
+  }
+  function renderHUD() {
+    if (!match) return;
+    const mp = myPlayer();
+    if (!mp) return;
+    $('#cqHudGold').textContent = Math.floor(mp.gold);
+    $('#cqHudSteel').textContent = Math.floor(mp.steel);
+    $('#cqHudFuel').textContent = Math.floor(mp.fuel);
+    $('#cqHudTeri').textContent = Math.floor(mp.tericium);
+    const eBox = $('#cqEnergyBox');
+    $('#cqEnergyNum').textContent = Math.floor(mp.energy) + ' / ' + CQ.ENERGY_MAX;
+    $('#cqEnergyFill').style.width = (mp.energy / CQ.ENERGY_MAX * 100) + '%';
+    eBox.classList.toggle('low', mp.energy < 25);
+    $('#cqHudTimer').textContent = Core.fmtTime(match.time);
+    const sorted = match.players.slice().sort((a, b) => Engine.ownedCells(match, b.id).length - Engine.ownedCells(match, a.id).length).slice(0, 5);
+    $('#cqLeader').innerHTML = sorted.map(p => {
+      const n = Engine.ownedCells(match, p.id).length;
+      const pct = Math.round(n / match.landCount * 100);
+      return '<span class="cq-leader-item' + (p.id === meId() ? ' me' : '') + '"><span class="cq-leader-dot" style="background:' + Core.esc(p.color) + '"></span>' + Core.esc(p.name) + ' · ' + pct + '%' + (p.alive ? '' : ' · out') + '</span>';
+    }).join('');
+    const dom = $('#cqDomBar');
+    if (match.domination.holder) {
+      const holder = match.players.find(p => p.id === match.domination.holder);
+      const left = Math.ceil(CQ.DOM_SECS - match.domination.t);
+      dom.textContent = (holder && holder.id === meId() ? 'Domination in ' + left + 's' : (holder ? holder.name + ' domination in ' + left + 's' : ''));
+      dom.classList.remove('hidden');
+    } else dom.classList.add('hidden');
+    const tankBtn = $('#cqAbTank'), carrierBtn = $('#cqAbCarrier'), airBtn = $('#cqAbAir');
+    $('#cqAbTankCost').textContent = CQ.TANK_STEEL + ' Steel';
+    $('#cqAbCarrierCost').textContent = CQ.CARRIER_FUEL + ' Fuel';
+    $('#cqAbAirCost').textContent = CQ.AIR_GOLD + ' Gold';
+    tankBtn.disabled = !mp || (mp.hq.factory || 0) < 1 || mp.steel < CQ.TANK_STEEL || mp.energy < CQ.TANK_ENERGY;
+    tankBtn.classList.toggle('armed', !!(mp && mp.abilities.tankArmed));
+    carrierBtn.disabled = !mp || mp.fuel < CQ.CARRIER_FUEL || mp.energy < CQ.CARRIER_ENERGY || (mp.abilities.carrierCd || 0) > 0;
+    carrierBtn.classList.toggle('armed', !!(mp && match.time < (mp.abilities.carrierUntil || 0)));
+    airBtn.disabled = !mp || mp.gold < CQ.AIR_GOLD || mp.energy < CQ.AIR_ENERGY || (mp.abilities.airCd || 0) > 0;
+    airBtn.classList.toggle('armed', airTargeting);
+    tankBtn.style.setProperty('--cd', '0%');
+    carrierBtn.style.setProperty('--cd', mp ? Math.round((mp.abilities.carrierCd || 0) / CQ.CARRIER_SECS * 100) + '%' : '0%');
+    airBtn.style.setProperty('--cd', mp ? Math.round((mp.abilities.airCd || 0) / CQ.AIR_CD * 100) + '%' : '0%');
+  }
+  function renderAll() { renderMap(); renderHUD(); }
+  function fitView() {
+    const outer = $('#cqMapOuter');
+    const w = outer.clientWidth || 375;
+    const h = Math.round(Math.max(260, Math.min(420, w * 0.62)));
+    outer.style.height = h + 'px';
+    view.scale = w / (CQ.COLS * CQ.CELL + (CQ.COLS - 1) * CQ.GAP);
+    view.x = 0; view.y = 0;
+    applyView();
+  }
+  function applyView() {
+    $('#cqMapInner').style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.scale + ')';
+  }
+  function updateMissionDot() {
+    const dot = $('#cqMissionDot');
+    if (dot) dot.classList.toggle('hidden', !Missions.claimable());
+  }
+  return { me, meId, myPlayer, startBotMatch, adoptOnlineState, startLoop, stopLoop, renderAll, renderMap, renderHUD, fitView, applyView, updateMissionDot, get match() { return match; }, set match(v) { match = v; }, get mode() { return mode; }, set mode(v) { mode = v; }, get selected() { return selected; }, set selected(v) { selected = v; }, get ratio() { return ratio; }, set ratio(v) { ratio = v; }, get paused() { return paused; }, set paused(v) { paused = v; }, get airTargeting() { return airTargeting; }, set airTargeting(v) { airTargeting = v; }, get view() { return view; }, get pointers() { return pointers; }, get drag() { return drag; }, set drag(v) { drag = v; }, get pinch() { return pinch; }, set pinch(v) { pinch = v; }, get lastTap() { return lastTap; }, set lastTap(v) { lastTap = v; }, get lastTapCell() { return lastTapCell; }, set lastTapCell(v) { lastTapCell = v; }, cellCenter: cellCenter, floatText: floatText, shockwave: shockwave, drainEvents: drainEvents, endMatch: endMatch };
+})();
+
+/* ---------- Actions (bot + online share one path) ---------- */
+const Actions = (() => {
+  const $ = Core.$;
+  function errToast(r) {
+    if (!r) return;
+    if (r.error === 'energy') { Core.toast(t('notEnoughEnergy'), true); SFX.play('error'); const b = $('#cqEnergyBox'); b.classList.add('low'); setTimeout(() => b.classList.remove('low'), 600); }
+    else if (r.error === 'needcarrier') Core.toast(t('needCarrier'), true);
+    else if (r.error === 'notadjacent') Core.toast(t('notAdjacent'));
+    else if (r.error === 'notroops') Core.toast(t('needTroops'));
+    else if (r.error === 'steel') Core.toast(t('noSteel'));
+    else if (r.error === 'fuel') Core.toast(t('noFuel'));
+    else if (r.error === 'gold') Core.toast(t('noGold'));
+    else if (r.error === 'tericium') Core.toast(t('noTeri'));
+    else if (r.error === 'needfactory') Core.toast(t('needFactory'));
+    else if (r.error === 'cooldown') Core.toast(t('airCooldown'));
+    else if (r.error) Core.toast(t('notEnoughRes'));
+  }
+  async function doSend(fromId, toId) {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') {
+      const r = await Online.action('send', { from: fromId, to: toId, ratio: Game.ratio / 100 });
+      if (r.ok) { Game.adoptOnlineState(r.state); SFX.play('deploy'); }
+      else errToast(r);
+      return;
+    }
+    const r = Engine.send(m, 'player', fromId, toId, Game.ratio / 100);
+    if (r.ok) { SFX.play('deploy'); Game.renderAll(); }
+    else errToast(r);
+  }
+  async function multiSend(fromIds, toId) {
+    const m = Game.match;
+    if (!m) return { sent: 0 };
+    let sent = 0;
+    if (Game.mode === 'online') {
+      for (const f of fromIds) {
+        const r = await Online.action('send', { from: f, to: toId, ratio: Game.ratio / 100 });
+        if (r.ok) { Game.adoptOnlineState(r.state); sent++; } else { errToast(r); break; }
+      }
+      if (sent) SFX.play('deploy');
+      return { sent: sent };
+    }
+    fromIds.forEach(f => {
+      const r = Engine.send(m, 'player', f, toId, Game.ratio / 100);
+      if (r.ok) sent++;
+    });
+    if (sent) { SFX.play('deploy'); Game.renderAll(); }
+    return { sent: sent };
+  }
+  async function doTank() {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') {
+      const r = await Online.action('tank', {});
+      if (r.ok) { Game.adoptOnlineState(r.state); Core.toast(r.state && r.state.lastTankKind === 'teri-tank' ? t('teriArmor') : t('tankArmed')); SFX.play('tank'); }
+      else errToast(r);
+      return;
+    }
+    const r = Engine.useTank(m, 'player');
+    if (r.ok) { Core.toast(r.kind === 'teri-tank' ? t('teriArmor') : t('tankArmed')); SFX.play('tank'); Game.renderAll(); }
+    else errToast(r);
+  }
+  async function doCarrier() {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') {
+      const r = await Online.action('carrier', {});
+      if (r.ok) { Game.adoptOnlineState(r.state); Core.toast(t('carrierOn')); }
+      else errToast(r);
+      return;
+    }
+    const r = Engine.useCarrier(m, 'player');
+    if (r.ok) { Core.toast(t('carrierOn')); Game.renderAll(); }
+    else errToast(r);
+  }
+  async function doAir(targetId) {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') {
+      const r = await Online.action('airstrike', { target: targetId });
+      if (r.ok) { Game.adoptOnlineState(r.state); SFX.play('air'); }
+      else errToast(r);
+      return;
+    }
+    const r = Engine.useAirStrike(m, 'player', targetId);
+    if (r.ok) { SFX.play('air'); Game.renderAll(); }
+    else errToast(r);
+  }
+  return { doSend, multiSend, doTank, doCarrier, doAir, errToast };
+})();
+
+/* ---------- Map input (touch first, desktop fallback) ---------- */
+function setupMapInput() {
+  const outer = Core.$('#cqMapOuter');
+  const inner = Core.$('#cqMapInner');
+  function toInner(e) {
+    const r = inner.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / Game.view.scale, y: (e.clientY - r.top) / Game.view.scale };
+  }
+  function cellAt(p) {
+    const col = Math.floor(p.x / (CQ.CELL + CQ.GAP));
+    const row = Math.floor(p.y / (CQ.CELL + CQ.GAP));
+    if (col < 0 || col > 9 || row < 0 || row > 5) return null;
+    const lx = p.x - col * (CQ.CELL + CQ.GAP), ly = p.y - row * (CQ.CELL + CQ.GAP);
+    if (lx > CQ.CELL || ly > CQ.CELL) return null;
+    const id = row * 10 + col;
+    const c = Game.match && Engine.cellById(Game.match, id);
+    return c && c.land ? c : null;
+  }
+  function showArrow(fromId, p) {
+    const a = Game.cellCenter(fromId);
+    const line = Core.$('#cqArrowLine'), head = Core.$('#cqArrowHead'), txt = Core.$('#cqArrowText');
+    line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+    line.setAttribute('x2', p.x); line.setAttribute('y2', p.y);
+    line.style.display = '';
+    const ang = Math.atan2(p.y - a.y, p.x - a.x);
+    const hx = p.x - Math.cos(ang) * 14, hy = p.y - Math.sin(ang) * 14;
+    head.setAttribute('points', p.x + ',' + p.y + ' ' + (hx - Math.sin(ang) * 7) + ',' + (hy + Math.cos(ang) * 7) + ' ' + (hx + Math.sin(ang) * 7) + ',' + (hy - Math.cos(ang) * 7));
+    head.style.display = '';
+    const cell = cellAt(p);
+    if (cell && cell.owner !== Game.meId()) {
+      const from = Engine.cellById(Game.match, fromId);
+      const sent = Math.max(1, Math.floor(from.troops * Game.ratio / 100));
+      txt.setAttribute('x', (a.x + p.x) / 2 + 8); txt.setAttribute('y', (a.y + p.y) / 2 - 8);
+      txt.textContent = sent + ' · ' + attackEnergyCost(sent) + 'E';
+      txt.style.display = '';
+      Core.$('#cqAttackPreview').innerHTML = t('attackPreview', { n: '<b>' + sent + '</b>', t: '<b>#' + cell.id + '</b>', e: '<b>' + attackEnergyCost(sent) + '</b>' });
+    } else { txt.style.display = 'none'; Core.$('#cqAttackPreview').textContent = ''; }
+  }
+  function hideArrow() {
+    ['#cqArrowLine', '#cqArrowHead', '#cqArrowText'].forEach(s => { Core.$(s).style.display = 'none'; });
+    Core.$('#cqAttackPreview').textContent = '';
+  }
+  outer.addEventListener('pointerdown', e => {
+    if (!Game.match || Game.match.status !== 'playing' || Game.paused) return;
+    outer.setPointerCapture(e.pointerId);
+    Game.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (Game.pointers.size === 2) {
+      const pts = Array.from(Game.pointers.values());
+      Game.pinch = { d0: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), scale0: Game.view.scale };
+      Game.drag = null; hideArrow();
+      return;
+    }
+    const p = toInner(e);
+    const cell = cellAt(p);
+    if (e.button === 2) {
+      Game.drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: Game.view.x, vy: Game.view.y, moved: false };
+      return;
+    }
+    if (cell && cell.owner === Game.meId()) {
+      Game.drag = { mode: 'attack', from: cell.id, multi: [cell.id], sx: e.clientX, sy: e.clientY, moved: false, start: Date.now() };
+    } else {
+      Game.drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: Game.view.x, vy: Game.view.y, moved: false, start: Date.now(), cell: cell };
+    }
+  });
+  outer.addEventListener('pointermove', e => {
+    if (!Game.pointers.has(e.pointerId)) return;
+    Game.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (Game.pointers.size === 2 && Game.pinch) {
+      const pts = Array.from(Game.pointers.values());
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      Game.view.scale = Core.clamp(Game.pinch.scale0 * d / Game.pinch.d0, 0.4, 2.5);
+      Game.applyView();
+      return;
+    }
+    const drag = Game.drag;
+    if (!drag) return;
+    if (Math.abs(e.clientX - drag.sx) > 8 || Math.abs(e.clientY - drag.sy) > 8) drag.moved = true;
+    if (drag.mode === 'attack') {
+      if (drag.moved) {
+        const p2 = toInner(e);
+        const over = cellAt(p2);
+        if (over && over.owner === Game.meId() && !drag.multi.includes(over.id)) {
+          drag.multi.push(over.id);
+          Game.selected = over.id;
+          Game.renderMap();
+        }
+        showArrow(drag.from, p2);
+      }
+    } else if (drag.mode === 'pan') {
+      Game.view.x = drag.vx + (e.clientX - drag.sx);
+      Game.view.y = drag.vy + (e.clientY - drag.sy);
+      Game.applyView();
+    }
+  });
+  function onUp(e) {
+    if (!Game.pointers.has(e.pointerId)) return;
+    Game.pointers.delete(e.pointerId);
+    if (Game.pointers.size === 1) { Game.pinch = null; return; }
+    const drag = Game.drag;
+    Game.drag = null;
+    if (!drag) { hideArrow(); return; }
+    const p = toInner(e);
+    const cell = cellAt(p);
+    const now = Date.now();
+    if (drag.mode === 'attack') {
+      hideArrow();
+      if (drag.moved && cell && cell.id !== drag.from && cell.owner !== Game.meId()) {
+        if (drag.multi && drag.multi.length > 1) Actions.multiSend(drag.multi, cell.id);
+        else Actions.doSend(drag.from, cell.id);
+      } else if (!drag.moved) {
+        handleTap(cell, now);
+      }
+    } else if (drag.mode === 'pan') {
+      if (!drag.moved) {
+        if (now - Game.lastTap < 300) { Game.fitView(); Game.lastTap = 0; }
+        else { handleTap(cell, now); Game.lastTap = now; }
+      }
+    }
+    Game.pinch = null;
+  }
+  outer.addEventListener('pointerup', onUp);
+  outer.addEventListener('pointercancel', onUp);
+  outer.addEventListener('wheel', e => {
+    e.preventDefault();
+    Game.view.scale = Core.clamp(Game.view.scale * (e.deltaY < 0 ? 1.12 : 0.89), 0.4, 2.5);
+    Game.applyView();
+  }, { passive: false });
+  outer.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if (!Game.match) return;
+    if (e.key >= '1' && e.key <= '4') setRatio([25, 50, 75, 100][Number(e.key) - 1]);
+    if (e.key === 'Escape') { Game.selected = null; Game.airTargeting = false; Game.renderAll(); }
+  });
+  function handleTap(cell, now) {
+    if (!Game.match) return;
+    if (Game.airTargeting) {
+      Game.airTargeting = false;
+      if (cell && cell.owner && cell.owner !== Game.meId()) Actions.doAir(cell.id);
+      else Core.toast(t('airReady'));
+      Game.renderAll();
+      return;
+    }
+    if (!cell) { Game.selected = null; Game.renderAll(); return; }
+    if (cell.owner === Game.meId()) {
+      Game.selected = Game.selected === cell.id ? null : cell.id;
+      Game.renderAll();
+      return;
+    }
+    if (Game.selected != null) {
+      const from = Engine.cellById(Game.match, Game.selected);
+      const isAdj = (Game.match.adj[from.id] || []).includes(cell.id);
+      const isSea = !!Game.match.sea[Math.min(from.id, cell.id) + '-' + Math.max(from.id, cell.id)];
+      if (isAdj || isSea) { Actions.doSend(from.id, cell.id); Game.selected = null; }
+      else { Game.selected = null; Core.toast(t('notAdjacent')); }
+      Game.renderAll();
+    }
+  }
+  function setRatio(v) {
+    Game.ratio = v;
+    Settings.set('ratio', v);
+    const r = Core.$('#cqRatio'); if (r) r.value = v;
+    const l = Core.$('#cqRatioLabel'); if (l) l.textContent = v + '%';
+    Core.$$('#cqRatioPills button').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === v));
+  }
+  Core.$('#cqRatio').addEventListener('input', e => setRatio(Number(e.target.value)));
+  Core.$$('#cqRatioPills button').forEach(b => b.addEventListener('click', () => setRatio(Number(b.dataset.r))));
+  Core.$('#cqAbTank').addEventListener('click', () => Actions.doTank());
+  Core.$('#cqAbCarrier').addEventListener('click', () => Actions.doCarrier());
+  Core.$('#cqAbAir').addEventListener('click', () => {
+    if (!Game.match) return;
+    Game.airTargeting = !Game.airTargeting;
+    if (Game.airTargeting) Core.toast(t('airReady'));
+    Game.renderAll();
+  });
+  Core.$('#cqPauseBtn').addEventListener('click', () => {
+    Game.paused = true;
+    Core.$('#cqPauseModal').classList.remove('hidden');
+  });
+  Core.$('#cqResumeBtn').addEventListener('click', () => {
+    Game.paused = false;
+    Core.$('#cqPauseModal').classList.add('hidden');
+  });
+  Core.$('#cqPauseMissionsBtn').addEventListener('click', () => {
+    Core.$('#cqPauseModal').classList.add('hidden');
+    openMissions();
+  });
+  Core.$('#cqPauseQuitBtn').addEventListener('click', async () => {
+    Core.$('#cqPauseModal').classList.add('hidden');
+    if (Game.mode === 'online') await Online.leave();
+    Game.stopLoop();
+    Game.match = null;
+    Game.paused = false;
+    showView('home');
+  });
+  Core.$('#cqPlayAgainBtn').addEventListener('click', () => {
+    Core.$('#cqSummaryModal').classList.add('hidden');
+    const s = Settings.get();
+    Game.startBotMatch(s.map || 'archipelago', s.faction || 'iron', s.color || '');
+  });
+  Core.$('#cqSummaryHomeBtn').addEventListener('click', () => {
+    Core.$('#cqSummaryModal').classList.add('hidden');
+    Game.match = null;
+    showView('home');
+  });
+}
+
+/* ---------- View rendering ---------- */
+const Views = (() => {
+  const $ = Core.$;
+  function showView(name) {
+    if (name === 'play' && !Game.match) { Core.toast(t('noMatch')); name = 'home'; }
+    document.querySelectorAll('.cq-view').forEach(v => v.classList.add('cq-hidden-view'));
+    const el = $('#cqView-' + name);
+    if (el) el.classList.remove('cq-hidden-view');
+    document.querySelectorAll('#cqNav button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+    window.scrollTo(0, 0);
+    if (name === 'home') renderHome();
+    if (name === 'hq') renderHQ();
+    if (name === 'medals') renderMedals();
+    if (name === 'account') renderAccount();
+    if (name === 'support') renderSupport();
+    if (name === 'patchnotes') renderPatchNotes();
+    if (name === 'play' && Game.match) { Game.fitView(); Game.renderAll(); }
+  }
+  function mapMini(mapId) {
+    const map = Maps.genMap(mapId, Core.hashSeed(mapId + ':mini'));
+    let rects = '';
+    map.cells.forEach(c => {
+      const col = c.land ? (c.kind === 'tericium' ? '#a78bfa' : '#7c6a4f') : '#1e3a5f';
+      rects += '<rect x="' + (c.x * 10) + '" y="' + (c.y * 10) + '" width="9" height="9" rx="2" fill="' + col + '"/>';
+    });
+    return '<svg viewBox="0 0 100 60" style="width:100%;height:100%;"><rect width="100" height="60" fill="#274b73"/>' + rects + '</svg>';
+  }
+  function renderHome() {
+    const p = Progress.get();
+    $('#cqHomeWins').textContent = p.wins;
+    $('#cqHomeGold').textContent = Math.floor(p.gold);
+    $('#cqHomeRank').textContent = Progress.rankName();
+    const pick = $('#cqMapPick');
+    const cur = Settings.get().map || 'archipelago';
+    pick.innerHTML = Maps.DEFS.map(m => '<button class="cq-map-card' + (m.id === cur ? ' on' : '') + '" data-map="' + m.id + '"><div class="cq-map-mini">' + mapMini(m.id) + '</div><h3>' + m.name + '</h3><p>' + m.desc + '</p></button>').join('');
+    pick.querySelectorAll('[data-map]').forEach(b => b.addEventListener('click', () => { Settings.set('map', b.dataset.map); renderHome(); }));
+    const hm = $('#cqHomeMissions');
+    hm.innerHTML = Missions.daily().map(m => {
+      const pr = Missions.progress(m);
+      return '<div class="cq-mission"><div class="cq-row between"><b>' + Core.esc(m.text) + '</b><span class="cq-chip num">' + Math.min(pr, m.target) + ' / ' + m.target + '</span></div><div class="cq-mission-bar"><div class="cq-mission-fill" style="width:' + Math.min(100, pr / m.target * 100) + '%"></div></div></div>';
+    }).join('');
+    Game.updateMissionDot();
+  }
+  function renderFaction() {
+    const s = Settings.get();
+    const cur = s.faction || 'iron';
+    const sc = $('#cqFactionScroll');
+    sc.innerHTML = Factions.LIST.map(f => '<div class="cq-faction-card' + (f.id === cur ? ' on' : '') + '" data-f="' + f.id + '" style="background:linear-gradient(160deg,' + f.color + ',' + f.dark + '); border-color:' + f.border + '"><div class="cq-faction-emblem">' + Factions.emblemSVG(f.emblem, 32, '#fff') + '</div><h3>' + f.name + '</h3><div class="cq-faction-lore">' + f.lore + '</div><div class="cq-faction-perk"><b>' + f.perkLabel + '</b>' + f.perkText + '</div></div>').join('');
+    $('#cqFactionDots').innerHTML = Factions.LIST.map(f => '<i class="' + (f.id === cur ? 'on' : '') + '"></i>').join('');
+    sc.querySelectorAll('[data-f]').forEach(card => card.addEventListener('click', () => {
+      Settings.set('faction', card.dataset.f);
+      const f = Factions.byId(card.dataset.f);
+      if (!Settings.get().color) Settings.set('color', f.color);
+      renderFaction();
+    }));
+    sc.addEventListener('scroll', () => {
+      const idx = Math.round(sc.scrollLeft / 284);
+      document.querySelectorAll('#cqFactionDots i').forEach((d, i) => d.classList.toggle('on', i === idx));
+    });
+    const sw = $('#cqSwatches');
+    const col = s.color || Factions.byId(cur).color;
+    sw.innerHTML = Factions.SWATCHES.map(c => '<button data-c="' + c + '" class="' + (c.toUpperCase() === col.toUpperCase() ? 'on' : '') + '" style="background:' + c + '" aria-label="Colour ' + c + '"></button>').join('');
+    sw.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { Settings.set('color', b.dataset.c); renderFaction(); }));
+  }
+  function hqSceneSVG() {
+    const hq = Progress.get().hq;
+    function building(x, w, h, color, label, level) {
+      let windows = '';
+      for (let i = 0; i < level; i++) windows += '<rect x="' + (x + 8 + i * 12) + '" y="86" width="7" height="8" fill="#fde68a"/>';
+      return '<rect x="' + x + '" y="' + (110 - h) + '" width="' + w + '" height="' + h + '" rx="4" fill="' + color + '"/>' + windows + '<text x="' + (x + w / 2) + '" y="126" text-anchor="middle" font-size="9" fill="#e2e8f0" font-weight="700">' + label + ' Lv' + level + '</text>';
+    }
+    return '<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="0" y="110" width="320" height="30" fill="#0f172a"/>'
+      + '<circle cx="280" cy="22" r="12" fill="#fde68a"/>'
+      + building(16, 76, 34 + hq.barracks * 8, '#7c3aed', 'Barracks', hq.barracks)
+      + building(122, 76, 34 + hq.factory * 8, '#b45309', 'Factory', hq.factory)
+      + building(228, 76, 40 + hq.command * 8, '#2563eb', 'Command', hq.command)
+      + (hq.factory >= 5 ? '<text x="160" y="30" text-anchor="middle" font-size="11" fill="#a78bfa" font-weight="700">Tericium-armored tanks online</text>' : '')
+      + '</svg>';
+  }
+  function renderHQ() {
+    const p = Progress.get();
+    $('#cqHqGold').textContent = Math.floor(p.gold);
+    $('#cqHqSteel').textContent = Math.floor(p.steel);
+    $('#cqHqFuel').textContent = Math.floor(p.fuel);
+    $('#cqHqTeri').textContent = Math.floor(p.tericium);
+    $('#cqHqScene').innerHTML = hqSceneSVG();
+    $('#cqHqList').innerHTML = HQ.DEFS.map(d => {
+      const lvl = HQ.level(d.kind);
+      const cost = HQ.cost(d.kind);
+      const afford = HQ.canAfford(d.kind);
+      const dots = [0, 1, 2, 3, 4].map(i => '<i class="' + (i < lvl ? 'on' : '') + '"></i>').join('');
+      const btn = lvl >= CQ.HQ_MAX
+        ? '<button class="cq-btn secondary" disabled>' + t('maxLevel') + '</button>'
+        : '<button class="cq-btn" data-hq="' + d.kind + '" ' + (afford.ok ? '' : 'disabled') + '>Upgrade · ' + hqCostLabel(cost) + '</button>';
+      const why = !afford.ok && afford.why ? '<p class="note">' + (afford.why === 'tericium' ? t('noTeri') : afford.why === 'steel' ? t('noSteel') : afford.why === 'fuel' ? t('noFuel') : t('noGold')) + '</p>' : '';
+      return '<div class="cq-hq-row"><div class="cq-hq-ico">' + HQ.iconSVG(d.icon, 26) + '</div><div class="cq-hq-info"><h3>' + d.name + ' · Lv' + lvl + '</h3><p class="note">' + d.desc + '</p><div class="cq-hq-lvl">' + dots + '</div>' + why + '</div><div>' + btn + '</div></div>';
+    }).join('');
+    document.querySelectorAll('[data-hq]').forEach(b => b.addEventListener('click', () => {
+      const r = HQ.upgrade(b.dataset.hq);
+      if (r.ok) { Core.toast(t('upgraded')); SFX.play('capture'); renderHQ(); renderHome(); }
+      else Actions.errToast(r);
+    }));
+  }
+  function renderMedals() {
+    const set = Achievements.unlockedSet();
+    const p = Progress.get();
+    $('#cqMedalCount').textContent = set.size + ' / ' + Achievements.LIST.length;
+    $('#cqMedalGrid').innerHTML = Achievements.LIST.map(m => {
+      const un = set.has(m.id);
+      const pr = m.prog(p);
+      return '<div class="cq-medal' + (un ? '' : ' locked') + '">' + Achievements.medalSVG(m, un) + '<h4>' + m.name + '</h4><p>' + m.desc + '</p><div class="cq-medal-prog"><i style="width:' + Math.round(pr[0] / pr[1] * 100) + '%"></i></div></div>';
+    }).join('');
+  }
+  async function renderAccount() {
+    const acc = Account.get();
+    const signedIn = !acc.guest;
+    $('#cqAccountSignedOut').classList.toggle('hidden', signedIn);
+    $('#cqAccountSignedIn').classList.toggle('hidden', !signedIn);
+    const photo = await Account.loadPhoto();
+    if (photo) acc.photo = photo;
+    $('#cqAccAvatarBig').innerHTML = '<div style="width:72px;height:72px;border-radius:50%;overflow:hidden;border:2px solid var(--line);">' + Account.avatarHTML(acc) + '</div>';
+    $('#cqAccNameBig').textContent = acc.name;
+    const p = Progress.get();
+    $('#cqAccMeta').textContent = acc.guest ? 'Guest · ' + t('level') + ' ' + Progress.level() : (acc.contact || '');
+    $('#cqAccWins').textContent = p.wins;
+    $('#cqAccGold').textContent = Math.floor(p.gold);
+    $('#cqAccLevel').textContent = Progress.level();
+    $('#cqAccXp').textContent = p.xp;
+    const grid = $('#cqAvatarGrid');
+    const curAv = acc.guest ? Account.getGuestAvatar() : acc.avatar;
+    grid.innerHTML = Avatars.KEYS.map(k => '<button data-av="' + k + '" class="' + (k === curAv ? 'on' : '') + '">' + Avatars.svgFor(k) + '</button>').join('');
+    grid.querySelectorAll('[data-av]').forEach(b => b.addEventListener('click', async () => { await Account.setAvatar(b.dataset.av); renderAccount(); }));
+    $('#cqPhotoRemove').classList.toggle('hidden', !photo);
+  }
+  function renderSupport() {
+    const m = Game.match;
+    const rows = [];
+    const resRow = (icon, name, amt, rate) => '<div class="cq-row between" style="padding:8px 0; border-bottom:1px solid var(--line);"><span class="cq-row" style="gap:8px;">' + icon + '<b>' + name + '</b></span><span class="num">' + amt + ' <small class="note">' + rate + '</small></span></div>';
+    const goldIco = '<svg class="cq-res-ico" viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="9"/></svg>';
+    const steelIco = '<svg class="cq-res-ico" viewBox="0 0 24 24" fill="#64748b"><rect x="4" y="7" width="16" height="10" rx="2"/></svg>';
+    const fuelIco = '<svg class="cq-res-ico" viewBox="0 0 24 24" fill="#ea580c"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/></svg>';
+    const teriIco = '<svg class="cq-res-ico" viewBox="0 0 24 24" fill="#a78bfa"><path d="M12 2 L19 9 L12 22 L5 9 Z"/></svg>';
+    if (m) {
+      const mp = Game.myPlayer();
+      const mine = Engine.ownedCells(m, Game.meId());
+      const ind = mine.filter(c => c.kind === 'industrial').length;
+      const oil = mine.filter(c => c.kind === 'oil').length;
+      const teri = mine.filter(c => c.kind === 'tericium').length;
+      rows.push(resRow(goldIco, 'Gold', Math.floor(mp.gold), t('goldRate')));
+      rows.push(resRow(steelIco, 'Steel', Math.floor(mp.steel), '+' + (CQ.STEEL_RATE * ind * 10).toFixed(1) + ' / 10s · ' + ind + ' industrial'));
+      rows.push(resRow(fuelIco, 'Fuel', Math.floor(mp.fuel), '+' + (CQ.FUEL_RATE * oil * 10).toFixed(1) + ' / 10s · ' + oil + ' oil'));
+      rows.push(resRow(teriIco, 'Tericium', Math.floor(mp.tericium), '+' + (CQ.TERI_RATE * teri * 30).toFixed(2) + ' / 30s · ' + teri + ' deposits'));
+    } else {
+      rows.push(resRow(goldIco, 'Gold', Math.floor(Progress.get().gold), t('goldRate')));
+      rows.push(resRow(steelIco, 'Steel', Math.floor(Progress.get().steel), t('steelRate')));
+      rows.push(resRow(fuelIco, 'Fuel', Math.floor(Progress.get().fuel), t('fuelRate')));
+      rows.push(resRow(teriIco, 'Tericium', Math.floor(Progress.get().tericium), t('teriRate')));
+      rows.push('<p class="note" style="margin-top:10px;">' + t('teriLore') + '</p>');
+      rows.push('<p class="note">' + t('noMatch') + '</p>');
+    }
+    $('#cqResourcesView').innerHTML = rows.join('');
+    renderCoffeeList();
+  }
+  async function renderCoffeeList() {
+    const list = await Store.getAll('donations');
+    $('#cqCoffeeList').innerHTML = list.length ? list.slice(-4).reverse().map(d => '<div class="cq-row" style="padding:6px 0; border-bottom:1px solid var(--line);"><img src="' + d.data + '" alt="Coffee" style="width:44px;height:44px;object-fit:cover;border-radius:8px;"><span class="note">' + new Date(d.date).toLocaleDateString() + ' · ' + t('coffeeTitle') + '</span></div>').join('') : '<p class="note">No coffees yet.</p>';
+  }
+  function renderPatchNotes() {
+    const vers = Object.keys(WHATS_NEW).reverse();
+    $('#cqPatchPath').innerHTML = vers.map((v, i) => '<div class="cq-path-stop"><div class="cq-path-dot">' + (i + 1) + '</div><div><b>v' + v + '</b> · ' + (PATCH_DATES[v] || '') + '<br><span class="note">' + WHATS_NEW[v].join(' ') + '</span></div></div>').join('');
+  }
+  return { showView, renderHome, renderFaction, renderHQ, renderMedals, renderAccount, renderSupport, renderPatchNotes, renderCoffeeList, mapMini };
+})();
+const showView = Views.showView;
+
+/* ---------- Missions modal ---------- */
+function openMissions() {
+  const list = $('#cqMissionsList');
+  const claims = Missions.claims();
+  list.innerHTML = Missions.daily().map(m => {
+    const pr = Missions.progress(m);
+    const done = pr >= m.target;
+    const claimed = !!claims[m.id];
+    const btn = claimed ? '<button class="cq-btn secondary" disabled>' + t('claimed') + '</button>'
+      : done ? '<button class="cq-btn" data-claim="' + m.id + '">' + t('claim') + ' · +' + m.reward + ' Gold</button>'
+      : '<button class="cq-btn secondary" disabled>' + t('inProgress') + '</button>';
+    return '<div class="cq-mission"><div class="cq-row between"><b>' + Core.esc(m.text) + '</b><span class="cq-chip num">' + Math.min(pr, m.target) + ' / ' + m.target + '</span></div><div class="cq-mission-bar"><div class="cq-mission-fill" style="width:' + Math.min(100, pr / m.target * 100) + '%"></div></div><div class="cq-row between"><span class="note">' + (done ? t('done') : t('inProgress')) + '</span>' + btn + '</div></div>';
+  }).join('');
+  list.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => {
+    const r = Missions.claim(b.dataset.claim);
+    if (r.ok) { Core.toast(t('claim') + ': +' + r.reward + ' Gold'); SFX.play('capture'); openMissions(); Views.renderHome(); Game.updateMissionDot(); }
+  }));
+  $('#cqMissionsModal').classList.remove('hidden');
+}
+
+/* ---------- Online view ---------- */
+const OnlineView = (() => {
+  const $ = Core.$;
+  let tab = 'create';
+  let sel = { map: 'archipelago', faction: 'iron', color: '' };
+  let joinSel = { faction: 'iron', color: '' };
+  let polling = false;
+  function render() {
+    $('#cqOnlineTabCreate').classList.toggle('on', tab === 'create');
+    $('#cqOnlineTabJoin').classList.toggle('on', tab === 'join');
+    $('#cqOnlineCreate').classList.toggle('hidden', tab !== 'create');
+    $('#cqOnlineJoin').classList.toggle('hidden', tab !== 'join');
+    const mp = $('#cqOnlineMapPick');
+    mp.innerHTML = Maps.DEFS.map(m => '<button class="cq-map-card' + (m.id === sel.map ? ' on' : '') + '" data-map="' + m.id + '"><div class="cq-map-mini">' + Views.mapMini(m.id) + '</div><h3>' + m.name + '</h3><p>' + m.desc + '</p></button>').join('');
+    mp.querySelectorAll('[data-map]').forEach(b => b.addEventListener('click', () => { sel.map = b.dataset.map; render(); }));
+    const fac = (el, cur, cb) => {
+      el.innerHTML = Factions.LIST.map(f => '<button data-f="' + f.id + '" class="' + (f.id === cur ? 'on' : '') + '" style="border-color:' + f.color + '">' + f.name + '</button>').join('');
+      el.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => cb(b.dataset.f)));
+    };
+    fac($('#cqOnlineFactions'), sel.faction, f => { sel.faction = f; sel.color = ''; render(); });
+    fac($('#cqOnlineJoinFactions'), joinSel.faction, f => { joinSel.faction = f; joinSel.color = ''; render(); });
+    const sw = (el, cur, cb) => {
+      el.innerHTML = Factions.SWATCHES.map(c => '<button data-c="' + c + '" class="' + (c.toUpperCase() === (cur || '').toUpperCase() ? 'on' : '') + '" style="background:' + c + '"></button>').join('');
+      el.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => cb(b.dataset.c)));
+    };
+    sw($('#cqOnlineSwatches'), sel.color || Factions.byId(sel.faction).color, c => { sel.color = c; render(); });
+    sw($('#cqOnlineJoinSwatches'), joinSel.color || Factions.byId(joinSel.faction).color, c => { joinSel.color = c; render(); });
+  }
+  function showLobby() {
+    $('#cqOnlineCreate').classList.add('hidden');
+    $('#cqOnlineJoin').classList.add('hidden');
+    $('#cqOnlineLobby').classList.remove('hidden');
+    $('#cqOnlineLobbyCode').textContent = Online.get().code || '------';
+    $('#cqOnlineStartBtn').classList.toggle('hidden', !Online.get().isHost);
+  }
+  function renderLobby(state) {
+    if (!state || !state.state) return;
+    const players = state.state.players || [];
+    $('#cqOnlinePlayers').innerHTML = players.map(p => {
+      const f = Factions.byId(p.faction);
+      return '<div class="cq-player-row"><span class="cq-leader-dot" style="width:14px;height:14px;border-radius:50%;background:' + Core.esc(p.color) + '"></span><b>' + Core.esc(p.name) + '</b><span class="note">' + f.name + '</span><span class="cq-conn ' + p.connection + '">' + t('conn' + p.connection.charAt(0).toUpperCase() + p.connection.slice(1)) + '</span></div>';
+    }).join('');
+    $('#cqOnlineStartBtn').classList.toggle('hidden', !Online.get().isHost);
+    if (players.length >= 2) $('#cqOnlineStartBtn').disabled = false; else $('#cqOnlineStartBtn').disabled = true;
+    if (state.status === 'playing') {
+      Online.stopPolling();
+      Game.adoptOnlineState(state.state);
+      Game.mode = 'online';
+      showView('play');
+      Game.fitView();
+      Game.startLoop();
+    }
+  }
+  async function pollOnce() {
+    const s = await Online.fetchState();
+    if (!s) { $('#cqOnlineError').textContent = t('onlineUnreachable'); $('#cqOnlineError').classList.remove('hidden'); return; }
+    $('#cqOnlineError').classList.add('hidden');
+    renderLobby(s);
+  }
+  function startLobbyPolling() {
+    Online.startPolling(s => renderLobby(s));
+  }
+  async function create() {
+    const p = Progress.get();
+    const r = await Online.create(sel.map, sel.faction, sel.color || Factions.byId(sel.faction).color, Account.get().name, p.hq);
+    if (!r.ok) { const e = $('#cqOnlineError'); e.textContent = r.error === 'unreachable' ? t('onlineUnreachable') : r.error; e.classList.remove('hidden'); return; }
+    showLobby();
+    startLobbyPolling();
+  }
+  async function join() {
+    const code = ($('#cqOnlineCode').value || '').trim().toUpperCase();
+    if (code.length !== 6) { const e = $('#cqOnlineError'); e.textContent = t('codeNotFound'); e.classList.remove('hidden'); return; }
+    const p = Progress.get();
+    const r = await Online.join(code, joinSel.faction, joinSel.color || Factions.byId(joinSel.faction).color, Account.get().name, p.hq);
+    if (!r.ok) {
+      const e = $('#cqOnlineError');
+      e.textContent = r.error === 'notfound' ? t('codeNotFound') : r.error === 'full' ? t('codeFull') : r.error === 'factiontaken' ? t('factionTaken') : r.error === 'colortaken' ? t('colorTaken') : t('onlineUnreachable');
+      e.classList.remove('hidden');
+      return;
+    }
+    showLobby();
+    startLobbyPolling();
+  }
+  async function start() {
+    const r = await Online.start();
+    if (!r.ok) { const e = $('#cqOnlineError'); e.textContent = r.error === 'needplayers' ? t('needPlayers') : t('onlineUnreachable'); e.classList.remove('hidden'); return; }
+    Online.stopPolling();
+    Game.adoptOnlineState(r.state);
+    Game.mode = 'online';
+    showView('play');
+    Game.fitView();
+    Game.startLoop();
+    Online.startPolling(s => { if (s && s.state) Game.adoptOnlineState(s.state); });
+  }
+  return { render, create, join, start, showLobby, renderLobby, pollOnce, setTab: v => { tab = v; render(); } };
+})();
+
+/* ---------- Dino game (maintenance screen) ---------- */
+const Dino = (() => {
+  let raf = null, running = false, dinoY = 0, vy = 0, obs = [], score = 0, best = 0, speed = 3, frame = 0;
+  function init() {
+    try { best = Number(localStorage.getItem('nes_conquest_dino_best') || 0); } catch (e) {}
+    const c = Core.$('#cqDino');
+    if (!c) return;
+    c.addEventListener('pointerdown', jump);
+    document.addEventListener('keydown', e => { if (e.code === 'Space' && !Core.$('#cqMaint').classList.contains('hidden')) { e.preventDefault(); jump(); } });
+    start();
+  }
+  function start() {
+    running = true; score = 0; obs = []; dinoY = 0; vy = 0; speed = 3; frame = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+  function jump() {
+    if (!running) { start(); return; }
+    if (dinoY === 0) vy = -9;
+  }
+  function loop() {
+    const c = Core.$('#cqDino');
+    if (!c || Core.$('#cqMaint').classList.contains('hidden')) { running = false; return; }
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    frame++;
+    const ground = 120;
+    vy += 0.5; dinoY += vy;
+    if (dinoY > 0) { dinoY = 0; vy = 0; }
+    if (frame % 70 === 0) obs.push({ x: 520, w: 14 + Math.random() * 12, h: 22 + Math.random() * 18 });
+    obs.forEach(o => { o.x -= speed; });
+    obs = obs.filter(o => o.x > -30);
+    const dx = 40, dy = ground + dinoY - 26;
+    const hit = obs.some(o => dx + 22 > o.x && dx < o.x + o.w && dy + 26 > ground - o.h);
+    score++;
+    if (score % 500 === 0) speed += 0.3;
+    ctx.clearRect(0, 0, 520, 150);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted') || '#888';
+    ctx.fillRect(0, ground, 520, 2);
+    ctx.fillStyle = '#7c3aed';
+    ctx.fillRect(dx, dy, 22, 26);
+    ctx.fillRect(dx + 16, dy - 8, 12, 10);
+    ctx.fillStyle = '#dc2626';
+    obs.forEach(o => ctx.fillRect(o.x, ground - o.h, o.w, o.h));
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink') || '#000';
+    ctx.font = 'bold 14px Inter, sans-serif';
+    ctx.fillText('Score ' + Math.floor(score / 10) + '   Best ' + Math.max(best, Math.floor(score / 10)), 12, 20);
+    if (hit) {
+      running = false;
+      best = Math.max(best, Math.floor(score / 10));
+      try { localStorage.setItem('nes_conquest_dino_best', String(best)); } catch (e) {}
+      ctx.fillText('Game over. Tap to restart.', 180, 70);
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  return { init };
+})();
+
+/* ---------- Boot ---------- */
+function applyTheme() {
+  const s = Settings.get();
+  document.documentElement.classList.toggle('dark', !!s.dark);
+  document.documentElement.setAttribute('data-apptheme', s.apptheme || 'violet');
+}
+function openWhatsNew(vers) {
+  Core.$('#cqWhatsNewTitle').textContent = 'What is new in v' + vers;
+  Core.$('#cqWhatsNewBody').innerHTML = (WHATS_NEW[vers] || []).map(b => '<p style="margin:6px 0;">· ' + Core.esc(b) + '</p>').join('');
+  Core.$('#cqWhatsNew').classList.remove('hidden');
+}
+function maybeShowWhatsNew() {
+  const s = Settings.get();
+  if (s.lastSeen !== APP_VERSION && WHATS_NEW[APP_VERSION]) openWhatsNew(APP_VERSION);
+}
+function termsNeeded() { return Settings.get().termsAccepted !== TERMS_VERSION; }
+const MAINT_START_KEY = 'nes_conquest_maintenance_start';
+function startMaintenance() {
+  const scr = Core.$('#cqMaint');
+  scr.classList.remove('hidden');
+  let start = 0;
+  try { start = Number(localStorage.getItem(MAINT_START_KEY) || 0); if (!start) { start = Date.now(); localStorage.setItem(MAINT_START_KEY, String(start)); } } catch (e) { start = Date.now(); }
+  const el = Core.$('#cqMaintTime');
+  setInterval(() => { el.textContent = Core.fmtClock((Date.now() - start) / 1000); }, 1000);
+  setTimeout(() => location.reload(), 5 * 60 * 1000);
+  Lofi.load(0);
+  Dino.init();
+}
+function clearMaintenanceStart() { try { localStorage.removeItem(MAINT_START_KEY); } catch (e) {} }
+
+async function boot() {
+  applyTheme();
+  LANG = Settings.get().lang || 'en';
+  applyI18n();
+  await Store.open();
+  await Account.init();
+  Progress.reload();
+  Views.renderHome();
+  Views.renderFaction();
+  Views.renderHQ();
+  Views.renderMedals();
+  await Views.renderAccount();
+  Views.renderSupport();
+  Views.renderPatchNotes();
+  OnlineView.render();
+  setupMapInput();
+  /* header buttons */
+  Core.$('#cqMissionsBtn').addEventListener('click', openMissions);
+  Core.$('#cqMissionsOpen2').addEventListener('click', openMissions);
+  Core.$('#cqMissionsClose').addEventListener('click', () => Core.$('#cqMissionsModal').classList.add('hidden'));
+  Core.$('#cqSoundBtn').addEventListener('click', () => {
+    const s = Settings.get();
+    Settings.set('sound', !s.sound);
+    Core.$('#cqSoundBtn').style.opacity = s.sound ? '1' : '0.4';
+    Core.toast(s.sound ? t('soundOn') : t('soundOff'));
+  });
+  Core.$('#cqThemeBtn').addEventListener('click', () => {
+    const s = Settings.get();
+    Settings.set('dark', !s.dark);
+    applyTheme();
+  });
+  /* nav */
+  document.querySelectorAll('#cqNav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+  /* home buttons */
+  Core.$('#cqPlayBtn').addEventListener('click', () => showView('faction'));
+  Core.$('#cqOnlineBtn').addEventListener('click', () => showView('online'));
+  Core.$('#cqFactionBack').addEventListener('click', () => showView('home'));
+  Core.$('#cqFactionStart').addEventListener('click', () => {
+    const s = Settings.get();
+    Game.startBotMatch(s.map || 'archipelago', s.faction || 'iron', s.color || Factions.byId(s.faction || 'iron').color);
+  });
+  /* online */
+  Core.$('#cqOnlineTabCreate').addEventListener('click', () => OnlineView.setTab('create'));
+  Core.$('#cqOnlineTabJoin').addEventListener('click', () => OnlineView.setTab('join'));
+  Core.$('#cqOnlineCreateBtn').addEventListener('click', () => OnlineView.create());
+  Core.$('#cqOnlineJoinBtn').addEventListener('click', () => OnlineView.join());
+  Core.$('#cqOnlineStartBtn').addEventListener('click', () => OnlineView.start());
+  Core.$('#cqOnlineLeaveBtn').addEventListener('click', async () => {
+    await Online.leave();
+    Core.$('#cqOnlineLobby').classList.add('hidden');
+    OnlineView.render();
+    showView('home');
+  });
+  /* account */
+  Core.$('#cqAccCreate').addEventListener('click', async () => {
+    const r = await Account.create(Core.$('#cqAccName').value, Core.$('#cqAccContact').value, Core.$('#cqAccPass').value);
+    if (r.ok) { Progress.reload(); Views.renderAccount(); Views.renderHome(); Core.toast(t('createAccount')); }
+    else Core.toast(r.error === 'exists' ? 'An account with that contact already exists.' : 'Fill in name, contact and password.');
+  });
+  Core.$('#cqAccSignIn').addEventListener('click', async () => {
+    const r = await Account.signIn(Core.$('#cqAccContact').value, Core.$('#cqAccPass').value);
+    if (r.ok) { Progress.reload(); Views.renderAccount(); Views.renderHome(); Core.toast(t('signIn')); }
+    else Core.toast('Wrong contact or password.');
+  });
+  Core.$('#cqAccSignOut').addEventListener('click', () => { Account.signOut(); Progress.reload(); Views.renderAccount(); Views.renderHome(); });
+  Core.$('#cqPhotoUpload').addEventListener('click', () => Core.$('#cqPhotoInput').click());
+  Core.$('#cqPhotoInput').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (!f.type.startsWith('image/')) { Core.toast('That is not an image.'); return; }
+    const img = new Image();
+    img.onload = async () => {
+      const scale = Math.min(1, 512 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      await Account.setPhoto(cv.toDataURL('image/jpeg', 0.85));
+      Views.renderAccount();
+    };
+    img.src = URL.createObjectURL(f);
+  });
+  Core.$('#cqPhotoRemove').addEventListener('click', async () => { await Account.removePhoto(); Views.renderAccount(); });
+  /* settings */
+  Core.$('#cqLangSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    Settings.set('lang', b.dataset.lang); LANG = b.dataset.lang; applyI18n();
+    Core.$$('#cqLangSeg button').forEach(x => x.classList.toggle('on', x === b));
+    Views.renderHome(); Views.renderFaction(); Views.renderHQ(); Views.renderMedals(); Views.renderSupport(); Views.renderPatchNotes();
+  }));
+  Core.$('#cqThemeSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    Settings.set('apptheme', b.dataset.theme); applyTheme();
+    Core.$$('#cqThemeSeg button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  Core.$('#cqSoundSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    Settings.set('sound', b.dataset.sound === 'on');
+    Core.$$('#cqSoundSeg button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  Core.$('#cqClearData').addEventListener('click', () => {
+    if (!confirm('Delete all your Conquest data on this device?')) return;
+    try {
+      Object.keys(localStorage).filter(k => k.indexOf('nes_conquest') === 0).forEach(k => localStorage.removeItem(k));
+      indexedDB.deleteDatabase('nes-conquest-db');
+    } catch (e) {}
+    location.reload();
+  });
+  /* coffee */
+  Core.$('#cqCoffeeUpload').addEventListener('click', () => Core.$('#cqCoffeeInput').click());
+  Core.$('#cqCoffeeInput').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f || !f.type.startsWith('image/')) return;
+    const img = new Image();
+    img.onload = async () => {
+      const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      await Store.put('donations', { data: cv.toDataURL('image/jpeg', 0.82), date: Date.now() });
+      Views.renderCoffeeList();
+      Core.toast(t('coffeeTitle'));
+    };
+    img.src = URL.createObjectURL(f);
+  });
+  /* terms + whatsnew */
+  Core.$('#cqTermsAgree').addEventListener('click', () => {
+    Settings.set('termsAccepted', TERMS_VERSION);
+    Core.$('#cqTermsGate').classList.add('hidden');
+    maybeShowWhatsNew();
+  });
+  Core.$('#cqTermsReview').addEventListener('click', () => {
+    Core.$('#cqTermsGate').classList.add('hidden');
+    showView('terms');
+  });
+  Core.$('#cqWhatsNewClose').addEventListener('click', () => {
+    Settings.set('lastSeen', APP_VERSION);
+    Core.$('#cqWhatsNew').classList.add('hidden');
+  });
+  /* lofi buttons */
+  Core.$('#cqLofiPlay').addEventListener('click', () => Lofi.toggle());
+  Core.$('#cqLofiNext').addEventListener('click', () => Lofi.next());
+  /* router */
+  window.addEventListener('hashchange', () => {
+    const name = (location.hash || '#home').slice(1);
+    if (['home', 'faction', 'play', 'online', 'hq', 'medals', 'account', 'settings', 'support', 'patchnotes', 'terms', 'cookies'].includes(name)) showView(name);
+  });
+  /* boot loader */
+  const fill = Core.$('#cqBootFill');
+  let p = 0;
+  const iv = setInterval(() => {
+    p += 20;
+    fill.style.width = Math.min(100, p) + '%';
+    if (p >= 100) {
+      clearInterval(iv);
+      setTimeout(() => {
+        Core.$('#cqBoot').classList.add('done');
+        if (MAINTENANCE) { startMaintenance(); return; }
+        clearMaintenanceStart();
+        if (termsNeeded()) Core.$('#cqTermsGate').classList.remove('hidden');
+        else maybeShowWhatsNew();
+        const name = (location.hash || '#home').slice(1);
+        showView(['home', 'faction', 'play', 'online', 'hq', 'medals', 'account', 'settings', 'support', 'patchnotes', 'terms', 'cookies'].includes(name) ? name : 'home');
+      }, 250);
+    }
+  }, 500);
+}
+if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
+else window.addEventListener('DOMContentLoaded', boot);
+
+/* ---------- Test export ---------- */
+window.__nesConquest = { Core, Store, Settings, Account, Progress, Achievements, Factions, Maps, Engine, HQ, Missions, Online, SFX, Lofi, Game, Views, OnlineView, Actions, t, CQ, hqCost, hqCostLabel, attackEnergyCost, APP_VERSION };
+</script>
+</body>
+</html>
