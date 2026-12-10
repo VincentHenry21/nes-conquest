@@ -14,7 +14,8 @@
 :root{
   --bg:#f4f2fb; --surface:#ffffff; --surface-2:#ece8f8; --ink:#17131f; --muted:#6b6480;
   --line:#ddd6f0; --line-strong:#b9aede; --accent:#7c3aed; --accent-dark:#5b21b6; --accent-soft:#ede9fe;
-  --bw:#17131f; --radius-md:14px; --radius-lg:20px; --header-h:56px;
+  --bw:#17131f; --radius-md:4px; --radius-lg:6px; --header-h:56px;
+  --amber:#f59e0b; --amber-dark:#b45309; --term-green:#22c55e;
   --shadow-sm:0 1px 2px rgba(23,19,31,.08); --shadow-lg:0 12px 32px rgba(23,19,31,.18);
   --font-body:'Inter',system-ui,-apple-system,'Noto Sans Myanmar',sans-serif;
   --font-head:'Space Grotesk','Inter',system-ui,'Noto Sans Myanmar',sans-serif;
@@ -48,7 +49,6 @@ img{ max-width:100%; }
 .cq-ico{ width:20px; height:20px; flex:none; }
 [data-logo]{ display:inline-flex; align-items:center; justify-content:center; }
 [data-logo] svg{ display:block; }
-.cq-ratio-ico{ display:flex; flex:none; color:var(--muted); }
 /* ---------- Loading screen ---------- */
 #cqBoot{ position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; transition:opacity .4s; }
 #cqBoot.done{ opacity:0; pointer-events:none; }
@@ -137,7 +137,8 @@ label.cq-lab{ display:block; font-size:13px; font-weight:600; color:var(--muted)
 .cq-swatches button{ width:44px; height:44px; border-radius:50%; border:3px solid transparent; }
 .cq-swatches button.on{ border-color:var(--ink); box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 /* ---------- Play / map ---------- */
-.cq-play-wrap{ padding:0 0 96px; }
+.cq-play-wrap{ display:flex; gap:10px; align-items:flex-start; padding:0 0 96px; }
+.cq-play-main{ flex:1; min-width:0; }
 .cq-hud{ position:sticky; top:var(--header-h); z-index:40; background:var(--surface); border-bottom:1px solid var(--line); padding:8px 10px; }
 .cq-hud-top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .cq-res{ display:flex; align-items:center; gap:5px; font-weight:700; font-size:14px; }
@@ -166,6 +167,7 @@ label.cq-lab{ display:block; font-size:13px; font-weight:600; color:var(--muted)
 .cq-force{ display:inline-flex; align-items:center; }
 .cq-force-badge{ position:absolute; top:2px; right:2px; z-index:3; width:18px; height:18px; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.35); border-radius:50%; }
 .cq-force-badge.ship{ left:2px; right:auto; }
+.cq-force-badge.wide{ width:auto; padding:0 3px; gap:2px; }
 .cq-plane{ position:absolute; z-index:9; pointer-events:none; transition:left .6s linear, top .6s linear; filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
 .cq-terr svg:not(.cq-terr-terrain){ position:relative; z-index:2; }
 .cq-terr{ position:absolute; border-radius:7px; border:2px solid rgba(255,255,255,.55); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-weight:800; cursor:pointer; transition:box-shadow .15s; overflow:hidden; box-shadow:inset 0 -3px 0 rgba(0,0,0,.18), inset 0 2px 0 rgba(255,255,255,.28); }
@@ -184,20 +186,129 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
 @keyframes cqFloat{ from{ opacity:1; transform:translate(-50%,0);} to{ opacity:0; transform:translate(-50%,-26px);} }
 .cq-shock{ position:absolute; border-radius:50%; border:3px solid #fff; z-index:7; pointer-events:none; animation:cqShock .6s ease-out forwards; }
 @keyframes cqShock{ from{ opacity:.9; transform:translate(-50%,-50%) scale(.3);} to{ opacity:0; transform:translate(-50%,-50%) scale(1.6);} }
+/* v1.2.0: marching troops, animated water, strike explosions, map shake, shield and mine marks, How to Play */
+.cq-march-dot.cq-march-lead{ animation:cqMarchBob .5s ease-in-out infinite alternate; }
+.cq-march-dot.cq-march-walker{ width:24px; height:24px; border-radius:8px; }
+.cq-march-dot.cq-march-squad{ width:20px; height:20px; border-radius:7px; }
+.cq-walker-leg{ animation:cqWalk .45s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:top center; }
+.cq-walker-leg.b{ animation-delay:.22s; }
+@keyframes cqWalk{ from{ transform:rotate(-14deg);} to{ transform:rotate(14deg);} }
+.cq-march-dot.cq-march-ship{ animation:cqMarchBob .8s ease-in-out infinite alternate; }
+@keyframes cqMarchBob{ from{ transform:translateY(0);} to{ transform:translateY(-4px);} }
+#cqTerrainLayer .cq-wave{ animation:cqWave 2.4s ease-in-out infinite alternate; }
+@keyframes cqWave{ from{ transform:translateX(-3px);} to{ transform:translateX(3px);} }
+#cqTerrainLayer .cq-river-flow{ stroke-dasharray:10 6; animation:cqRiverFlow 1.6s linear infinite; }
+@keyframes cqRiverFlow{ to{ stroke-dashoffset:-16; } }
+.cq-boom{ position:absolute; z-index:8; pointer-events:none; width:70px; height:70px; margin:-35px 0 0 -35px; border-radius:50%; background:radial-gradient(circle, rgba(255,240,180,.95) 0%, rgba(249,115,22,.9) 35%, rgba(220,38,38,.7) 60%, rgba(220,38,38,0) 75%); animation:cqBoom .55s ease-out forwards; }
+@keyframes cqBoom{ from{ opacity:1; transform:scale(.4);} to{ opacity:0; transform:scale(1.5);} }
+#cqMapOuter.cq-shake{ animation:cqShake .4s ease-in-out; }
+@keyframes cqShake{ 0%,100%{ transform:translate(0,0);} 20%{ transform:translate(-4px,2px);} 40%{ transform:translate(4px,-2px);} 60%{ transform:translate(-3px,-2px);} 80%{ transform:translate(3px,2px);} }
+.cq-terr.shielded{ outline:2px solid rgba(96,165,250,.95); outline-offset:-2px; }
+.cq-terr.mined{ outline:2px dashed rgba(251,191,36,.95); outline-offset:-2px; }
+.cq-shield-glyph{ position:absolute; left:2px; bottom:2px; z-index:3; width:16px; height:16px; display:flex; align-items:center; justify-content:center; color:#bfdbfe; }
+.cq-mine-glyph{ position:absolute; right:2px; bottom:2px; z-index:3; width:16px; height:16px; display:flex; align-items:center; justify-content:center; color:#fde68a; }
+.cq-harv-glyph{ position:absolute; top:2px; right:2px; z-index:3; width:16px; height:16px; display:flex; align-items:center; justify-content:center; color:#fff; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)); animation:cqDrill 1s ease-in-out infinite alternate; }
+.cq-medic-glyph{ position:absolute; top:2px; left:2px; z-index:3; width:16px; height:16px; display:flex; align-items:center; justify-content:center; color:#bbf7d0; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)); animation:cqMedicPulse 1.6s ease-in-out infinite; }
+@keyframes cqMedicPulse{ 0%,100%{ transform:scale(1); opacity:.85; } 50%{ transform:scale(1.18); opacity:1; } }
+.cq-base-strip{ position:absolute; left:0; right:0; bottom:0; height:12px; z-index:1; display:flex; align-items:center; justify-content:center; gap:2px; background:rgba(0,0,0,.32); pointer-events:none; }
+.cq-base-bldg{ width:11px; height:11px; display:flex; align-items:center; justify-content:center; pointer-events:auto; cursor:pointer; }
+.cq-base-bldg.lvl0{ opacity:.45; }
+.cq-hq-bar{ position:absolute; top:0; left:0; right:0; height:4px; z-index:2; background:rgba(0,0,0,.45); }
+.cq-hq-bar span{ display:block; height:100%; }
+.cq-hq-banner{ position:absolute; left:0; right:0; top:38%; z-index:20; text-align:center; font-weight:800; font-size:20px; color:#fbbf24; background:rgba(0,0,0,.72); padding:12px 8px; pointer-events:none; letter-spacing:.04em; }
+.cq-harv-dust{ position:absolute; left:1px; bottom:-3px; width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.75); animation:cqDust 1s ease-in-out infinite; }
+@keyframes cqDrill{ from{ transform:translateY(0) rotate(-4deg);} to{ transform:translateY(1.5px) rotate(4deg);} }
+@keyframes cqDust{ 0%{ opacity:.8; transform:translate(0,0) scale(.6);} 100%{ opacity:0; transform:translate(-4px,-6px) scale(1.4);} }
+.cq-howto-sec{ margin-top:16px; }
+.cq-howto-sec h3{ margin:0 0 6px; font-size:16px; }
+.cq-howto-sec .note{ margin:0; }
+.cq-howto-row{ display:flex; gap:10px; align-items:flex-start; margin-top:10px; }
+.cq-howto-row b{ font-size:14px; }
+.cq-howto-row .note{ margin:2px 0 0; }
+.cq-howto-glyph{ width:36px; height:36px; flex:0 0 36px; border-radius:9px; background:rgba(124,58,237,.12); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; color:var(--ink); }
+.cq-howto-glyph .cq-terr-terrain{ position:absolute; inset:0; width:100%; height:100%; opacity:.85; }
+.cq-howto-units{ display:flex; gap:14px; align-items:center; margin:4px 0 8px; color:var(--ink); }
+@media (prefers-reduced-motion: reduce){
+  .cq-march-dot, .cq-walker-leg, .cq-harv-glyph, .cq-harv-dust, .cq-medic-glyph, #cqTerrainLayer .cq-wave, #cqTerrainLayer .cq-river-flow, .cq-boom, .cq-terr.deposit{ animation:none !important; }
+  #cqMapOuter.cq-shake{ animation:none !important; }
+  .cq-wx-fx{ animation:none !important; }
+}
 .cq-arrow-svg{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:visible; }
+.cq-wx-chip{ display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--ink); background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:5px 8px; white-space:nowrap; }
+.cq-wx-fx{ position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden; }
+#cqMapOuter.cq-night #cqTerrLayer{ filter:brightness(.74) saturate(.85); }
+#cqMapOuter.cq-night .cq-base-bldg:not(.lvl0){ filter:brightness(1.35); box-shadow:0 0 5px 1px rgba(251,191,36,.65); border-radius:3px; }
+.cq-wx-fx.cq-fx-night{ background:rgba(8,12,40,.16); }
+.cq-wx-fx.cq-fx-rain{ background:repeating-linear-gradient(115deg, transparent 0 14px, rgba(174,194,224,.28) 14px 15px, transparent 15px 30px); background-size:200% 200%; animation:cqRainFall .6s linear infinite; }
+@keyframes cqRainFall{ from{ background-position:0 -60px; } to{ background-position:-40px 60px; } }
+.cq-wx-fx.cq-fx-fog{ background:linear-gradient(100deg, rgba(226,232,240,.14), rgba(226,232,240,.30) 45%, rgba(226,232,240,.14)); animation:cqFogDrift 9s ease-in-out infinite alternate; }
+@keyframes cqFogDrift{ from{ opacity:.55; } to{ opacity:1; } }
+.cq-wx-fx.cq-fx-storm{ background:rgba(15,23,42,.28); animation:cqLightning 7s linear infinite; }
+@keyframes cqLightning{ 0%, 91%, 94%, 100%{ background:rgba(15,23,42,.28); } 92%{ background:rgba(226,232,240,.34); } 93%{ background:rgba(15,23,42,.34); } }
+.cq-out-glyph{ position:absolute; left:2px; top:2px; z-index:3; width:16px; height:16px; display:flex; align-items:center; justify-content:center; color:#fde68a; }
+.cq-legend{ position:absolute; left:8px; bottom:8px; z-index:9; background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; padding:8px 10px; max-width:240px; font-size:12px; box-shadow:var(--shadow-lg); }
+.cq-legend h4{ margin:0 0 6px; font-size:12px; letter-spacing:.06em; }
+.cq-legend-row{ display:flex; gap:8px; align-items:flex-start; margin-top:6px; }
+.cq-legend-row b{ font-size:12px; }
+.cq-legend-row .note{ margin:1px 0 0; font-size:11px; }
+.cq-legend-glyph{ width:26px; height:26px; flex:0 0 26px; border-radius:6px; background:rgba(124,58,237,.12); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
 .cq-dom{ background:var(--red); color:#fff; text-align:center; font-weight:800; padding:7px; font-size:14px; }
-.cq-abilities{ position:absolute; right:10px; top:50%; transform:translateY(-50%); z-index:20; display:flex; flex-direction:column; gap:10px; }
-.cq-ability{ width:56px; height:56px; border-radius:50%; border:2px solid var(--line); background:var(--surface); color:var(--ink); position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:9.5px; font-weight:700; box-shadow:var(--shadow-lg); }
+.cq-ability{ width:100%; height:auto; min-height:48px; border-radius:4px; border:1px solid var(--line-strong); background:var(--surface-2); color:var(--ink); position:relative; display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:8px; padding:8px 10px; font-size:12px; font-weight:700; }
 .cq-ability:disabled{ opacity:.45; }
 .cq-ability.armed{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft), var(--shadow-lg); }
 .cq-ability .cq-cd{ position:absolute; inset:-2px; border-radius:50%; background:conic-gradient(rgba(0,0,0,.45) var(--cd,0%), transparent 0); pointer-events:none; }
 .cq-ability .cq-ability-cost{ font-size:8.5px; color:var(--muted); font-weight:600; }
-.cq-bottombar{ position:sticky; bottom:64px; z-index:40; background:var(--surface); border-top:1px solid var(--line); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
-.cq-bottombar .cq-ratio-row{ display:flex; align-items:center; gap:8px; }
-.cq-bottombar .cq-ratio-row input[type=range]{ flex:1; accent-color:var(--accent); height:44px; }
-.cq-ratio-pills{ display:flex; gap:6px; margin-top:6px; }
-.cq-ratio-pills button{ flex:1; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:9px; padding:12px 0; font-weight:700; font-size:13px; min-height:44px; }
+.cq-bottombar{ position:sticky; bottom:64px; z-index:40; background:var(--surface); border-top:1px solid var(--line); padding:8px 12px calc(8px + env(safe-area-inset-bottom)); }
+.cq-toolbar{ display:flex; align-items:center; gap:8px; }
+/* ---------- C&C command interface (v1.2.0) ---------- */
+.cq-btn{ border-radius:4px; }
+.cq-play-wrap .cq-hud{ background:#10160f; border-color:#2a3a26; color:#e8f0e2; }
+.cq-play-wrap .cq-hud .cq-res[title="Gold"]{ color:#fbbf24; }
+.cq-play-wrap .cq-hud .cq-res[title="Steel"]{ color:#94a3b8; }
+.cq-play-wrap .cq-hud .cq-res[title="Fuel"]{ color:#fb923c; }
+.cq-play-wrap .cq-hud .cq-res[title="Tericium"]{ color:#c4b5fd; }
+.cq-play-wrap .cq-hud .cq-res small{ color:inherit; opacity:.75; }
+.cq-play-wrap .cq-hud .cq-energy-label{ color:#9fb49a; }
+.cq-play-wrap .cq-hud .cq-energy .cq-energy-bar{ background:#0a0f0a; border-color:#2a3a26; }
+.cq-play-wrap .cq-hud .cq-energy .cq-energy-fill{ background:linear-gradient(90deg,#4ade80,#22c55e); }
+.cq-play-wrap .cq-hud-top .cq-timer{ color:var(--amber); }
+.cq-play-wrap .cq-leader .cq-leader-item{ background:#1c2a1a; border-color:#2a3a26; color:#e8f0e2; }
+.cq-play-wrap .cq-leader .cq-leader-item.me{ border-color:var(--amber); background:#2a3a1a; }
+.cq-play-wrap .cq-icon-btn{ background:#1c2a1a; border-color:#2a3a26; color:#e8f0e2; }
+.cq-play-wrap .cq-bottombar{ background:#10160f; border-color:#2a3a26; color:#e8f0e2; }
+.cq-play-wrap .cq-bottombar small{ color:#9fb49a; }
+.cq-sidebar{ width:264px; flex:none; position:sticky; top:calc(var(--header-h) + 8px); max-height:calc(100vh - var(--header-h) - 16px); overflow-y:auto; background:#10160f; border:1px solid #2a3a26; border-radius:6px; color:#e8f0e2; padding:10px; display:flex; flex-direction:column; gap:12px; z-index:45; }
+.cq-side-head{ display:flex; align-items:center; justify-content:space-between; font-family:var(--font-head); font-weight:700; letter-spacing:.14em; font-size:13px; color:var(--amber); border-bottom:1px solid #2a3a26; padding-bottom:8px; }
+.cq-side-sec h3{ font-size:11px; letter-spacing:.14em; color:var(--amber); margin-bottom:6px; }
+.cq-side-btns{ display:flex; flex-direction:column; gap:6px; }
+.cq-side-grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.cq-sidebar .cq-ability.armed{ border-color:var(--amber); outline:2px solid var(--amber); }
+.cq-sidebar .cq-ability:disabled{ opacity:.45; }
+.cq-sidebar .cq-ability .cq-cd{ inset:0; border-radius:4px; }
+.cq-sidebar .cq-ability-cost{ font-size:11px; color:var(--muted); font-weight:600; }
+.cq-sidebar .cq-tactic{ flex:none; width:100%; }
+.cq-minimap{ width:100%; aspect-ratio:10/6; background:#0f2540; border:1px solid #2a3a26; border-radius:4px; overflow:hidden; cursor:pointer; }
+.cq-minimap svg{ width:100%; height:100%; display:block; }
+.cq-side-toggle{ margin-left:auto; }
+.cq-side-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:85; }
+@media (max-width:767px){
+  .cq-sidebar{ position:fixed; top:0; right:0; bottom:0; width:min(300px, 86vw); max-height:none; border-radius:0; transform:translateX(102%); transition:transform .25s ease; z-index:90; }
+  .cq-sidebar.open{ transform:none; }
+}
+@media (min-width:768px){
+  .cq-sidebar.closed{ display:none; }
+}
+.cq-toolbar-label{ font-size:12px; font-weight:700; color:var(--muted); flex:none; }
+.cq-ratio-pills{ display:flex; gap:6px; flex:1; }
+.cq-ratio-pills button{ flex:1; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:9px; padding:8px 0; font-weight:700; font-size:13px; min-height:44px; }
 .cq-ratio-pills button.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.cq-tactic{ flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:4px; padding:6px 2px 5px; min-height:48px; font-size:12px; font-weight:700; position:relative; }
+.cq-tactic small{ font-size:10px; font-weight:600; color:var(--muted); }
+.cq-tactic:disabled{ opacity:.45; }
+.cq-tac-cd{ position:absolute; inset:0; border-radius:10px; background:rgba(0,0,0,.45); color:#fff; display:none; align-items:center; justify-content:center; font-size:14px; font-weight:800; }
+.cq-tactic.cd .cq-tac-cd{ display:flex; }
+.cq-sel-chip{ margin-top:8px; font-size:12px; color:var(--muted); min-height:16px; }
+.cq-sel-chip b{ color:var(--ink); }
 .cq-attack-preview{ font-size:13px; font-weight:600; text-align:center; margin-top:6px; min-height:19px; color:var(--muted); }
 .cq-attack-preview b{ color:var(--ink); }
 /* ---------- HQ ---------- */
@@ -207,6 +318,7 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
 .cq-hq-row:last-child{ border-bottom:0; }
 .cq-hq-row .cq-hq-ico{ width:46px; height:46px; border-radius:12px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; flex:none; }
 .cq-hq-row .cq-hq-info{ flex:1; }
+@media (max-width:480px){ .cq-hq-row{ flex-wrap:wrap; } .cq-hq-row .cq-hq-info{ flex:1 1 calc(100% - 56px); } .cq-hq-row>div:last-child{ margin-left:auto; } }
 .cq-hq-lvl{ display:flex; gap:3px; margin:4px 0; }
 .cq-hq-lvl i{ width:18px; height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--line); }
 .cq-hq-lvl i.on{ background:var(--accent); border-color:var(--accent); }
@@ -347,9 +459,10 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
     <div class="cq-card">
       <h3 data-i18n="howTo">How to play</h3>
       <p class="note" data-i18n="howToText">Drag from one of your territories to a neighbour to send troops. Your territories grow troops over time. Sending troops costs Energy, 2 Energy returns every second. Capture industrial land for Steel and oil land for Fuel. Take the whole map, or hold 80 percent for 15 seconds, to win.</p>
+      <button class="cq-btn secondary" id="cqHowToOpen" style="margin-top:10px;"><span data-logo="howto" data-size="18"></span> <span data-i18n="howtoOpen">Read the full guide</span></button>
     </div>
     <div class="cq-footer">
-      <span id="cqFooterVersion">NES:Conquest v1.1.0</span> · <span data-i18n="devBy">Developed by HEZ Lab</span><br>
+      <span id="cqFooterVersion">NES:Conquest v1.2.0</span> · <span data-i18n="devBy">Developed by HEZ Lab</span><br>
       <img src="hez-lab-logo.png" alt="HEZ Lab"> · <a href="#support" data-i18n="supportLink">Support</a> · <a href="#patchnotes" data-i18n="patchLink">Patch Notes</a>
     </div>
   </div>
@@ -376,6 +489,7 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
 <!-- ================= PLAY ================= -->
 <section id="cqView-play" class="cq-view cq-hidden-view">
   <div class="cq-play-wrap">
+    <div class="cq-play-main">
     <div class="cq-hud">
       <div class="cq-hud-top">
         <span class="cq-res" title="Gold"><span class="cq-res-ico" data-logo="gold" data-size="18"></span><span class="num" id="cqHudGold">0</span><small data-i18n="resGold">Gold</small></span>
@@ -387,6 +501,7 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
           <div class="cq-energy-bar"><div class="cq-energy-fill" id="cqEnergyFill" style="width:100%"></div></div>
         </div>
         <span class="cq-timer num" id="cqHudTimer">00:00</span>
+        <span class="cq-wx-chip hidden" id="cqWxChip"></span>
         <button class="cq-icon-btn" id="cqPauseBtn" aria-label="Pause">
           <svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
         </button>
@@ -400,13 +515,61 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
         <div id="cqTerrLayer"></div>
         <div id="cqMarchLayer"></div>
         <div id="cqFxLayer"></div>
+        <div class="cq-wx-fx" id="cqWxFx"></div>
         <svg class="cq-arrow-svg" id="cqArrowSvg"><line id="cqArrowLine" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 6" style="display:none"/><polygon id="cqArrowHead" fill="#fff" style="display:none"/><text id="cqArrowText" fill="#fff" font-size="15" font-weight="800" style="display:none; text-shadow:0 1px 3px rgba(0,0,0,.6);"></text></svg>
       </div>
-      <div class="cq-abilities">
+      <div class="cq-hq-banner hidden" id="cqHqBanner"></div>
+      <div class="cq-legend hidden" id="cqLegend"></div>
+    </div>
+    <div class="cq-bottombar">
+      <div class="cq-toolbar">
+        <span class="cq-toolbar-label" data-i18n="sendLabel">Send</span>
+        <div class="cq-ratio-pills" id="cqRatioPills">
+          <button data-r="25">25%</button><button data-r="50" class="on">50%</button><button data-r="75">75%</button><button data-r="100">100%</button>
+        </div>
+      </div>
+
+      <div class="cq-sel-chip" id="cqSelCell"></div>
+      <div class="cq-attack-preview" id="cqAttackPreview"></div>
+      <button class="cq-btn secondary" id="cqLegendBtn" data-i18n="legend">Legend</button>
+      <button class="cq-btn secondary cq-side-toggle" id="cqSideToggle" data-i18n="sideCommand">COMMAND</button>
+    </div>
+    </div>
+  <aside class="cq-sidebar" id="cqSidebar">
+    <div class="cq-side-head"><span data-i18n="sideCommand">COMMAND</span><button class="cq-icon-btn" id="cqSideClose" aria-label="Close command panel"><svg class="cq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
+    <div class="cq-side-sec" id="cqSideSecVehicles"><h3 data-i18n="sideVehicles">VEHICLES</h3><div class="cq-side-btns">
         <button class="cq-ability" id="cqAbTank" title="Tank Division">
           <span class="cq-ico" data-logo="tank" data-size="20"></span>
           <span data-i18n="abTank">Tank</span><span class="cq-ability-cost" id="cqAbTankCost"></span><span class="cq-cd" id="cqAbTankCd"></span>
         </button>
+        <button class="cq-ability" id="cqAbWalker" title="Walker Tank">
+          <span class="cq-ico" data-logo="walker" data-size="20"></span>
+          <span data-i18n="abWalker">Walker</span><span class="cq-ability-cost" id="cqAbWalkerCost"></span><span class="cq-cd" id="cqAbWalkerCd"></span>
+        </button>
+        <button class="cq-ability" id="cqSqHeavy" title="Heavy Armor">
+          <span class="cq-ico" data-logo="heavy" data-size="20"></span>
+          <span data-i18n="sqHeavy">Heavy Armor</span><span class="cq-ability-cost" id="cqSqHeavyCost"></span><span class="cq-cd" id="cqSqHeavyCd"></span>
+        </button>
+        <button class="cq-ability" id="cqSqArtillery" title="Artillery">
+          <span class="cq-ico" data-logo="artillery" data-size="20"></span>
+          <span data-i18n="sqArtillery">Artillery</span><span class="cq-ability-cost" id="cqSqArtilleryCost"></span><span class="cq-cd" id="cqSqArtilleryCd"></span>
+        </button>
+    </div></div>
+    <div class="cq-side-sec" id="cqSideSecTroops"><h3 data-i18n="sideTroops">TROOPS</h3><div class="cq-side-btns">
+        <button class="cq-ability" id="cqSqRifle" title="Rifle Squad">
+          <span class="cq-ico" data-logo="rifle" data-size="20"></span>
+          <span data-i18n="sqRifle">Rifle</span><span class="cq-ability-cost" id="cqSqRifleCost"></span><span class="cq-cd" id="cqSqRifleCd"></span>
+        </button>
+        <button class="cq-ability" id="cqSqGrenadier" title="Grenadier Squad">
+          <span class="cq-ico" data-logo="grenadier" data-size="20"></span>
+          <span data-i18n="sqGrenadier">Grenadier</span><span class="cq-ability-cost" id="cqSqGrenadierCost"></span><span class="cq-cd" id="cqSqGrenadierCd"></span>
+        </button>
+        <button class="cq-ability" id="cqSqSniper" title="Sniper">
+          <span class="cq-ico" data-logo="sniper" data-size="20"></span>
+          <span data-i18n="sqSniper">Sniper</span><span class="cq-ability-cost" id="cqSqSniperCost"></span><span class="cq-cd" id="cqSqSniperCd"></span>
+        </button>
+    </div></div>
+    <div class="cq-side-sec" id="cqSideSecAir"><h3 data-i18n="sideAir">AIR</h3><div class="cq-side-btns">
         <button class="cq-ability" id="cqAbCarrier" title="Amphibious Carrier">
           <span class="cq-ico" data-logo="ship" data-size="20"></span>
           <span data-i18n="abCarrier">Carrier</span><span class="cq-ability-cost" id="cqAbCarrierCost"></span><span class="cq-cd" id="cqAbCarrierCd"></span>
@@ -415,19 +578,22 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
           <span class="cq-ico" data-logo="plane" data-size="20"></span>
           <span data-i18n="abAir">Air</span><span class="cq-ability-cost" id="cqAbAirCost"></span><span class="cq-cd" id="cqAbAirCd"></span>
         </button>
-      </div>
-    </div>
-    <div class="cq-bottombar">
-      <div class="cq-row between"><span class="note" data-i18n="sendRatio">Troops to send</span><b class="num" id="cqRatioLabel">50%</b></div>
-      <div class="cq-ratio-row">
-        <span class="cq-ratio-ico" data-logo="ratio" data-size="22"></span>
-        <input type="range" id="cqRatio" min="25" max="100" step="25" value="50" aria-label="Troop send ratio">
-      </div>
-      <div class="cq-ratio-pills" id="cqRatioPills">
-        <button data-r="25">25%</button><button data-r="50" class="on">50%</button><button data-r="75">75%</button><button data-r="100">100%</button>
-      </div>
-      <div class="cq-attack-preview" id="cqAttackPreview"></div>
-    </div>
+        <button class="cq-ability" id="cqAbBomber" title="Bomber">
+          <span class="cq-ico" data-logo="bomber" data-size="20"></span>
+          <span data-i18n="abBomber">Bomber</span><span class="cq-ability-cost" id="cqAbBomberCost"></span><span class="cq-cd" id="cqAbBomberCd"></span>
+        </button>
+    </div></div>
+    <div class="cq-side-sec" id="cqSideSecTactics"><h3 data-i18n="sideTactics">TACTICS</h3><div class="cq-side-btns cq-side-grid">
+        <button class="cq-tactic" id="cqTacRepair" data-act="repair"><span class="cq-ico" data-logo="repair" data-size="18"></span><b data-i18n="actRepair">Repair</b><small id="cqTacRepairCost"></small><span class="cq-tac-cd" id="cqTacRepairCd"></span></button>
+        <button class="cq-tactic" id="cqTacShield" data-act="shield"><span class="cq-ico" data-logo="shield" data-size="18"></span><b data-i18n="actShield">Shield</b><small id="cqTacShieldCost"></small><span class="cq-tac-cd" id="cqTacShieldCd"></span></button>
+        <button class="cq-tactic" id="cqTacMine" data-act="mine"><span class="cq-ico" data-logo="mine" data-size="18"></span><b data-i18n="actMine">Mine</b><small id="cqTacMineCost"></small><span class="cq-tac-cd" id="cqTacMineCd"></span></button>
+        <button class="cq-tactic" id="cqTacTroop" data-act="troop"><span class="cq-ico" data-logo="troop" data-size="18"></span><b data-i18n="actTroop">Troop</b><small id="cqTacTroopCost"></small><span class="cq-tac-cd" id="cqTacTroopCd"></span></button>
+        <button class="cq-tactic" id="cqTacHarvest" data-act="harvest"><span class="cq-ico" data-logo="harvester" data-size="18"></span><b data-i18n="actHarvest">Harvest</b><small id="cqTacHarvestCost"></small><span class="cq-tac-cd" id="cqTacHarvestCd"></span></button>
+        <button class="cq-tactic" id="cqTacMedic" data-act="medic"><span class="cq-ico" data-logo="medic" data-size="18"></span><b data-i18n="actMedic">Medic</b><small id="cqTacMedicCost"></small><span class="cq-tac-cd" id="cqTacMedicCd"></span></button>
+    </div></div>
+    <div class="cq-side-sec"><h3 data-i18n="sideMinimap">MINIMAP</h3><div class="cq-minimap" id="cqMinimap"></div></div>
+  </aside>
+  <div class="cq-side-backdrop hidden" id="cqSideBackdrop"></div>
   </div>
 </section>
 
@@ -474,11 +640,21 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
   </div>
 </section>
 
+<!-- ================= HOW TO PLAY ================= -->
+<section id="cqView-howto" class="cq-view cq-hidden-view">
+  <div class="cq-main">
+    <div class="cq-card">
+      <div class="cq-row between"><h2 data-i18n="howTo">How to play</h2><button class="cq-btn ghost" id="cqHowToBack" data-i18n="back">Back</button></div>
+      <div id="cqHowToBody"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= HQ ================= -->
 <section id="cqView-hq" class="cq-view cq-hidden-view">
   <div class="cq-main">
     <div class="cq-card">
-      <h2 data-i18n="hqTitle">Command HQ</h2>
+      <h2><span id="cqHqEmblem" style="display:inline-block;vertical-align:-7px;margin-right:6px;width:28px;height:28px;"></span><span data-i18n="hqTitle">Command HQ</span></h2>
       <p class="note" data-i18n="hqNote">Spend match Gold, Steel and Fuel to upgrade your HQ for good. Upgrades apply to every match you play.</p>
       <div class="cq-row" style="margin-top:12px;">
         <span class="cq-chip">Gold: <b class="num" id="cqHqGold">0</b></span>
@@ -509,6 +685,7 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
     <div style="display:grid; gap:10px; margin-top:16px;">
       <button class="cq-btn big" id="cqResumeBtn" data-i18n="resume">Resume</button>
       <button class="cq-btn secondary big" id="cqPauseMissionsBtn" data-i18n="dailyMissions">Daily missions</button>
+      <button class="cq-btn secondary big" id="cqPauseHowToBtn" data-i18n="howTo">How to play</button>
       <button class="cq-btn secondary big" id="cqPauseQuitBtn" data-i18n="quitMatch">Quit match</button>
     </div>
   </div>
@@ -516,6 +693,7 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
 
 <div id="cqSummaryModal" class="cq-modal hidden">
   <div class="cq-modal-card" style="text-align:center;">
+    <div id="cqSummaryEmblem" style="margin:2px auto 0;width:56px;height:56px;"></div>
     <h2 id="cqSummaryTitle">Victory</h2>
     <p class="note" id="cqSummarySub"></p>
     <div class="cq-row" style="justify-content:center; margin-top:14px; flex-wrap:wrap;">
@@ -683,12 +861,13 @@ html.dark .cq-terr.neutral{ background:#5b5468 !important; color:#e8e2f2; }
 <div id="cqToast"></div>
 <script>
 'use strict';
-/* ================= NES:Conquest v1.1.0 ================= */
-const APP_VERSION = '1.1.0';
+/* ================= NES:Conquest v1.2.0 ================= */
+const APP_VERSION = '1.2.0';
 const TERMS_VERSION = '1.0';
-const MAINTENANCE = false; /* set true to show the maintenance screen, false for live */
-const WHATS_NEW = { '1.0.0': ['A brand new grand strategy game: pick a faction, take the map, rule it all.'], '1.0.1': ['Opening cutscene plays once on first run. Replay it anytime from Settings.'], '1.1.0': ['Opening cutscene plays once on first run (replayable from Settings).', 'Hand-drawn maps with real terrain.', 'Drawn forces and unit sprites.', 'New drawn logos for every function.', 'Touch and pointer inputs reworked and verified.'] };
-const PATCH_DATES = { '1.0.0': '10 Dec 2026', '1.0.1': '10 Dec 2026', '1.1.0': '10 Dec 2026' };
+const MAINTENANCE = true; /* set true to show the maintenance screen, false for live */
+const WHATS_NEW = { '1.0.0': ['A brand new grand strategy game: pick a faction, take the map, rule it all.'], '1.0.1': ['Opening cutscene plays once on first run. Replay it anytime from Settings.'], '1.1.0': ['Opening cutscene plays once on first run (replayable from Settings).', 'Hand-drawn maps with real terrain.', 'Drawn forces and unit sprites.', 'New drawn logos for every function.', 'Touch and pointer inputs reworked and verified.'],
+    '1.2.0': ['Full How to Play guide.', 'Terrain that really works (defense, rivers, deserts).', 'Marching troops, tanks, planes, carriers, animated water and strike animations.', 'Faction logos from the cutscene.', 'Compact toolbar HUD.', 'New Repair, Shield, Mine, and Troop actions.', 'Walker Tank: a four-legged siege walker that ignores rough terrain.', 'Mining machines that harvest Steel, Fuel, and Tericium from your deposits.', 'Two new maps, Ember Wastes and Iron Coast, plus the big Grand Campaign map with 60 or more territories.', 'Command and Conquer style interface: command sidebar, minimap, and a top resource bar.', 'New troop types: Rifle, Grenadier, Artillery, Sniper, and Heavy Armor.', 'Medics that heal your garrison over time, and a piloted Bomber with heavy damage.', 'Your Command HQ base is drawn on the map at your capital, with tappable buildings that match your upgrades.', 'Destroy the HQ to win: capitals have health, attacks chip it, and losing your HQ ends your campaign.', 'Weather and a day and night cycle: rain slows marches, storms ground planes, fog costs extra energy, and night favors defenders.', 'Neutral outposts can be conquered: Barracks, War Factory, Refinery, and Ore Mines work for whoever holds their land.', 'A map legend shows every terrain and outpost at a glance.'] };
+const PATCH_DATES = { '1.0.0': '10 Dec 2026', '1.0.1': '10 Dec 2026', '1.1.0': '10 Dec 2026', '1.2.0': '10 Dec 2026' };
 
 /* ---------- Core ---------- */
 const Core = (() => {
@@ -765,7 +944,14 @@ const Icons = (() => {
       infantry: '<path d="M8 11V8a4 4 0 0 1 8 0v3z" fill="' + c + '"/><rect x="7" y="10.4" width="10" height="1.8" rx="0.9" fill="' + c + '"/><path d="M6 13.8h12l1 7.2H5z" fill="' + c + '"/><rect x="5.4" y="18.6" width="13.2" height="1.5" fill="' + W + '" opacity=".7"/><path d="M7.5 21.5l7.5-11" stroke="' + W + '" stroke-width="1.6" stroke-linecap="round"/>',
       tank: '<rect x="7.5" y="5.5" width="6" height="4.5" rx="1.4" fill="' + c + '"/><rect x="13" y="6.8" width="7" height="2" rx="1" fill="' + c + '"/><rect x="2.5" y="10.5" width="15" height="5.5" rx="2" fill="' + c + '"/><rect x="4" y="17.5" width="16" height="2.6" rx="1.3" fill="' + c + '"/><circle cx="7" cy="18.8" r="1.1" fill="#1f2937"/><circle cx="12" cy="18.8" r="1.1" fill="#1f2937"/><circle cx="17" cy="18.8" r="1.1" fill="#1f2937"/><rect x="5" y="12.2" width="4" height="1.6" fill="' + W + '" opacity=".7"/>',
       ship: '<path d="M11 3.5h1.6v6H11z" fill="' + c + '"/><path d="M12.6 3.5l4.5 1.8-4.5 1.8z" fill="' + c + '"/><rect x="8" y="9.5" width="8" height="3.5" rx="1" fill="' + c + '"/><path d="M3 13.5h18l-2.2 4.5H5.2z" fill="' + c + '"/><path d="M2 20.5q2-1.8 4 0t4 0 4 0 4 0 4 0" fill="none" stroke="' + c + '" stroke-width="1.4" stroke-linecap="round"/>',
-      plane: '<path d="M12 1.5l1.8 6.2 6.7 2.8-6.7 1.6L12 21.5l-1.8-9.4-6.7-1.6 6.7-2.8z" fill="' + c + '"/><path d="M12 8v7" stroke="' + W + '" stroke-width="1.2"/>'
+      plane: '<path d="M12 1.5l1.8 6.2 6.7 2.8-6.7 1.6L12 21.5l-1.8-9.4-6.7-1.6 6.7-2.8z" fill="' + c + '"/><path d="M12 8v7" stroke="' + W + '" stroke-width="1.2"/>',
+      bomber: '<path d="M2 12l4-1 1-4h2l1 4h8l4 1-4 2H9l-1 5H6l1-5H3z" fill="' + c + '"/><circle cx="10" cy="20" r="1.6" fill="' + c + '"/><circle cx="15" cy="20" r="1.6" fill="' + c + '"/>',
+      walker: '<g class="cq-walker-leg"><path d="M8 12l-4 6M8 12l-5 2" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round" fill="none"/></g><g class="cq-walker-leg b"><path d="M16 12l4 6M16 12l5 2" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round" fill="none"/></g><rect x="7" y="6" width="10" height="6" rx="2" fill="' + c + '"/><rect x="10" y="3.5" width="4" height="3" rx="1" fill="' + c + '"/><path d="M14 7.5h6" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="9" r="1.4" fill="' + W + '"/><g class="cq-walker-leg"><path d="M8 12l-3 8" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/></g><g class="cq-walker-leg b"><path d="M16 12l3 8" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/></g>',
+      rifle: '<path d="M8 11V8a4 4 0 0 1 8 0v3z" fill="' + c + '"/><rect x="7" y="10.4" width="10" height="1.8" rx="0.9" fill="' + c + '"/><path d="M6 13.8h12l1 7.2H5z" fill="' + c + '"/><path d="M5 20l14-14" stroke="' + W + '" stroke-width="1.6" stroke-linecap="round"/>',
+      grenadier: '<circle cx="12" cy="7" r="4.5" fill="' + c + '"/><rect x="7" y="10.4" width="10" height="1.8" rx="0.9" fill="' + c + '"/><path d="M6 13.8h12l1 7.2H5z" fill="' + c + '"/><circle cx="18" cy="6" r="2" fill="' + W + '"/>',
+      artillery: '<rect x="3" y="13" width="12" height="4" rx="1.5" fill="' + c + '"/><path d="M13 14l8-6" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="6" cy="19" r="2.4" fill="' + c + '"/><circle cx="13" cy="19" r="2.4" fill="' + c + '"/><circle cx="21" cy="7" r="1.6" fill="' + W + '"/>',
+      sniper: '<path d="M8 11V8a4 4 0 0 1 8 0v3z" fill="' + c + '"/><rect x="7" y="10.4" width="10" height="1.8" rx="0.9" fill="' + c + '"/><path d="M6 13.8h12l1 7.2H5z" fill="' + c + '"/><path d="M3 12h18" stroke="' + W + '" stroke-width="1.4" stroke-linecap="round"/><circle cx="15" cy="10.5" r="1.4" fill="' + W + '"/>',
+      heavy: '<rect x="6" y="4" width="9" height="5" rx="2" fill="' + c + '"/><rect x="13" y="6" width="8" height="2.4" rx="1.2" fill="' + c + '"/><rect x="2" y="10" width="18" height="7" rx="2.5" fill="' + c + '"/><rect x="3" y="18" width="18" height="3" rx="1.5" fill="' + c + '"/><circle cx="7" cy="19.5" r="1.2" fill="#1f2937"/><circle cx="12" cy="19.5" r="1.2" fill="#1f2937"/><circle cx="17" cy="19.5" r="1.2" fill="#1f2937"/><rect x="4" y="12" width="5" height="2" fill="' + W + '" opacity=".7"/>'
     }[kind] || '';
     return wrap(inner, size, 24);
   }
@@ -777,6 +963,8 @@ const Icons = (() => {
       barracks: '<path d="M4 21V10l8-6 8 6v11"/><path d="M2.5 21h19"/><path d="M10 21v-5h4v5"/><path d="M12 4V2"/><path d="M12 2l3 1-3 1"/><path d="M7 13.5h1.5M15.5 13.5H17"/>',
       factory: '<path d="M3 21V11l5 3.5V11l5 3.5V11l6 4v6"/><path d="M2 21h20"/><path d="M6.5 6.5V9M10 4.5V8"/><circle cx="6.5" cy="4" r="1"/><circle cx="10" cy="2" r="1.1"/><circle cx="15" cy="17.5" r="1.6"/>',
       command: '<path d="M9 21l1.5-8h3L15 21"/><path d="M5.5 21h13"/><circle cx="12" cy="9" r="2.5"/><path d="M12 6.5V3"/><path d="M12 3l3 1"/><path d="M16.5 5.5a5 5 0 0 1 2 2.5M18.5 3.5a8 8 0 0 1 3 4"/>',
+      airfield: '<path d="M12 21V9"/><rect x="9" y="4" width="6" height="5" rx="1"/><path d="M3 21h18"/><path d="M6 21v-2.5M12 21v-2.5M18 21v-2.5"/>',
+      refinery: '<rect x="3" y="13" width="7" height="8" rx="3"/><rect x="12" y="13" width="7" height="8" rx="3"/><path d="M17 13V5h2.5v8"/><path d="M6.5 13V9h3v4"/>',
       gold: '<ellipse cx="12" cy="6" rx="6" ry="2.5"/><path d="M6 6v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6"/><path d="M6 11v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5"/><path d="M12 4.3v3.4M10.5 5.3l1.5 1M13.5 5.3L12 6.3"/>',
       steel: '<path d="M4 15.5l2-5h12l2 5.5z"/><path d="M7 15.5l1.5-3.5h7l1.5 3.5"/><path d="M3 20.5h18"/><path d="M6.5 11.5L8.5 7h7l2 4.5"/>',
       fuel: '<path d="M7 21V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13z"/><path d="M9 6V4h4"/><path d="M17 10l3-4"/><path d="M20 6l1.5 1.5"/><path d="M10 12.5h4"/><path d="M12 15.5c.9.9.9 2 0 2.8-.9-.8-.9-1.9 0-2.8z"/>',
@@ -784,7 +972,21 @@ const Icons = (() => {
       energy: '<path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5z"/><path d="M12.5 6.5L10.5 10"/>',
       missions: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 12l2 2 4-4.5"/><path d="M9 17.5h6"/>',
       settings: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>',
-      ratio: '<path d="M3 12h18"/><path d="M6 8.5v7M12 8.5v7M18 8.5v7" opacity=".45"/><circle cx="15" cy="12" r="2.6" fill="currentColor" stroke="none"/>'
+      ratio: '<path d="M3 12h18"/><path d="M6 8.5v7M12 8.5v7M18 8.5v7" opacity=".45"/><circle cx="15" cy="12" r="2.6" fill="currentColor" stroke="none"/>',
+      repair: '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6V21h3.4l5.7-5.7a4.5 4.5 0 0 0 5.6-6l-3 3-2.5-.5-.5-2.5 3-3z"/>',
+      shield: '<path d="M12 2.5l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+      mine: '<circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/>',
+      troop: '<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c0-4 3.3-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/><path d="M20 3v6M17 6h6"/>',
+      harvester: '<rect x="3" y="14" width="10" height="6" rx="1.5"/><path d="M13 16h5l3 3M8 14V8l3-3 3 3v6"/><circle cx="7" cy="21" r="1.5"/><circle cx="11" cy="21" r="1.5"/>',
+      medic: '<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M9 8V5h6v3"/><path d="M12 11v5M9.5 13.5h5"/>',
+      bomber: '<path d="M2 12l5-1 1-4h2l1 4 7 1-3 2H9l-1 4H6l1-4H3z"/><circle cx="10" cy="20" r="1.5"/><circle cx="15" cy="20" r="1.5"/>',
+      howto: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><path d="M9 7.5h6M9 11h6"/>',
+      walker: '<rect x="7" y="7" width="10" height="5" rx="1.5"/><path d="M10 4h4v3h-4z"/><path d="M14 9.5H19"/><path d="M8 12l-3 5M8 12l-4 2M16 12l3 5M16 12l4 2"/>',
+      rifle: '<path d="M3 21l14-14"/><path d="M17 7l4-4M15 5l2-2"/><path d="M6 18l3 3"/>',
+      grenadier: '<circle cx="12" cy="9" r="5"/><path d="M12 4V2M10 2h4"/><path d="M8 14h8l1 7H7z"/>',
+      artillery: '<path d="M4 20h16"/><circle cx="7" cy="17" r="2.5"/><circle cx="13" cy="17" r="2.5"/><path d="M10 15l8-8"/><path d="M18 5l3-2"/>',
+      sniper: '<circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2.5"/>',
+      heavy: '<rect x="3" y="10" width="18" height="7" rx="2"/><rect x="7" y="5" width="7" height="5" rx="1.5"/><path d="M14 7h6"/><circle cx="7" cy="19" r="1.5"/><circle cx="12" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
     }[name] || '';
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
   }
@@ -796,7 +998,15 @@ const Icons = (() => {
       el.innerHTML = ['infantry', 'tank', 'ship', 'plane'].indexOf(kind) >= 0 ? unitSVG(kind, size, 'currentColor') : logo(kind, size);
     });
   }
-  return { unitSVG, logo, paint };
+  function terrainSVG(terrain) {
+    if (terrain === 'mountain') return '<svg class="cq-terr-terrain" viewBox="0 0 64 64" preserveAspectRatio="none"><path d="M6 52 L22 20 L34 40 L44 16 L58 52 Z" fill="rgba(30,27,41,.55)"/><path d="M22 20 L27 30 L19 30 Z M44 16 L49 26 L41 26 Z" fill="rgba(255,255,255,.85)"/></svg>';
+    if (terrain === 'forest') return '<svg class="cq-terr-terrain" viewBox="0 0 64 64" preserveAspectRatio="none"><path d="M14 44 L22 22 L30 44 Z M30 48 L40 20 L50 48 Z" fill="rgba(20,60,35,.6)"/><rect x="20" y="44" width="4" height="8" fill="rgba(60,40,20,.7)"/><rect x="38" y="48" width="4" height="8" fill="rgba(60,40,20,.7)"/></svg>';
+    if (terrain === 'desert') return '<svg class="cq-terr-terrain" viewBox="0 0 64 64" preserveAspectRatio="none"><circle cx="48" cy="14" r="7" fill="rgba(255,236,180,.8)"/><path d="M4 46 q12 -10 24 0 q12 10 24 0" fill="none" stroke="rgba(160,120,60,.55)" stroke-width="3" stroke-linecap="round"/><path d="M4 56 q12 -10 24 0 q12 10 24 0" fill="none" stroke="rgba(160,120,60,.4)" stroke-width="3" stroke-linecap="round"/></svg>';
+    if (terrain === 'river') return '<svg class="cq-terr-terrain" viewBox="0 0 64 64" preserveAspectRatio="none"><path d="M0 18 C16 8 32 28 48 16 C54 12 60 14 64 16 L64 30 C56 26 52 24 46 28 C30 38 16 20 0 30 Z" fill="rgba(59,130,246,.55)"/></svg>';
+    if (terrain === 'coast') return '<svg class="cq-terr-terrain" viewBox="0 0 64 64" preserveAspectRatio="none"><path d="M0 52 q16 -8 32 0 q16 8 32 0 V64 H0 Z" fill="rgba(214,182,120,.55)"/><path d="M0 56 q16 -8 32 0 q16 8 32 0" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5" stroke-linecap="round"/></svg>';
+    return '';
+  }
+  return { unitSVG, logo, paint, terrainSVG };
 })();
 
 /* ---------- i18n ---------- */
@@ -849,13 +1059,14 @@ const I18N = {
     tankArmed: 'Tank Division ready. Your next attack is armoured.',
     carrierOn: 'Carrier active for 60 seconds. Sea crossings open.',
     airReady: 'Air Strike ready. Tap an enemy land.',
+    abBomber: 'Bomber', bomberReady: 'Bomber ready. Tap an enemy land.', bomberStruck: 'Bomber hit its target. Garrison cut by 55%.',
     airCooldown: 'Air Strike recharging.',
     needCarrier: 'Sea crossing needs a Carrier.',
     notAdjacent: 'Only neighbouring lands can be attacked.', outOfRange: 'Out of range.',
     ownLand: 'That land is already yours.',
     needTroops: 'That land needs more than 1 troop to attack.',
     victory: 'Victory', defeat: 'Defeat', winDomination: 'You held 80 percent of the map. The world is yours.',
-    winConquer: 'You conquered the whole map. The world is yours.',
+    winConquer: 'You conquered the whole map. The world is yours.', winHq: 'You destroyed every enemy HQ. The world is yours.', loseHq: 'Your HQ was destroyed. The campaign ends here.', hqDestroyed: 'HQ destroyed!',
     loseAll: 'You lost your last land. The campaign ends here.',
     leftMatch: 'You left the match.',
     waitingForPlayers: 'Waiting for players', youAreHost: 'You are the host.',
@@ -875,6 +1086,48 @@ const I18N = {
     needFactory: 'Upgrade the War Factory to unlock Tank Divisions.',
     resTeri: 'Tericium', teriRate: 'Tericium: +1 every 30 seconds per deposit you hold.',
     teriLore: 'Tericium is a fictional crystal found only in this war. No army knew it existed before the first shells cracked the deep rock. It powers the strongest weapons of the war.',
+    howtoOpen: 'Read the full guide',
+    howtoGoal: 'The goal',
+    howtoGoalText: 'Conquer the whole map, or hold 80% or more of it for 15 seconds to win by Domination. Or destroy every enemy HQ: an attack on a capital also deals half its strength as damage to its HQ, even if the attack fails. Air Strikes deal 15 HQ damage and Bombers deal 25. When an HQ reaches 0, that faction is eliminated and its lands turn neutral. If your HQ falls, you lose. Your HQ has 100 health plus 20 per Command Center level, and it slowly repairs itself. If you lose your last land, the campaign ends. Six maps to fight on: Archipelago, Continental, World, Ember Wastes, Iron Coast, and the big Grand Campaign. The new actions, units, HQ battles, outposts, and weather are bot matches only.',
+    howtoControls: 'Controls',
+    howtoControlsText: 'Touch: drag from one of your lands to a neighbour to attack. Drag across your own lands first to send a joint attack. Drag on water or empty space to move the map. Pinch to zoom. Double-tap empty space to go back to your capital. Tap a land to select it, then tap a neighbour to attack. Desktop: click and drag to attack, scroll to zoom, right-drag to move the map, keys 1 to 4 set how many troops to send. The Command panel on the right holds your units and tactics, and the Send bar sets how many troops an attack sends. The minimap shows the whole map; tap it to jump the view there. On a phone, tap COMMAND to open the panel.',
+    howtoTerrain: 'Terrain that really works',
+    howtoTerrainIntro: 'Every land has a terrain. It changes the fight for you and for the AI, the same for everyone. The map shows the terrain on each land.',
+    howtoResources: 'Resources',
+    howtoResourcesText: 'Gold comes from captures (+5, +25 for a capital, +50 for a win). Steel comes from industrial land, +2 every 10 seconds. Fuel comes from oil land, +2 every 10 seconds. Tericium comes only from crystal deposits, +1 every 30 seconds, and it is spent only on the strongest upgrades.',
+    howtoEnergy: 'Energy',
+    howtoEnergyText: 'Every player has 100 Energy. It returns at 2 per second. Sending troops costs Energy based on how many troops you send. Tank Divisions cost 20, Carriers cost 20, Air Strikes cost 30. If you do not have enough, the attack is refused.',
+    howtoUnits: 'Special units',
+    howtoUnitsText: 'Tank Division: 40 Steel and 20 Energy. Your next attack is armoured and hits capitals 35% harder. Amphibious Carrier: 30 Fuel and 20 Energy. Sea crossings open for 60 seconds. Air Strike: 30 Gold and 30 Energy. A plane bombs an enemy land and cuts its garrison by 30%. Bomber: 30 Fuel, 40 Gold and 20 Energy, 90 second cooldown. A piloted bomber flies to an enemy land, drops its bombs, cuts the garrison by 55%, then flies home. It hits much harder than an Air Strike. Walker Tank: 60 Steel and 25 Energy, 60 second cooldown. A four-legged siege walker. It hits capitals 75% harder than a normal attack and ignores rough-terrain march penalties from forests, mountains, and rivers. If both a Tank and a Walker are armed, the Walker goes first. Squads arm your next attack instead of a Tank or Walker. Rifle Squad: 10 Gold and 5 Energy, fast, marches 20% faster. Grenadier Squad: 20 Gold and 10 Energy, needs Barracks 1, hits capitals 40% harder and armoured defenders 30% harder, marches 25% slower. Artillery: 25 Gold and 15 Energy, needs War Factory 1, hits capitals 60% harder and everything else 25% harder, marches 60% slower and costs 5 extra Energy to send. Sniper: 15 Gold and 10 Energy, needs Barracks 1, hits infantry 50% harder, weak against capitals and armour, and crosses rivers without the usual delay. Heavy Armor: 30 Steel, 20 Gold and 15 Energy, needs War Factory 1, hits light troops 30% harder, weak against capitals, marches 30% slower, digs in for +25% defense for 30 seconds when it reaches a friendly land, and grinds the defender down even when its attack fails.',
+    howtoTactics: 'Repair, Shield, Mine, Troop',
+    howtoTacticsText: 'Tap one of your own lands, then tap an action in the Command panel. Repair: 20 Gold, +20 troops at once. Medic: 20 Gold, restores +25 troops at once, then heals +1 troop a second for 60 seconds while stationed, one medic per land, and it stops if the land is lost. Shield: 20 Steel, +50% defense for 30 seconds. Mine: 15 Steel, lay mines on a border land; the next enemy attack loses 40% of its strength. Troop: 25 Gold, +15 troops at once. Each action has a cooldown, and the AI uses them too. Harvester: 40 Gold, send a mining machine to an Industrial, Oil, or Tericium land you own. It mines +30 Steel a minute, +30 Fuel a minute, or +2 Tericium a minute while it works there, one machine per land, and it stops if the land is lost.',
+    howtoHQ: 'Command HQ',
+    howtoHQText: 'Spend Gold, Steel and Fuel to upgrade your HQ for good. Barracks makes troops grow faster. War Factory unlocks Tank Divisions. Command Center gives more starting troops and more defense. The top levels need Tericium. Your base is drawn on the map at your capital: Command Center, Barracks, War Factory, Airfield, and Refinery. The buildings grow as you upgrade them. Tap a building to open its panel.',
+    howtoMissions: 'Daily missions',
+    howtoWeather: 'Weather and day and night',
+    howtoWeatherText: 'The battle runs on a two-minute day: day, dusk, night, dawn. At night defenders get +10% defense and base lights come on. Weather changes every minute or so. Clear skies do nothing. Rain slows all marches by 20%. A storm grounds every plane, so Air Strike and Bomber cannot be used. Fog makes every attack cost 1 extra energy. The top bar always shows the time of day, the weather, and what it does. Bot matches only.',
+    howtoOutposts: 'Outposts',
+    howtoOutpostsText: 'Some lands hold a neutral outpost: a Barracks, a War Factory, a Refinery, or an Ore Mine. Conquer the land and the outpost works for you: Barracks give +8% troop generation, War Factory +10% siege damage on capitals, Refinery +25% mining machine output, Ore Mine +50% output from that rich land. Lose the land and the outpost changes hands. The enemy AI captures outposts the same way. Bot matches only.',
+    phase_day: 'Day', phase_dusk: 'Dusk', phase_night: 'Night', phase_dawn: 'Dawn',
+    wx_clear: 'Clear', wx_rain: 'Rain', wx_storm: 'Storm', wx_fog: 'Fog',
+    wxFx_clear: 'No effect.', wxFx_rain: 'Marches 20% slower.', wxFx_storm: 'Planes grounded.', wxFx_fog: 'Attacks +1 energy.',
+    wxNow: 'Weather change', stormGrounded: 'Storm: planes are grounded.',
+    legend: 'Legend',
+    outpost_barracks: 'Barracks outpost', outpost_factory: 'War Factory outpost', outpost_refinery: 'Refinery outpost', outpost_mine: 'Ore Mine outpost',
+    outpostFx_barracks: '+8% troop generation.', outpostFx_factory: '+10% siege damage on capitals.', outpostFx_refinery: '+25% mining machine output.', outpostFx_mine: '+50% output from this rich land.',
+    howtoMissionsText: 'Three new missions every day. Finish one and claim bonus Gold from the missions screen.',
+    howtoOnline: 'Play with friends',
+    howtoOnlineText: 'One player hosts and shares a 6-letter code. 2 to 4 players join, each with a different faction and colour. The map seed comes from the server, so everyone sees the same map. If a player leaves, their lands turn neutral after 30 seconds.',
+    terrPlain: 'Plains', terrForest: 'Forest', terrMountain: 'Mountain', terrDesert: 'Desert', terrRiver: 'River', terrCoast: 'Coast', terrIndustrial: 'Industrial', terrOil: 'Oil', terrTericium: 'Tericium deposit',
+    terrPlainFx: 'No special effect.', terrForestFx: '+15% defense for the garrison here. Attacks into it take 15% longer to arrive.', terrMountainFx: '+25% defense for the garrison here. Attacks into it take 25% longer to arrive.', terrDesertFx: 'Troops grow half as fast here.', terrRiverFx: 'Attacks into a river land take 50% longer to arrive.', terrCoastFx: 'Oil fields are found on coasts. Oil land gives Fuel.', terrIndustrialFx: 'Gives Steel, +2 every 10 seconds.', terrOilFx: 'Gives Fuel, +2 every 10 seconds.', terrTericiumFx: 'Gives Tericium, +1 every 30 seconds.',
+    defense: 'defense', riverSlow: 'slower march',
+    actRepair: 'Repair', actShield: 'Shield', actMine: 'Mine', actTroop: 'Troop', actHarvest: 'Harvest', actMedic: 'Medic',
+    repaired: 'Repaired +20 troops.', shielded: 'Shield up for 30 seconds.', mined: 'Minefield laid.', recruited: 'Recruited +15 troops.', harvested: 'Mining machine deployed. It is harvesting now.', medicDeployed: 'Medic deployed. Healing +25 now, then +1 a second for 60 seconds.', hasMedic: 'A medic is already stationed here.', mineWorking: 'harvesters working', mineNone: 'No mining machines working. Send a Harvester to an Industrial, Oil, or Tericium land.',
+    actionCd: 'That action is recharging.', notBorder: 'Mines can only be laid on a border land.', hasMine: 'A minefield is already here.', hasHarvester: 'A mining machine is already working here.', notDeposit: 'Mining machines only work on Industrial, Oil, or Tericium lands.', needSelect: 'Tap one of your lands first.', mineHit: 'A minefield exploded. The attack lost 40% of its strength.',
+    sendLabel: 'Send', selNone: 'Tap one of your lands.',
+    sideCommand: 'COMMAND', sideVehicles: 'VEHICLES', sideAir: 'AIR', sideTactics: 'TACTICS', sideMinimap: 'MINIMAP',
+    abWalker: 'Walker', walkerArmed: 'Walker Tank ready. Your next attack sends the walker.', botOnly: 'Bot only', botOnlyMsg: 'Bot matches only. This is not available online.',
+    sqRifle: 'Rifle', sqGrenadier: 'Grenadier', sqArtillery: 'Artillery', sqSniper: 'Sniper', sqHeavy: 'Heavy Armor', squadArmed: 'Squad ready. Your next attack sends it.', needBarracks: 'Build the Barracks to level 1 first.', sideTroops: 'TROOPS',
     noTeri: 'Not enough Tericium.', teriArmor: 'Tericium-armored Tank Division',
     teriDeposit: 'Tericium deposit. Hold it to mine Tericium.'
   },
@@ -926,13 +1179,14 @@ const I18N = {
     tankArmed: 'Tank Division အဆင်သင့်။ နောက်တိုက်ခိုက်မှုမှာ သံချပ်ကာ ပါမည်။',
     carrierOn: 'Carrier ကို စက္ကန့် ၆၀ အသုံးပြုနိုင်သည်။ ပင်လယ်လမ်းများ ပွင့်သွားပြီ။',
     airReady: 'Air Strike အဆင်သင့်။ ရန်သူ့မြေကို တို့ပါ။',
+    abBomber: 'Bomber', bomberReady: 'Bomber အဆင်သင့်။ ရန်သူ့မြေကို တို့ပါ။', bomberStruck: 'Bomber က ပစ်မှတ်ကို ထိပြီ။ တပ် 55% လျှော့သွားသည်။',
     airCooldown: 'Air Strike အားပြန်ဖြည့်နေသည်။',
     needCarrier: 'ပင်လယ်ဖြတ်ရန် Carrier လိုအပ်သည်။',
     notAdjacent: 'အိမ်နီးချင်းမြေကိုသာ တိုက်ခိုက်နိုင်သည်။', outOfRange: 'အကွာအဝေးပြင်ပ ဖြစ်သည်။',
     ownLand: 'ထိုမြေသည် သင့်မြေ ဖြစ်နေပြီ။',
     needTroops: 'ထိုမြေတွင် တိုက်ခိုက်ရန် တပ် ၁ ဦးထက် ပိုလိုသည်။',
     victory: 'အောင်ပွဲ', defeat: 'ရှုံးနိမ့်မှု', winDomination: 'မြေပုံ၏ ၈၀ ရာခိုင်နှုန်းကို ကိုင်ထားနိုင်ခဲ့သည်။ ကမ္ဘာသည် သင့်လက်ထဲတွင် ရှိသည်။',
-    winConquer: 'မြေပုံတစ်ခုလုံးကို သိမ်းပိုက်ခဲ့သည်။ ကမ္ဘာသည် သင့်လက်ထဲတွင် ရှိသည်။',
+    winConquer: 'မြေပုံတစ်ခုလုံးကို သိမ်းပိုက်ခဲ့သည်။ ကမ္ဘာသည် သင့်လက်ထဲတွင် ရှိသည်။', winHq: 'ရန်သူ့ HQ အားလုံးကို ဖျက်ဆီးခဲ့သည်။ ကမ္ဘာသည် သင့်လက်ထဲတွင် ရှိသည်။', loseHq: 'သင့် HQ ဖျက်ဆီးခံခဲ့ရသည်။ စစ်ဆင်ရေး ဤနေရာတွင် ပြီးဆုံးသည်။', hqDestroyed: 'HQ ဖျက်ဆီးခံရပြီ!',
     loseAll: 'သင့်နောက်ဆုံးမြေ ဆုံးရှုံးခဲ့သည်။ စစ်ဆင်ရေး ဤနေရာတွင် ပြီးဆုံးသည်။',
     leftMatch: 'ပွဲမှ ထွက်ခဲ့သည်။',
     waitingForPlayers: 'ကစားသမားများကို စောင့်နေသည်', youAreHost: 'သင်သည် host ဖြစ်သည်။',
@@ -952,6 +1206,48 @@ const I18N = {
     needFactory: 'Tank Division များကို ဖွင့်ရန် War Factory ကို အဆင့်မြှင့်ပါ။',
     resTeri: 'Tericium', teriRate: 'Tericium: သင်ကိုင်ထားသော deposit တစ်ခုလျှင် စက္ကန့် ၃၀ တိုင်း +၁။',
     teriLore: 'Tericium သည် ဤစစ်ပွဲတွင်သာ တွေ့ရသော စိတ်ကူးယဉ် ကျောက်ဖြစ်သည်။ ပထမဆုံး ဗုံးများ နက်ရှိုင်းသော ကျောက်ကို ခွဲလိုက်ချိန်အထိ မည်သည့်တပ်ကမှ ၎င်းရှိကြောင်း မသိခဲ့ပါ။ စစ်ပွဲ၏ အစွမ်းထက်ဆုံး လက်နက်များကို ၎င်းက စွမ်းအားပေးသည်။',
+    howtoOpen: 'လမ်းညွှန်အပြည့်အစုံ ဖတ်ရန်',
+    howtoGoal: 'ရည်မှန်းချက်',
+    howtoGoalText: 'မြေပုံတစ်ခုလုံးကို သိမ်းပိုက်ပါ၊ သို့မဟုတ် 80% သို့မဟုတ် ထို့ထက်ပိုပြီး 15 စက္ကန့်ကြာ ထိန်းထားပြီး Domination ဖြင့် အနိုင်ရပါ။ သို့မဟုတ် ရန်သူ့ HQ အားလုံးကို ဖျက်ဆီးပါ- မြို့တော်ကို တိုက်ခိုက်လျှင် တိုက်ခိုက်မှု အား၏ တစ်ဝက်ကို HQ ထိခိုက်မှုအဖြစ် ပါ ပေးသည်၊ တိုက်ခိုက်မှု မအောင်မြင်လျှင်လည်း ပေးသည်။ Air Strike က HQ ထိခိုက်မှု 15 ပေးပြီး Bomber က 25 ပေးသည်။ HQ 0 ရောက်လျှင် ထိုအဖွဲ့ ဖယ်ရှားခံရပြီး ၎င်း၏မြေများ ကြားနေဖြစ်သွားသည်။ သင့် HQ ကျဆုံးလျှင် သင် ရှုံးသည်။ သင့် HQ တွင် ကျန်းမာရေး 100 နှင့် Command Center တစ်အဆင့်လျှင် 20 ရှိပြီး တဖြည်းဖြည်း ပြန်လည်ပြုပြင်သည်။ နောက်ဆုံး မြေတစ်ကွက် ဆုံးရှုံးလျှင် ပွဲပြီးဆုံးသည်။ မြေပုံ 6 ခု ရှိသည်: Archipelago၊ Continental၊ World၊ Ember Wastes၊ Iron Coast နှင့် Grand Campaign အကြီးစား။ အသစ်များသည် bot ပြဲများတွင်သာ ရနိုင်သည်။',
+    howtoControls: 'ထိန်းချုပ်နည်း',
+    howtoControlsText: 'ထိတွေ့: သင့်မြေတစ်ခုမှ အိမ်နီးချင်းမြေသို့ ဆွဲပြီး တိုက်ခိုက်ပါ။ သင့်မြေများပေါ်တွင် အရင် ဆွဲပြီး ပူးတွဲတိုက်ခိုက်မှု ပို့ပါ။ ရေ သို့မဟုတ် လွတ်နေသော နေရာကို ဆွဲပြီး မြေပုံကို ရွှေ့ပါ။ နှစ်ချောင်းဖြင့် ဆွဲချုံ့၍ ချဲ့နိုင်သည်။ လွတ်နေသော နေရာကို နှစ်ချက် နှိပ်လျှင် သင့်မြို့တော်သို့ ပြန်သွားသည်။ မြေတစ်ကွက်ကို နှိပ်ပြီး ရွေးပါ၊ ထို့နောက် အိမ်နီးချင်းမြေကို နှိပ်ပြီး တိုက်ခိုက်ပါ။ ကွန်ပျူတာ: ကလစ်နှိပ်ဆွဲပြီး တိုက်ခိုက်ပါ၊ scroll ဖြင့် ချဲ့ပါ၊ ညာဘက် ဆွဲပြီး မြေပုံကို ရွှေ့ပါ၊ ခလုတ် 1 မှ 4 အထိက ပို့မည့် တပ်အရေအတွက် သတ်မှတ်သည်။ ညာဘက်ရှိ Command panel တွင် သင့်ယူနစ်များနှင့် လုပ်ဆောင်ချက်များ ရှိပြီး Send bar က တိုက်ခိုက်မှု ပို့မည့် တပ်အရေအတွက် သတ်မှတ်သည်။ Minimap က မြေပုံတစ်ခုလုံးကို ပြပြီး နှိပ်လျှင် ထိုနေရာသို့ မြင်ကွင်း ခုန်သွားသည်။ ဖုန်းတွင် COMMAND ကို နှိပ်ပြီး panel ကို ဖွင့်ပါ။',
+    howtoTerrain: 'တကယ်အလုပ်လုပ်သော မြေအမျိုးအစား',
+    howtoTerrainIntro: 'မြေတိုင်းတွင် မြေအမျိုးအစား ရှိသည်။ ၎င်းသည် သင့်အတွက်ရော AI အတွက်ပါ တိုက်ပွဲကို ပြောင်းလဲပေးသည်၊ အားလုံးအတွက် အတူတူပင်။ မြေပုံတွင် မြေတိုင်းပေါ်တွင် မြေအမျိုးအစားကို ပြထားသည်။',
+    howtoResources: 'အရင်းအမြစ်များ',
+    howtoResourcesText: 'Gold ကို သိမ်းပိုက်မှုမှ ရသည် (+5၊ မြို့တော်အတွက် +25၊ နိုင်လျှင် +50)။ Steel ကို စက်မှုမြေမှ ရသည်၊ 10 စက္ကန့်တိုင်း +2။ Fuel ကို ရေနံမြေမှ ရသည်၊ 10 စက္ကန့်တိုင်း +2။ Tericium ကို ကျောက်မျက်မြေမှသာ ရသည်၊ 30 စက္ကန့်တိုင်း +1၊ အစွမ်းထက်ဆုံး အဆင့်မြှင့်မှုများတွင်သာ သုံးသည်။',
+    howtoEnergy: 'Energy',
+    howtoEnergyText: 'ကစားသမားတိုင်းတွင် Energy 100 ရှိသည်။ 1 စက္ကန့်လျှင် 2 ပြန်ရသည်။ တပ်ပို့ခြင်းတွင် ပို့သော တပ်အရေအတွက်အလိုက် Energy ကုန်သည်။ Tank Division က 20၊ Carrier က 20၊ Air Strike က 30 ကုန်သည်။ မလုံလောက်လျှင် တိုက်ခိုက်မှု ပယ်ချခံရသည်။',
+    howtoUnits: 'အထူးတပ်များ',
+    howtoUnitsText: 'Tank Division: Steel 40 နှင့် Energy 20။ နောက်တိုက်ခိုက်မှုသည် သံချပ်ကာ ပါပြီး မြို့တော်ကို 35% ပိုပြင်းထန်စွာ တိုက်သည်။ Amphibious Carrier: Fuel 30 နှင့် Energy 20။ 60 စက္ကန့်ကြာ ပင်လယ်ဖြတ်ကူးခြင်း ပွင့်သည်။ Air Strike: Gold 30 နှင့် Energy 30။ လေယာဉ်က ရန်သူ့မြေကို ဗုံးကြဲပြီး တပ်ကို 30% လျှော့ချသည်။ Bomber: Fuel 30၊ Gold 40 နှင့် Energy 20၊ cooldown 90 စက္ကန့်။ လေယာဉ်မှူးပါသော ဗုံးကြဲလေယာဉ်က ရန်သူ့မြေသို့ ပျံသွားပြီး ဗုံးကြဲကာ တပ်ကို 55% လျှော့ချပြီး ပြန်ပျံလာသည်။ Air Strike ထက် ပိုပြင်းထန်သည်။ Walker Tank: Steel 60 နှင့် Energy 25၊ cooldown 60 စက္ကန့်။ ခြေလေးချောင်း ဝိုင်းရံတိုက်ခိုက်ရေးယာဉ်။ မြို့တော်ကို ပုံမှန်ထက် 75% ပိုပြင်းထန်စွာ တိုက်ပြီး သစ်တော၊ တောင်နှင့် မြစ်တို့၏ ချီတက်မှု နှေးကွေးခြင်းကို လျစ်လျူရှုသည်။ Tank နှင့် Walker နှစ်ခုလုံး အဆင်သင့်ဖြစ်လျှင် Walker က အရင် သွားသည်။ Squad များသည် Tank သို့မဟုတ် Walker အစား နောက်တိုက်ခိုက်မှုကို အားဖြည့်သည်။ Rifle Squad: Gold 10 နှင့် Energy 5၊ မြန်သည်၊ 20% ပိုမြန်စွာ ချီတက်သည်။ Grenadier Squad: Gold 20 နှင့် Energy 10၊ Barracks 1 လိုသည်၊ မြို့တော်ကို 40% ပိုပြင်းထန်စွာ တိုက်ပြီး သံချပ်ကာ ကာကွယ်သူကို 30% ပိုပြင်းထန်စွာ တိုက်သည်၊ 25% ပိုနှေးစွာ ချီတက်သည်။ Artillery: Gold 25 နှင့် Energy 15၊ War Factory 1 လိုသည်၊ မြို့တော်ကို 60% ပိုပြင်းထန်စွာ တိုက်ပြီး ကျန်အားလုံးကို 25% ပိုပြင်းထန်စွာ တိုက်သည်၊ 60% ပိုနှေးစွာ ချီတက်ပြီး ပို့ရန် Energy 5 ပိုကုန်သည်။ Sniper: Gold 15 နှင့် Energy 10၊ Barracks 1 လိုသည်၊ ခြေလျင်တပ်ကို 50% ပိုပြင်းထန်စွာ တိုက်သည်၊ မြို့တော်နှင့် သံချပ်ကာကို အားနည်းသည်၊ မြစ်ကို နှေးကွေးခြင်း မရှိဘဲ ဖြတ်ကူးသည်။ Heavy Armor: Steel 30၊ Gold 20 နှင့် Energy 15၊ War Factory 1 လိုသည်၊ ပေါ့ပါးသော တပ်ကို 30% ပိုပြင်းထန်စွာ တိုက်သည်၊ မြို့တော်ကို အားနည်းသည်၊ 30% ပိုနှေးစွာ ချီတက်သည်၊ မိတ်ဆွေမြေသို့ ရောက်လျှင် 30 စက္ကန့်ကြာ ကာကွယ်မှု +25% ဖြင့် ခုခံသည်၊ တိုက်ခိုက်မှု မအောင်မြင်လျှင်လည်း ကာကွယ်သူကို အားနည်းစေသည်။',
+    howtoTactics: 'Repair၊ Shield၊ Mine၊ Troop',
+    howtoTacticsText: 'သင့်မြေတစ်ကွက်ကို နှိပ်ပါ၊ ထို့နောက် Command panel ရှိ လုပ်ဆောင်ချက်ကို နှိပ်ပါ။ Repair: Gold 20၊ တပ် +20 တစ်ခါတည်း။ Medic: Gold 20၊ တပ် +25 တစ်ခါတည်း ကုသပြီး၊ ထို့နောက် တာဝန်ထမ်းဆောင်နေစဉ် 60 စက္ကန့်ကြာ တစ်စက္ကန့်လျှင် တပ် +1 ကုသသည်၊ မြေတစ်ကွက်လျှင် medic တစ်ယောက်သာ၊ မြေ ဆုံးရှုံးလျှင် ရပ်သွားသည်။ Shield: Steel 20၊ 30 စက္ကန့်ကြာ ကာကွယ်မှု +50%။ Mine: Steel 15၊ နယ်စပ်မြေတွင် မိုင်းချပါ၊ နောက်ရန်သူ့ တိုက်ခိုက်မှု အား 40% ဆုံးရှုံးသည်။ Troop: Gold 25၊ တပ် +15 တစ်ခါတည်း။ လုပ်ဆောင်ချက်တိုင်းတွင် cooldown ရှိပြီး AI ကလည်း သုံးသည်။ Harvester: Gold 40၊ သင် ပိုင်သော Industrial၊ Oil သို့မဟုတ် Tericium မြေသို့ သတ္တုတူးစက် ပို့ပါ။ အလုပ်လုပ်နေစဉ် Steel တစ်မိနစ် +30၊ Fuel တစ်မိနစ် +30 သို့မဟုတ် Tericium တစ်မိနစ် +2 တူးဖော်သည်၊ မြေတစ်ကွက်လျှင် စက်တစ်လုံးသာ၊ မြေ ဆုံးရှုံးလျှင် ရပ်သွားသည်။',
+    howtoHQ: 'Command HQ',
+    howtoHQText: 'Gold၊ Steel နှင့် Fuel ဖြင့် HQ ကို အမြဲတမ်း အဆင့်မြှင့်ပါ။ Barracks က တပ်ထုတ်လုပ်မှု မြန်စေသည်။ War Factory က Tank Division များကို ဖွင့်ပေးသည်။ Command Center က အစတွင် တပ်ပိုပေးပြီး ကာကွယ်မှု ပိုပေးသည်။ အမြင့်ဆုံး အဆင့်များတွင် Tericium လိုအပ်သည်။ သင့်အခြေစိုက်စခန်းကို မြို့တော်တွင် မြေပုံပေါ်၌ ဆွဲထားသည်- Command Center၊ Barracks၊ War Factory၊ Airfield နှင့် Refinery။ အဆင့်မြှင့်လိုက်လျှင် အဆောက်အအုံများ ကြီးထွားလာသည်။ အဆောက်အအုံတစ်ခုကို နှိပ်လိုက်လျှင် ၎င်း၏ panel ပွင့်လာသည်။',
+    howtoMissions: 'နေ့စဉ်တာဝန်များ',
+    howtoWeather: 'ရာသီဥတုနှင့် နေ့/ည',
+    howtoWeatherText: 'တိုက်ပွဲသည် နှစ်မိနစ်တစ်ခါ နေ့/ည လည်ပတ်သည်: နေ့၊ နေဝင်ချိန်၊ ည၊ နံနက်။ ညတွင် ခုခံသူများ defense +၁၀% ရပြီး အခြေစိုက်စခန်း မီးများ လင်းလာသည်။ ရာသီဥတုသည် တစ်မိနစ်ခန့်တိုင်း ပြောင်းလဲသည်။ ကြည်လင်သော ကောင်းကင်သည် သက်ရောက်မှုမရှိ။ မိုးရွာလျှင် ချီတက်မှု ၂၀% နှေးသည်။ မုန်တိုင်းတွင် လေယာဉ်အားလုံး ပျံသန်းမရ၍ Air Strike နှင့် Bomber သုံးမရ။ မြူဆိုင်းလျှင် တိုက်ခိုက်မှုတိုင်း energy +၁ ကုန်သည်။ အပေါ်ဘားတွင် နေ့/ည အချိန်နှင့် ရာသီဥတုကို အမြဲပြသည်။ Bot ပွဲများသာ။',
+    howtoOutposts: 'ကင်းစခန်းများ',
+    howtoOutpostsText: 'အချို့မြေများတွင် ကြားနေကင်းစခန်း ရှိသည်: Barracks၊ War Factory၊ Refinery သို့မဟုတ် Ore Mine။ ထိုမြေကို သိမ်းလိုက်လျှင် ကင်းစခန်းသည် သင့်အတွက် အလုပ်လုပ်သည်: Barracks က တပ်ထုတ်လုပ်မှု +၈%, War Factory က မြို့တော်တိုက်ခိုက်မှု +၁၀%, Refinery က သတ္တုတူးစက် ထုတ်လုပ်မှု +၂၅%, Ore Mine က ထိုမြေမှ ထုတ်လုပ်မှု +၅၀% ပေးသည်။ မြေ ဆုံးရှုံးလျှင် ကင်းစခန်းလည်း လက်လွဲပြောင်းသည်။ ရန်သူ AI လည်း ထိုနည်းအတိုင်း သိမ်းသည်။ Bot ပွဲများသာ။',
+    phase_day: 'နေ့', phase_dusk: 'နေဝင်ချိန်', phase_night: 'ည', phase_dawn: 'နံနက်',
+    wx_clear: 'ကြည်လင်', wx_rain: 'မိုး', wx_storm: 'မုန်တိုင်း', wx_fog: 'မြူ',
+    wxFx_clear: 'သက်ရောက်မှုမရှိ။', wxFx_rain: 'ချီတက်မှု ၂၀% နှေးသည်။', wxFx_storm: 'လေယာဉ်များ ပျံသန်းမရ။', wxFx_fog: 'တိုက်ခိုက်မှုတိုင်း energy +၁ ကုန်သည်။',
+    wxNow: 'ရာသီဥတု ပြောင်းလဲ', stormGrounded: 'မုန်တိုင်း: လေယာဉ်များ ပျံသန်းမရ။',
+    legend: 'ရှင်းလင်းချက်',
+    outpost_barracks: 'Barracks ကင်းစခန်း', outpost_factory: 'War Factory ကင်းစခန်း', outpost_refinery: 'Refinery ကင်းစခန်း', outpost_mine: 'Ore Mine ကင်းစခန်း',
+    outpostFx_barracks: 'တပ်ထုတ်လုပ်မှု +၈%။', outpostFx_factory: 'မြို့တော်တိုက်ခိုက်မှု +၁၀%။', outpostFx_refinery: 'သတ္တုတူးစက် ထုတ်လုပ်မှု +၂၅%။', outpostFx_mine: 'ဤမြေမှ ထုတ်လုပ်မှု +၅၀%။',
+    howtoMissionsText: 'နေ့တိုင်း တာဝန်သစ် ၃ ခု ရှိသည်။ တစ်ခုပြီးလျှင် missions မျက်နှာပြင်မှ bonus Gold ထုတ်ယူပါ။',
+    howtoOnline: 'သူငယ်ချင်းများနှင့် ကစားရန်',
+    howtoOnlineText: 'ကစားသမား တစ်ဦးက host လုပ်ပြီး အက္ခရာ ၆ လုံး code ကို မျှဝေသည်။ 2 မှ 4 ဦးအထိ ပါဝင်ပြီး တစ်ဦးစီတွင် faction နှင့် အရောင် မတူပါ။ မြေပုံ seed က server မှ လာသည်၊ ထို့ကြောင့် အားလုံးတူညီသော မြေပုံကို မြင်ရသည်။ ကစားသမား တစ်ဦး ထွက်သွားလျှင် ၎င်း၏မြေများသည် 30 စက္ကန့်အကြာတွင် neutral ဖြစ်သွားသည်။',
+    terrPlain: 'လွင်ပြင်', terrForest: 'သစ်တော', terrMountain: 'တောင်', terrDesert: 'သဲကန္တာရ', terrRiver: 'မြစ်', terrCoast: 'ကမ်းခြေ', terrIndustrial: 'စက်မှုမြေ', terrOil: 'ရေနံမြေ', terrTericium: 'Tericium deposit',
+    terrPlainFx: 'အထူးအကျိုးသက်ရောက်မှု မရှိပါ။', terrForestFx: 'ဤနေရာရှိ တပ်အတွက် ကာကွယ်မှု +15%။ ဤနေရာသို့ တိုက်ခိုက်မှုများ ရောက်ရန် 15% ပိုကြာသည်။', terrMountainFx: 'ဤနေရာရှိ တပ်အတွက် ကာကွယ်မှု +25%။ ဤနေရာသို့ တိုက်ခိုက်မှုများ ရောက်ရန် 25% ပိုကြာသည်။', terrDesertFx: 'ဤနေရာတွင် တပ်များ တစ်ဝက်နှုန်းသာ တိုးပွားသည်။', terrRiverFx: 'မြစ်မြေသို့ တိုက်ခိုက်မှုများ ရောက်ရန် 50% ပိုကြာသည်။', terrCoastFx: 'ကမ်းခြေများတွင် ရေနံမြေများ တွေ့ရသည်။ ရေနံမြေက Fuel ပေးသည်။', terrIndustrialFx: 'Steel ပေးသည်၊ 10 စက္ကန့်တိုင်း +2။', terrOilFx: 'Fuel ပေးသည်၊ 10 စက္ကန့်တိုင်း +2။', terrTericiumFx: 'Tericium ပေးသည်၊ 30 စက္ကန့်တိုင်း +1။',
+    defense: 'ကာကွယ်မှု', riverSlow: 'ချီတက်မှု နှေးသည်',
+    actRepair: 'Repair', actShield: 'Shield', actMine: 'Mine', actTroop: 'Troop', actHarvest: 'Harvest', actMedic: 'Medic',
+    repaired: 'တပ် +20 ပြင်ဆင်ပြီး။', shielded: 'Shield 30 စက္ကန့် တက်လာပြီ။', mined: 'မိုင်းကွင်း ချထားပြီး။', recruited: 'တပ် +15 စုဆောင်းပြီး။', harvested: 'သတ္တုတူးစက် ချထားပြီး။ ယခု တူးဖော်နေသည်။', medicDeployed: 'Medic ချထားပြီး။ ယခု တပ် +25 ကုသပြီး၊ 60 စက္ကန့်ကြာ တစ်စက္ကန့်လျှင် +1 ကုသမည်။', hasMedic: 'ဤမြေတွင် medic တစ်ယောက် ရှိနှင့်ပြီးဖြစ်သည်။', mineWorking: 'သတ္တုတူးစက် အလုပ်လုပ်နေသည်', mineNone: 'သတ္တုတူးစက် အလုပ်လုပ်နေခြင်း မရှိပါ။ Industrial၊ Oil သို့မဟုတ် Tericium မြေသို့ Harvester ပို့ပါ။',
+    actionCd: 'ထိုလုပ်ဆောင်ချက် ပြန်လည်အားဖြည့်နေသည်။', notBorder: 'မိုင်းကို နယ်စပ်မြေတွင်သာ ချနိုင်သည်။', hasMine: 'မိုင်းကွင်း ရှိနှင့်ပြီးသား ဖြစ်သည်။', hasHarvester: 'သတ္တုတူးစက် ဤနေရာတွင် အလုပ်လုပ်နေပြီးသား ဖြစ်သည်။', notDeposit: 'သတ္တုတူးစက်များသည် Industrial၊ Oil သို့မဟုတ် Tericium မြေတွင်သာ အလုပ်လုပ်သည်။', needSelect: 'သင့်မြေတစ်ကွက်ကို အရင် နှိပ်ပါ။', mineHit: 'မိုင်းကွင်း ပေါက်ကွဲသွားသည်။ တိုက်ခိုက်မှု အား 40% ဆုံးရှုံးသွားသည်။',
+    sendLabel: 'ပို့ရန်', selNone: 'သင့်မြေတစ်ကွက်ကို နှိပ်ပါ။',
+    sideCommand: 'COMMAND', sideVehicles: 'VEHICLES', sideAir: 'AIR', sideTactics: 'TACTICS', sideMinimap: 'MINIMAP',
+    abWalker: 'Walker', walkerArmed: 'Walker Tank အဆင်သင့်ဖြစ်ပြီ။ နောက်တိုက်ခိုက်မှုတွင် walker ပို့မည်။', botOnly: 'Bot သာ', botOnlyMsg: 'Bot ပြဲများတွင်သာ ရနိုင်သည်။ Online တွင် မရနိုင်ပါ။',
+    sqRifle: 'Rifle', sqGrenadier: 'Grenadier', sqArtillery: 'Artillery', sqSniper: 'Sniper', sqHeavy: 'Heavy Armor', squadArmed: 'Squad အဆင်သင့်ဖြစ်ပြီ။ နောက်တိုက်ခိုက်မှုတွင် ပို့မည်။', needBarracks: 'Barracks ကို level 1 အရင် မြှင့်ပါ။', sideTroops: 'TROOPS',
     noTeri: 'Tericium မလုံလောက်ပါ။', teriArmor: 'Tericium သံချပ်ကာ Tank Division',
     teriDeposit: 'Tericium deposit။ ကိုင်ထားလျှင် Tericium တူးနိုင်သည်။'
   }
@@ -980,9 +1276,53 @@ const CQ = {
   TERI_RATE: 1 / 30, TERI_WF_COST: 15, TERI_CC_COST: 15,
   TANK_TERI_SIEGE: 1.60, TANK_TERI_SPEED: 1.75,
   DOM_PCT: 0.80, DOM_SECS: 15,
-  HQ_MAX: 5
+  HQ_MAX: 5,
+  REPAIR_GOLD: 20, REPAIR_CD: 20, REPAIR_AMT: 20,
+  SHIELD_STEEL: 20, SHIELD_CD: 30, SHIELD_SECS: 30, SHIELD_MULT: 1.5,
+  MINE_STEEL: 15, MINE_CD: 25, MINE_PCT: 0.40,
+  TROOP_GOLD: 25, TROOP_CD: 15, TROOP_AMT: 15,
+  WALKER_STEEL: 60, WALKER_ENERGY: 25, WALKER_CD: 60, WALKER_SIEGE: 1.75,
+  HARVESTER_GOLD: 40, HARVESTER_CD: 30, HARV_STEEL: 0.5, HARV_FUEL: 0.5, HARV_TERI: 1 / 30,
+  SQUADS: {
+    rifle: { gold: 10, energy: 5, cd: 10, march: 0.8, hq: '' },
+    grenadier: { gold: 20, energy: 10, cd: 20, march: 1.25, hq: 'barracks' },
+    artillery: { gold: 25, energy: 15, cd: 30, march: 1.6, hq: 'factory' },
+    sniper: { gold: 15, energy: 10, cd: 15, march: 1, hq: 'barracks' },
+    heavy: { gold: 20, steel: 30, energy: 15, cd: 30, march: 1.3, hq: 'factory' }
+  },
+  MEDIC_GOLD: 20, MEDIC_CD: 25, MEDIC_AMT: 25, MEDIC_SECS: 60, MEDIC_RATE: 1,
+  BOMBER_FUEL: 30, BOMBER_GOLD: 40, BOMBER_ENERGY: 20, BOMBER_CD: 90, BOMBER_PCT: 0.55,
+  HQ_HP_BASE: 100, HQ_HP_LVL: 20, HQ_REGEN: 0.5, HQ_AIR_DMG: 15, HQ_BOMBER_DMG: 25,
+  DAY_SECS: 120, NIGHT_DEF: 1.10,
+  WEATHER_SECS: 60, WEATHER_RAIN_MARCH: 1.2, WEATHER_FOG_ENERGY: 1,
+  OUTPOST_GEN: 0.08, OUTPOST_SIEGE: 0.10, OUTPOST_HARV: 0.25, OUTPOST_MINE: 0.5
 };
+/* Terrain effects. def multiplies the garrison defense, gen multiplies troop
+   growth, march multiplies how long an attack takes to arrive. */
+const TERRAIN = {
+  plain: { def: 1, gen: 1, march: 1 },
+  forest: { def: 1.15, gen: 1, march: 1.15 },
+  mountain: { def: 1.25, gen: 1, march: 1.25 },
+  desert: { def: 1, gen: 0.5, march: 1 },
+  river: { def: 1, gen: 1, march: 1.5 },
+  coast: { def: 1, gen: 1, march: 1 },
+  industrial: { def: 1, gen: 1, march: 1 },
+  oil: { def: 1, gen: 1, march: 1 },
+  tericium: { def: 1, gen: 1, march: 1 }
+};
+function terrainOf(cell) { return cell.kind === 'plain' ? (cell.terrain || 'plain') : cell.kind; }
+function terrainGen(c) { const t = TERRAIN[terrainOf(c)]; return t ? t.gen : 1; }
+function terrainName(cell) {
+  const terr = terrainOf(cell);
+  const map = { plain: 'terrPlain', forest: 'terrForest', mountain: 'terrMountain', desert: 'terrDesert', river: 'terrRiver', coast: 'terrCoast', industrial: 'terrIndustrial', oil: 'terrOil', tericium: 'terrTericium' };
+  return t(map[terr] || 'terrPlain');
+}
+function terrainFx(terr) {
+  const map = { plain: 'terrPlainFx', forest: 'terrForestFx', mountain: 'terrMountainFx', desert: 'terrDesertFx', river: 'terrRiverFx', coast: 'terrCoastFx', industrial: 'terrIndustrialFx', oil: 'terrOilFx', tericium: 'terrTericiumFx' };
+  return t(map[terr] || 'terrPlainFx');
+}
 function attackEnergyCost(troops) { return Math.max(2, Math.ceil(troops / 10)); }
+function fogExtra(state) { return (state && state.weather === 'fog') ? CQ.WEATHER_FOG_ENERGY : 0; }
 /* Cost to upgrade from `level` to `level + 1`. The two top-tier upgrades also need Tericium. */
 function hqCost(kind, level) {
   const table = {
@@ -1270,11 +1610,11 @@ const Achievements = (() => {
 /* ---------- Factions ---------- */
 const Factions = (() => {
   const LIST = [
-    { id: 'iron', name: 'Iron Vanguard', lore: 'Steel does not bend. Neither do we.', color: '#E63946', border: '#FF6B6B', dark: '#1D1E22', perk: 'tank', perkLabel: 'Armour perk', perkText: '+15% Tank Division siege damage and faster War Factory cooldowns.', emblem: 'anvil' },
-    { id: 'cobalt', name: 'Cobalt Syndicate', lore: 'Every move calculated. Every second counted.', color: '#2563EB', border: '#38BDF8', dark: '#0F172A', perk: 'speed', perkLabel: 'Speed perk', perkText: '+10% faster troop movement speed across land and sea lanes.', emblem: 'circuit' },
+    { id: 'iron', name: 'Iron Vanguard', lore: 'Steel does not bend. Neither do we.', color: '#E63946', border: '#FF6B6B', dark: '#1D1E22', perk: 'tank', perkLabel: 'Armour perk', perkText: '+15% Tank Division siege damage and faster War Factory cooldowns.', emblem: 'eagle' },
+    { id: 'cobalt', name: 'Cobalt Syndicate', lore: 'Every move calculated. Every second counted.', color: '#2563EB', border: '#38BDF8', dark: '#0F172A', perk: 'speed', perkLabel: 'Speed perk', perkText: '+10% faster troop movement speed across land and sea lanes.', emblem: 'anchor' },
     { id: 'emerald', name: 'Emerald Legion', lore: 'The forest fights back.', color: '#10B981', border: '#6EE7B7', dark: '#064E3B', perk: 'growth', perkLabel: 'Growth perk', perkText: '+12% faster troop generation in all owned territories.', emblem: 'leaf' },
     { id: 'solar', name: 'Solar Imperium', lore: 'From above, there is no escape.', color: '#F59E0B', border: '#FDE68A', dark: '#1C1917', perk: 'air', perkLabel: 'Air perk', perkText: 'Air Strikes deal +20% extra damage and recharge 15% faster.', emblem: 'sun' },
-    { id: 'phantom', name: 'Phantom Coalition', lore: 'You will never see us coming.', color: '#8B5CF6', border: '#C4B5FD', dark: '#18181B', perk: 'defense', perkLabel: 'Defense perk', perkText: '+15% defense bonus when holding fortified borders and capitals.', emblem: 'ghost' }
+    { id: 'phantom', name: 'Phantom Coalition', lore: 'You will never see us coming.', color: '#8B5CF6', border: '#C4B5FD', dark: '#18181B', perk: 'defense', perkLabel: 'Defense perk', perkText: '+15% defense bonus when holding fortified borders and capitals.', emblem: 'bat' }
   ];
   const AI_ONLY = [
     { id: 'crimson', name: 'Crimson Horde', color: '#DC2626', border: '#F87171', dark: '#450A0A', perk: 'tank', emblem: 'flame' },
@@ -1288,11 +1628,11 @@ const Factions = (() => {
   function emblemSVG(emblem, size, color) {
     const s = size || 28;
     const inner = {
-      anvil: '<path d="M7 9h18l-2.5 4.5h-7l-1.5 6H11l1.5-6H7z" fill="' + color + '"/><rect x="9" y="19.5" width="6" height="4" fill="' + color + '" opacity=".8"/><rect x="4" y="23.5" width="24" height="3.5" rx="1" fill="' + color + '"/><path d="M8 10h16" stroke="rgba(255,255,255,.7)" stroke-width="1.2" stroke-linecap="round"/><path d="M21 4l5 2-1 2.5-5-2z" fill="rgba(255,255,255,.85)"/><path d="M24 7l2 4" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linecap="round"/><circle cx="27" cy="14" r="1.1" fill="rgba(255,255,255,.85)"/>',
-      circuit: '<rect x="8" y="8" width="16" height="16" rx="3" fill="none" stroke="' + color + '" stroke-width="2.5"/><rect x="13" y="13" width="6" height="6" rx="1" fill="' + color + '"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/><path d="M10 16h3M19 16h3M16 10v3M16 19v3" stroke="' + color + '" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="16" r="1.2" fill="' + color + '"/><circle cx="22" cy="16" r="1.2" fill="' + color + '"/>',
+      eagle: '<path d="M3 21c2.5-6 6-9.5 10-9.5-.8-1.8-.8-3.8.2-5.5 1.6 1.2 2.8 1.8 2.8 1.8s1.2-.6 2.8-1.8c1 1.7 1 3.7.2 5.5C23 11.5 26.5 15 29 21c-2.4-.8-4.6-.9-6.4 0l-1.8 4.5-1.6-2.6-1 3H13.8l-1-3-1.6 2.6L9.4 21c-1.8-.9-4-.8-6.4 0z" fill="' + color + '"/><circle cx="13.4" cy="13.4" r="1" fill="#fff"/><circle cx="18.6" cy="13.4" r="1" fill="#fff"/>',
+      anchor: '<circle cx="16" cy="5.5" r="3" fill="none" stroke="' + color + '" stroke-width="2.4"/><path d="M16 9v17M10 13.5h12" stroke="' + color + '" stroke-width="2.6" stroke-linecap="round"/><path d="M5 17.5c.8 6 4.5 9.5 11 9.5s10.2-3.5 11-9.5l-3.4-.6c-.7 3.6-3.6 5.6-7.6 5.6s-6.9-2-7.6-5.6z" fill="' + color + '"/>',
       leaf: '<path d="M16 3C8 8 5 16 8 26c2 4 6 3 8 0 3-5 3-13 0-23z" fill="' + color + '"/><path d="M16 8v18" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/><path d="M16 12l-4 3M16 16l4 3M16 20l-4 3" stroke="rgba(0,0,0,.25)" stroke-width="1.2" stroke-linecap="round"/><path d="M16 26c0 2-1 3-2 4" stroke="' + color + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
       sun: '<circle cx="16" cy="16" r="7" fill="' + color + '"/><circle cx="16" cy="16" r="4" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.2"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M26 6l-3 3M6 26l3-3M26 26l-3-3" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/>',
-      ghost: '<path d="M8 28V15a8 8 0 0 1 16 0v13l-2.7-2.7L18.7 28l-2.7-2.7L13.3 28l-2.7-2.7L8 28z" fill="' + color + '"/><path d="M11 12a8 8 0 0 1 5-2" stroke="rgba(255,255,255,.7)" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="13" cy="15" r="1.8" fill="#fff"/><circle cx="19" cy="15" r="1.8" fill="#fff"/><ellipse cx="16" cy="21" rx="1.6" ry="2.2" fill="rgba(0,0,0,.35)"/>',
+      bat: '<path d="M2 18c2-5 5-8 8-8-1-2 0-4 2-5 1 1.5 2 2 2 2l2-2 2 2c0 0 1-.5 2-2 2 1 3 3 2 5 3 0 6 3 8 8-2-1-4-1-5 0l-1 4-3-2-1 3h-6l-1-3-3 2-1-4c-1-1-3-1-5 0z" fill="' + color + '"/><circle cx="13.2" cy="13.6" r="1" fill="#fff"/><circle cx="18.8" cy="13.6" r="1" fill="#fff"/>',
       flame: '<path d="M16 3c4 5 8 8 8 14a8 8 0 0 1-16 0c0-3 2-5 3-7 1 2 2 3 3 3 0-4 1-7 2-10z" fill="' + color + '"/><path d="M16 13c2 2.5 4 4 4 7a4 4 0 0 1-8 0c0-1.5 1-2.5 1.5-3.5.5 1 1 1.5 1.5 1.5 0-2 .5-3.5 1-5z" fill="rgba(255,255,255,.85)"/><circle cx="10" cy="24" r="1" fill="rgba(255,255,255,.85)"/><circle cx="23" cy="22" r="1.2" fill="rgba(255,255,255,.85)"/>',
       wave: '<path d="M3 12c3-3 6-3 9 0s6 3 9 0M3 20c3-3 6-3 9 0s6 3 9 0M3 28c3-3 6-3 9 0" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/><circle cx="8" cy="8" r="1.2" fill="' + color + '"/><circle cx="24" cy="16" r="1.2" fill="' + color + '"/>',
       crown: '<path d="M5 24l-1-12 6 5 6-8 6 8 6-5-1 12z" fill="' + color + '"/><rect x="6" y="25" width="20" height="3" rx="1" fill="' + color + '"/><circle cx="16" cy="14" r="1.8" fill="rgba(255,255,255,.9)"/><circle cx="10" cy="18" r="1.2" fill="rgba(255,255,255,.9)"/><circle cx="22" cy="18" r="1.2" fill="rgba(255,255,255,.9)"/>'
@@ -1317,52 +1657,65 @@ const Factions = (() => {
 /* ---------- Maps ---------- */
 const Maps = (() => {
   const DEFS = [
-    { id: 'archipelago', name: 'Archipelago', desc: 'Island chains and sea lanes. Carriers rule the waves.' },
-    { id: 'continental', name: 'Continental', desc: 'One great landmass. Borders everywhere.' },
-    { id: 'world', name: 'World', desc: 'Two continents and far islands. The full campaign.' }
+    { id: 'archipelago', name: 'Archipelago', desc: 'Island chains and sea lanes. Carriers rule the waves.', cols: 10, rows: 6, terrain: { mountain: 0.12, forest: 0.18, desert: 0.10 }, indRate: 0.20, oilRate: 0.15 },
+    { id: 'continental', name: 'Continental', desc: 'One great landmass. Borders everywhere.', cols: 10, rows: 6, terrain: { mountain: 0.12, forest: 0.18, desert: 0.10 }, indRate: 0.20, oilRate: 0.15 },
+    { id: 'world', name: 'World', desc: 'Two continents and far islands. The full campaign.', cols: 10, rows: 6, terrain: { mountain: 0.12, forest: 0.18, desert: 0.10 }, indRate: 0.20, oilRate: 0.15 },
+    { id: 'ember', name: 'Ember Wastes', desc: 'A desert warzone. Dust, mountains, and long marches.', cols: 10, rows: 6, terrain: { mountain: 0.15, forest: 0.20, desert: 0.65 }, indRate: 0.15, oilRate: 0.10 },
+    { id: 'ironcoast', name: 'Iron Coast', desc: 'A coastal industrial front. Steel and fuel on the shore.', cols: 10, rows: 6, terrain: { mountain: 0.12, forest: 0.18, desert: 0.10 }, indRate: 0.25, oilRate: 0.20 },
+    { id: 'grand', name: 'Grand Campaign', desc: 'The big map. 60 or more territories and bigger battles.', cols: 12, rows: 8, terrain: { mountain: 0.12, forest: 0.18, desert: 0.10 }, indRate: 0.20, oilRate: 0.15 }
   ];
-  function landMask(mapId, rng) {
-    const land = new Array(60).fill(false);
+  function landMask(mapId, rng, cols, rows) {
+    const land = new Array(cols * rows).fill(false);
+    const at = (x, y) => y * cols + x;
     if (mapId === 'continental') {
-      for (let i = 0; i < 60; i++) land[i] = true;
-      const lakes = [14, 15, 27, 33, 44, 8, 22, 38, 51, 57];
-      lakes.forEach(i => { land[i] = false; });
+      for (let i = 0; i < cols * rows; i++) land[i] = true;
+      const lakes = Math.floor(cols * rows * 0.16);
+      for (let k = 0; k < lakes; k++) land[Math.floor(rng() * cols * rows)] = false;
     } else if (mapId === 'archipelago') {
       const blobs = [[1, 1], [6, 0], [2, 3], [7, 3], [4, 4]];
       blobs.forEach(b => {
-        const [cx, cy] = b;
-        for (let y = Math.max(0, cy - 1); y <= Math.min(5, cy + 1); y++)
-          for (let x = Math.max(0, cx - 1); x <= Math.min(9, cx + 1); x++)
-            if (rng() < 0.92) land[y * 10 + x] = true;
+        const cx = b[0], cy = b[1];
+        for (let y = Math.max(0, cy - 1); y <= Math.min(rows - 1, cy + 1); y++)
+          for (let x = Math.max(0, cx - 1); x <= Math.min(cols - 1, cx + 1); x++)
+            if (rng() < 0.92) land[at(x, y)] = true;
       });
-      land[0] = true; land[9] = true; land[50] = true; land[59] = true;
-    } else { /* world */
-      for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) {
-        if (x <= 3 || x >= 6) land[y * 10 + x] = rng() < 0.90;
-        else land[y * 10 + x] = rng() < 0.10;
+      land[at(0, 0)] = true; land[at(cols - 1, 0)] = true; land[at(0, rows - 1)] = true; land[at(cols - 1, rows - 1)] = true;
+    } else if (mapId === 'ironcoast') {
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        if (x < Math.floor(cols * 0.7)) land[at(x, y)] = rng() < 0.95;
+        else land[at(x, y)] = rng() < 0.15;
       }
-      land[4] = true; land[15] = true; land[46] = true; land[55] = true;
+      land[at(0, 0)] = true; land[at(cols - 1, rows - 1)] = true;
+    } else { /* world, ember, grand: two continents */
+      const third = Math.floor(cols / 3);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        if (x <= third || x >= cols - 1 - third) land[at(x, y)] = rng() < 0.90;
+        else land[at(x, y)] = rng() < 0.10;
+      }
+      land[at(0, 0)] = true; land[at(cols - 1, 0)] = true; land[at(0, rows - 1)] = true; land[at(cols - 1, rows - 1)] = true;
     }
     return land;
   }
   function genMap(mapId, seed) {
+    const def = DEFS.find(d => d.id === mapId) || DEFS[0];
+    const cols = def.cols, rows = def.rows;
     const rng = Core.mulberry32(seed);
-    const land = landMask(mapId, rng);
+    const land = landMask(mapId, rng, cols, rows);
     const cells = [];
-    for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) {
-      const id = y * 10 + x;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const id = y * cols + x;
       cells.push({ id: id, x: x, y: y, land: land[id], kind: 'plain', owner: null, troops: 0, capital: false });
     }
     const landCells = cells.filter(c => c.land);
     const coastal = landCells.filter(c => {
       const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-      return nb.some(d => { const nx = c.x + d[0], ny = c.y + d[1]; return nx < 0 || ny < 0 || nx > 9 || ny > 5 || !land[ny * 10 + nx]; });
+      return nb.some(d => { const nx = c.x + d[0], ny = c.y + d[1]; return nx < 0 || ny < 0 || nx > cols - 1 || ny > rows - 1 || !land[ny * cols + nx]; });
     });
     const shuffled = landCells.slice().sort(() => rng() - 0.5);
     const industrial = new Set();
-    shuffled.slice(0, Math.floor(landCells.length * 0.20)).forEach(c => industrial.add(c.id));
+    shuffled.slice(0, Math.floor(landCells.length * def.indRate)).forEach(c => industrial.add(c.id));
     const oil = new Set();
-    coastal.slice().sort(() => rng() - 0.5).slice(0, Math.floor(landCells.length * 0.15)).forEach(c => { if (!industrial.has(c.id)) oil.add(c.id); });
+    coastal.slice().sort(() => rng() - 0.5).slice(0, Math.floor(landCells.length * def.oilRate)).forEach(c => { if (!industrial.has(c.id)) oil.add(c.id); });
     landCells.forEach(c => { if (industrial.has(c.id)) c.kind = 'industrial'; else if (oil.has(c.id)) c.kind = 'oil'; });
     const adj = {};
     const sea = {};
@@ -1371,44 +1724,61 @@ const Maps = (() => {
       adj[c.id] = [];
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => {
         const nx = c.x + d[0], ny = c.y + d[1];
-        if (nx < 0 || ny < 0 || nx > 9 || ny > 5) return;
-        const nid = ny * 10 + nx;
+        if (nx < 0 || ny < 0 || nx > cols - 1 || ny > rows - 1) return;
+        const nid = ny * cols + nx;
         if (land[nid]) adj[c.id].push(nid);
         else {
           const bx = c.x + d[0] * 2, by = c.y + d[1] * 2;
-          if (bx < 0 || by < 0 || bx > 9 || by > 5) return;
-          const bid = by * 10 + bx;
+          if (bx < 0 || by < 0 || bx > cols - 1 || by > rows - 1) return;
+          const bid = by * cols + bx;
           if (land[bid]) sea[Math.min(c.id, bid) + '-' + Math.max(c.id, bid)] = true;
         }
       });
     });
-    const map = { mapId: mapId, seed: seed, cells: cells, adj: adj, sea: sea, landCount: landCells.length };
+    const map = { mapId: mapId, seed: seed, cells: cells, adj: adj, sea: sea, landCount: landCells.length, cols: cols, rows: rows };
     return decorate(map);
+  }
+  function isCoastal(map, c) {
+    const cols = map.cols || 10, rows = map.rows || 6;
+    return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => {
+      const nx = c.x + d[0], ny = c.y + d[1];
+      return nx < 0 || ny < 0 || nx > cols - 1 || ny > rows - 1 || !map.cells[ny * cols + nx].land;
+    });
   }
   /* Seeded terrain decoration for the drawn map. Deterministic from the
      map seed, so every device draws the same map. Safe to run on server
      state too (online matches), because it only adds fields. */
   function decorate(map) {
     const rng = Core.mulberry32(map.seed + 777);
+    const def = DEFS.find(d => d.id === map.mapId) || DEFS[0];
+    const tw = def.terrain || { mountain: 0.12, forest: 0.18, desert: 0.10 };
+    /* Server state already carries terrain: only add the visual br field
+       there, never re-carve rivers, or the map would drift from the server. */
+    const hasTerrain = map.cells.some(c => c.land && c.terrain);
     map.cells.forEach(c => {
       if (!c.land) { c.terrain = 'water'; return; }
-      if (c.kind === 'industrial' || c.kind === 'oil') { c.terrain = 'plain'; }
-      else {
-        const r = rng();
-        c.terrain = r < 0.12 ? 'mountain' : r < 0.30 ? 'forest' : r < 0.40 ? 'desert' : 'plain';
+      if (!c.terrain) {
+        if (c.kind === 'industrial' || c.kind === 'oil') { c.terrain = 'plain'; }
+        else {
+          const r = rng();
+          c.terrain = r < tw.mountain ? 'mountain' : r < tw.mountain + tw.forest ? 'forest' : r < tw.mountain + tw.forest + tw.desert ? 'desert' : 'plain';
+        }
       }
+      if (c.terrain === 'plain' && isCoastal(map, c)) c.terrain = 'coast';
       const j = () => 36 + Math.floor(rng() * 28);
       c.br = j() + '% ' + j() + '% ' + j() + '% ' + j() + '% / ' + j() + '% ' + j() + '% ' + j() + '% ' + j() + '%';
     });
     /* rivers: three short runs from plain coastal land cells inland; a river
        carves through any plain land, so every map gets river cells */
-    const coastal = map.cells.filter(c => c.land && c.kind === 'plain' && (map.adj[c.id] || []).length >= 2);
-    for (let run = 0; run < 3; run++) {
-      let cur = coastal.length ? coastal[Math.floor(rng() * coastal.length)] : null;
-      for (let step = 0; step < 4 && cur; step++) {
-        if (cur.kind === 'plain') cur.terrain = 'river';
-        const nexts = (map.adj[cur.id] || []).map(id => map.cells[id]).filter(n => n.land && n.kind === 'plain');
-        cur = nexts.length ? nexts[Math.floor(rng() * nexts.length)] : null;
+    if (!hasTerrain) {
+      const coastal = map.cells.filter(c => c.land && c.kind === 'plain' && (map.adj[c.id] || []).length >= 2);
+      for (let run = 0; run < 3; run++) {
+        let cur = coastal.length ? coastal[Math.floor(rng() * coastal.length)] : null;
+        for (let step = 0; step < 4 && cur; step++) {
+          if (cur.kind === 'plain') cur.terrain = 'river';
+          const nexts = (map.adj[cur.id] || []).map(id => map.cells[id]).filter(n => n.land && n.kind === 'plain');
+          cur = nexts.length ? nexts[Math.floor(rng() * nexts.length)] : null;
+        }
       }
     }
     return map;
@@ -1443,8 +1813,12 @@ const Engine = (() => {
       id: id, kind: kind, name: name, faction: faction, color: color,
       energy: CQ.ENERGY_MAX, gold: 0, steel: 0, fuel: 0, tericium: 0,
       alive: true, isPlayer: !!isPlayer, connection: 'playing', leftAt: 0,
-      abilities: { tankArmed: false, tankKind: 'tank', carrierUntil: 0, carrierCd: 0, airCd: 0 },
+      abilities: { tankArmed: false, tankKind: 'tank', carrierUntil: 0, carrierCd: 0, airCd: 0,
+        walkerArmed: false, walkerCd: 0, bomberCd: 0,
+        squadArmed: '', squadCds: { rifle: 0, grenadier: 0, artillery: 0, sniper: 0, heavy: 0 },
+        tactics: { repairCd: 0, shieldCd: 0, mineCd: 0, troopCd: 0, harvesterCd: 0, medicCd: 0 } },
       hq: hq || { barracks: 0, factory: 0, command: 0 },
+      outposts: { barracks: 0, factory: 0, refinery: 0, mine: 0 },
       stats: { captures: 0, elims: 0, tanks: 0, airstrikes: 0, carriers: 0, goldEarned: 0 }
     };
   }
@@ -1455,31 +1829,75 @@ const Engine = (() => {
     return nb.some(n => { const c = state.cells[n]; return c.land && c.owner && c.owner !== cell.owner; });
   }
   function genMult(p) {
-    let m = 1 + 0.08 * (p.hq.barracks || 0);
+    let m = 1 + 0.08 * (p.hq.barracks || 0) + CQ.OUTPOST_GEN * ((p.outposts && p.outposts.barracks) || 0);
     if (Factions.byId(p.faction).perk === 'growth') m *= 1.12;
     return m;
   }
   function defMult(state, p, cell) {
     let m = cell.capital ? 1.25 : 1;
+    if (state && isNight(state)) m *= CQ.NIGHT_DEF;
     m *= 1 + 0.10 * (p.hq.command || 0);
     if (Factions.byId(p.faction).perk === 'defense' && isFortified(state, cell)) m *= 1.15;
+    const terr = TERRAIN[terrainOf(cell)];
+    if (terr) m *= terr.def;
+    if (cell.shieldUntil && state.time < cell.shieldUntil) m *= CQ.SHIELD_MULT;
+    if (cell.armorUntil && state.time < cell.armorUntil) m *= 1.25;
     return m;
+  }
+  function isArmored(state, defPlayer, target) {
+    if (!defPlayer) return false;
+    if (defPlayer.abilities.tankArmed || defPlayer.abilities.walkerArmed) return true;
+    if (target.armorUntil && state.time < target.armorUntil) return true;
+    return false;
+  }
+  function squadMult(state, attacker, target, defPlayer, kind) {
+    if (kind === 'grenadier') {
+      let m = 1;
+      if (target.capital) m *= 1.4;
+      if (isArmored(state, defPlayer, target)) m *= 1.3;
+      return m;
+    }
+    if (kind === 'artillery') {
+      let m = 1.25;
+      if (target.capital) m *= 1.6;
+      return m;
+    }
+    if (kind === 'sniper') {
+      if (target.capital || isArmored(state, defPlayer, target)) return 0.7;
+      return 1.5;
+    }
+    if (kind === 'heavy') return target.capital ? 0.8 : 1.3;
+    return 1;
   }
   function siegeMult(p, target, kind) {
     if (!target.capital) return 1;
     let m = 1;
     if (kind === 'tank') m = 1.35;
     else if (kind === 'teri-tank') m = CQ.TANK_TERI_SIEGE;
+    else if (kind === 'walker') m = CQ.WALKER_SIEGE;
     else return 1;
     if (Factions.byId(p.faction).perk === 'tank') m += 0.15;
-    m += 0.05 * (p.hq.factory || 0);
+    m += 0.05 * (p.hq.factory || 0) + CQ.OUTPOST_SIEGE * ((p.outposts && p.outposts.factory) || 0);
     return m;
   }
-  function marchDuration(p, sea, kind) {
+  function marchDuration(p, sea, kind, target, state) {
     let d = sea ? CQ.MARCH_SEA : CQ.MARCH_LAND;
     if (kind === 'tank') d /= CQ.TANK_SPEED;
     else if (kind === 'teri-tank') d /= CQ.TANK_TERI_SPEED;
     if (Factions.byId(p.faction).perk === 'speed') d /= 1.10;
+    if (state && state.weather === 'rain') d *= CQ.WEATHER_RAIN_MARCH;
+    if (kind === 'walker') return d;
+    if (kind === 'rifle') d *= CQ.SQUADS.rifle.march;
+    else if (kind === 'grenadier') d *= CQ.SQUADS.grenadier.march;
+    else if (kind === 'artillery') d *= CQ.SQUADS.artillery.march;
+    else if (kind === 'heavy') d *= CQ.SQUADS.heavy.march;
+    if (target) {
+      const terr = TERRAIN[terrainOf(target)];
+      if (terr) {
+        if (kind === 'sniper' && terrainOf(target) === 'river') { /* snipers shoot across rivers */ }
+        else d *= terr.march;
+      }
+    }
     return d;
   }
   function ownedCells(state, pid) { return state.cells.filter(c => c.land && c.owner === pid); }
@@ -1494,6 +1912,35 @@ const Engine = (() => {
     cands.slice(0, n).forEach(o => { o.cell.kind = 'tericium'; o.cell.troops = 25; });
     return cands.slice(0, n).length;
   }
+  function dayPhase(state) {
+    const d = (state.dayT || 0) % CQ.DAY_SECS;
+    if (d < 70) return 'day';
+    if (d < 90) return 'dusk';
+    if (d < 110) return 'night';
+    return 'dawn';
+  }
+  function isNight(state) { return dayPhase(state) === 'night'; }
+  function outpostCounts(state, pid) {
+    const c = { barracks: 0, factory: 0, refinery: 0, mine: 0 };
+    state.cells.forEach(x => { if (x.land && x.owner === pid && x.outpost) c[x.outpost.type] = (c[x.outpost.type] || 0) + 1; });
+    return c;
+  }
+  function placeOutposts(state, rng) {
+    const res = state.cells.filter(c => c.land && !c.capital && (c.kind === 'industrial' || c.kind === 'oil'));
+    let placed = 0;
+    if (res.length) {
+      const mc = res[Math.floor(rng() * res.length)];
+      mc.outpost = { type: 'mine', level: 1 };
+      placed++;
+    }
+    const types = ['barracks', 'factory', 'refinery'];
+    const cands = state.cells.filter(c => c.land && !c.capital && c.kind !== 'tericium' && !c.outpost).sort(() => rng() - 0.5);
+    cands.slice(0, 3).forEach(c => {
+      c.outpost = { type: types[Math.floor(rng() * types.length)], level: 1 };
+      placed++;
+    });
+    return placed;
+  }
   function newMatch(opts) {
     const mapId = opts.mapId || 'archipelago';
     const seed = opts.seed || Core.hashSeed(mapId + ':' + Date.now());
@@ -1504,25 +1951,27 @@ const Engine = (() => {
     const playerColor = opts.color || playerFaction.color;
     const aiFactions = Factions.assignAiColors(playerColor, Factions.ALL.filter(f => f.id !== playerFaction.id).slice(0, 7), rng);
     const players = [playerObj('player', 'human', opts.name || 'You', playerFaction.id, playerColor, hq, true)];
-    aiFactions.forEach((f, i) => players.push(playerObj('ai' + i, 'ai', f.name, f.id, f.color, { barracks: 0, factory: 0, command: 0 }, false)));
+    aiFactions.forEach((f, i) => players.push(playerObj('ai' + i, 'ai', f.name, f.id, f.color, { barracks: 1, factory: 1, command: 1 }, false)));
     const state = {
-      mapId: mapId, seed: seed, cells: map.cells, adj: map.adj, sea: map.sea, landCount: map.landCount,
+      mapId: mapId, seed: seed, cells: map.cells, adj: map.adj, sea: map.sea, landCount: map.landCount, cols: map.cols, rows: map.rows,
       players: players, marches: [], time: 0, status: 'playing', winner: null, loser: null,
-      domination: { holder: null, t: 0 }, aiTimer: 0, events: [], deposits: 0, mode: 'bot'
+      domination: { holder: null, t: 0 }, aiTimer: 0, events: [], deposits: 0, outposts: 0, mode: 'bot', dayT: 0, weather: 'clear', weatherT: CQ.WEATHER_SECS
     };
     const caps = Maps.pickCapitals(map, players.length, rng);
     players.forEach((p, i) => {
       const cap = caps[i];
-      cap.owner = p.id; cap.capital = true; cap.troops = 30 + 10 * (p.hq.command || 0);
+      cap.owner = p.id; cap.capital = true; cap.troops = 30 + 10 * (p.hq.command || 0); cap.hqHp = cap.hqHpMax = CQ.HQ_HP_BASE + CQ.HQ_HP_LVL * (p.hq.command || 0);
       (state.adj[cap.id] || []).slice(0, 2).forEach(nid => {
         const c = state.cells[nid];
         if (c.land && !c.owner) { c.owner = p.id; c.troops = 10; }
       });
     });
+    const neutralMin = map.cols * map.rows > 60 ? 8 : 5;
     state.cells.forEach(c => {
-      if (c.land && !c.owner) c.troops = 5 + Math.floor(rng() * 11);
+      if (c.land && !c.owner) c.troops = neutralMin + Math.floor(rng() * 11);
     });
     state.deposits = placeDeposits(state, rng);
+    state.outposts = placeOutposts(state, rng);
     return state;
   }
   function send(state, playerId, fromId, toId, ratio, opts) {
@@ -1540,13 +1989,18 @@ const Engine = (() => {
     let sent = Math.floor(from.troops * (ratio || 0.5));
     if (sent >= from.troops) sent = from.troops - 1;
     if (sent < 1) return { error: 'notroops' };
-    const cost = attackEnergyCost(sent);
-    if (p.energy < cost) return { error: 'energy', cost: cost };
     let kind = 'troop';
-    if (p.abilities.tankArmed) { kind = p.abilities.tankKind; p.abilities.tankArmed = false; }
+    if (p.abilities.walkerArmed) kind = 'walker';
+    else if (p.abilities.tankArmed) kind = p.abilities.tankKind;
+    else if (p.abilities.squadArmed) kind = p.abilities.squadArmed;
+    const cost = attackEnergyCost(sent) + (kind === 'artillery' ? 5 : 0) + fogExtra(state);
+    if (p.energy < cost) return { error: 'energy', cost: cost };
+    if (p.abilities.walkerArmed && kind === 'walker') p.abilities.walkerArmed = false;
+    if (p.abilities.tankArmed && (kind === 'tank' || kind === 'teri-tank')) p.abilities.tankArmed = false;
+    if (p.abilities.squadArmed && kind === p.abilities.squadArmed) p.abilities.squadArmed = '';
     from.troops -= sent;
     p.energy -= cost;
-    const march = { id: Core.uid(), from: fromId, to: toId, owner: playerId, troops: sent, kind: kind, sea: isSea, progress: 0, duration: marchDuration(p, isSea, kind) };
+    const march = { id: Core.uid(), from: fromId, to: toId, owner: playerId, troops: sent, kind: kind, sea: isSea, progress: 0, duration: marchDuration(p, isSea, kind, to, state) };
     state.marches.push(march);
     return { ok: true, march: march, cost: cost };
   }
@@ -1557,11 +2011,44 @@ const Engine = (() => {
     if (p.steel < CQ.TANK_STEEL) return { error: 'steel' };
     if (p.energy < CQ.TANK_ENERGY) return { error: 'energy' };
     p.steel -= CQ.TANK_STEEL; p.energy -= CQ.TANK_ENERGY;
+    p.abilities.squadArmed = '';
     p.abilities.tankArmed = true;
     p.abilities.tankKind = (p.hq.factory || 0) >= 5 ? 'teri-tank' : 'tank';
     p.stats.tanks++;
     state.events.push({ type: 'tank', player: playerId, kind: p.abilities.tankKind });
     return { ok: true, kind: p.abilities.tankKind };
+  }
+  function useWalker(state, playerId) {
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    if ((p.hq.factory || 0) < 1) return { error: 'needfactory' };
+    if ((p.abilities.walkerCd || 0) > 0) return { error: 'cooldown' };
+    if (p.steel < CQ.WALKER_STEEL) return { error: 'steel' };
+    if (p.energy < CQ.WALKER_ENERGY) return { error: 'energy' };
+    p.steel -= CQ.WALKER_STEEL; p.energy -= CQ.WALKER_ENERGY;
+    p.abilities.squadArmed = '';
+    p.abilities.walkerArmed = true;
+    p.abilities.walkerCd = CQ.WALKER_CD;
+    state.events.push({ type: 'walker', player: playerId });
+    return { ok: true };
+  }
+  function useSquad(state, playerId, kind) {
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    const sq = CQ.SQUADS[kind];
+    if (!sq) return { error: 'badtype' };
+    if (sq.hq === 'barracks' && (p.hq.barracks || 0) < 1) return { error: 'needbarracks' };
+    if (sq.hq === 'factory' && (p.hq.factory || 0) < 1) return { error: 'needfactory' };
+    if ((p.abilities.squadCds[kind] || 0) > 0) return { error: 'cooldown' };
+    if (p.gold < sq.gold) return { error: 'gold' };
+    if ((sq.steel || 0) > 0 && p.steel < sq.steel) return { error: 'steel' };
+    if (p.energy < sq.energy) return { error: 'energy' };
+    p.gold -= sq.gold; if (sq.steel) p.steel -= sq.steel; p.energy -= sq.energy;
+    p.abilities.squadArmed = kind;
+    p.abilities.squadCds[kind] = sq.cd;
+    p.abilities.tankArmed = false; p.abilities.walkerArmed = false;
+    state.events.push({ type: 'squad', player: playerId, kind: kind });
+    return { ok: true, kind: kind };
   }
   function useCarrier(state, playerId) {
     const p = state.players.find(x => x.id === playerId);
@@ -1580,6 +2067,7 @@ const Engine = (() => {
     const p = state.players.find(x => x.id === playerId);
     if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
     if ((p.abilities.airCd || 0) > 0) return { error: 'cooldown' };
+    if (state.weather === 'storm') return { error: 'storm' };
     if (p.gold < CQ.AIR_GOLD) return { error: 'gold' };
     if (p.energy < CQ.AIR_ENERGY) return { error: 'energy' };
     const cell = state.cells[targetId];
@@ -1591,6 +2079,7 @@ const Engine = (() => {
     pct *= 1 + 0.05 * (p.hq.factory || 0);
     pct = Math.min(pct, 0.60);
     cell.troops = Math.max(1, Math.floor(cell.troops * (1 - pct)));
+    if (cell.capital) damageHq(state, cell, CQ.HQ_AIR_DMG, playerId);
     let cd = CQ.AIR_CD;
     if (perk === 'air') cd *= 0.85;
     if (perk === 'tank') cd *= 0.90;
@@ -1600,36 +2089,197 @@ const Engine = (() => {
     state.events.push({ type: 'airstrike', player: playerId, target: targetId });
     return { ok: true, pct: pct };
   }
+  function useBomber(state, playerId, targetId) {
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    if ((p.abilities.bomberCd || 0) > 0) return { error: 'cooldown' };
+    if (state.weather === 'storm') return { error: 'storm' };
+    if (p.fuel < CQ.BOMBER_FUEL) return { error: 'fuel' };
+    if (p.gold < CQ.BOMBER_GOLD) return { error: 'gold' };
+    if (p.energy < CQ.BOMBER_ENERGY) return { error: 'energy' };
+    const cell = state.cells[targetId];
+    if (!cell || !cell.land || !cell.owner || cell.owner === playerId) return { error: 'badtarget' };
+    p.fuel -= CQ.BOMBER_FUEL; p.gold -= CQ.BOMBER_GOLD; p.energy -= CQ.BOMBER_ENERGY;
+    p.abilities.bomberCd = CQ.BOMBER_CD;
+    cell.troops = Math.max(1, Math.floor(cell.troops * (1 - CQ.BOMBER_PCT)));
+    if (cell.capital) damageHq(state, cell, CQ.HQ_BOMBER_DMG, playerId);
+    state.events.push({ type: 'bomber', player: playerId, target: targetId });
+    return { ok: true };
+  }
+  function tac(state, playerId) {
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || !p.alive || state.status !== 'playing') return { p: null, error: 'noplayer' };
+    if (!p.abilities.tactics) p.abilities.tactics = { repairCd: 0, shieldCd: 0, mineCd: 0, troopCd: 0, harvesterCd: 0, medicCd: 0 };
+    return { p: p, error: null };
+  }
+  function tacCell(state, playerId, targetId) {
+    const cell = state.cells[targetId];
+    if (!cell || !cell.land || cell.owner !== playerId) return null;
+    return cell;
+  }
+  function useRepair(state, playerId, targetId) {
+    const r = tac(state, playerId); if (r.error) return { error: r.error };
+    const p = r.p;
+    if (p.abilities.tactics.repairCd > 0) return { error: 'cooldown' };
+    const cell = tacCell(state, playerId, targetId);
+    if (!cell) return { error: 'badtarget' };
+    if (p.gold < CQ.REPAIR_GOLD) return { error: 'gold' };
+    p.gold -= CQ.REPAIR_GOLD;
+    p.abilities.tactics.repairCd = CQ.REPAIR_CD;
+    cell.troops = Math.min(CQ.TROOP_CAP, cell.troops + CQ.REPAIR_AMT);
+    state.events.push({ type: 'repair', player: playerId, cell: targetId });
+    return { ok: true };
+  }
+  function useShield(state, playerId, targetId) {
+    const r = tac(state, playerId); if (r.error) return { error: r.error };
+    const p = r.p;
+    if (p.abilities.tactics.shieldCd > 0) return { error: 'cooldown' };
+    const cell = tacCell(state, playerId, targetId);
+    if (!cell) return { error: 'badtarget' };
+    if (p.steel < CQ.SHIELD_STEEL) return { error: 'steel' };
+    p.steel -= CQ.SHIELD_STEEL;
+    p.abilities.tactics.shieldCd = CQ.SHIELD_CD;
+    cell.shieldUntil = state.time + CQ.SHIELD_SECS;
+    state.events.push({ type: 'shield', player: playerId, cell: targetId });
+    return { ok: true };
+  }
+  function useMine(state, playerId, targetId) {
+    const r = tac(state, playerId); if (r.error) return { error: r.error };
+    const p = r.p;
+    if (p.abilities.tactics.mineCd > 0) return { error: 'cooldown' };
+    const cell = tacCell(state, playerId, targetId);
+    if (!cell) return { error: 'badtarget' };
+    if (cell.mine) return { error: 'hasmine' };
+    const isBorder = (state.adj[cell.id] || []).some(n => { const t = state.cells[n]; return t.land && t.owner !== playerId; });
+    if (!isBorder) return { error: 'notborder' };
+    if (p.steel < CQ.MINE_STEEL) return { error: 'steel' };
+    p.steel -= CQ.MINE_STEEL;
+    p.abilities.tactics.mineCd = CQ.MINE_CD;
+    cell.mine = true;
+    state.events.push({ type: 'mine', player: playerId, cell: targetId });
+    return { ok: true };
+  }
+  function useTroop(state, playerId, targetId) {
+    const r = tac(state, playerId); if (r.error) return { error: r.error };
+    const p = r.p;
+    if (p.abilities.tactics.troopCd > 0) return { error: 'cooldown' };
+    const cell = tacCell(state, playerId, targetId);
+    if (!cell) return { error: 'badtarget' };
+    if (p.gold < CQ.TROOP_GOLD) return { error: 'gold' };
+    p.gold -= CQ.TROOP_GOLD;
+    p.abilities.tactics.troopCd = CQ.TROOP_CD;
+    cell.troops = Math.min(CQ.TROOP_CAP, cell.troops + CQ.TROOP_AMT);
+    state.events.push({ type: 'troop', player: playerId, cell: targetId });
+    return { ok: true };
+  }
+  function useHarvester(state, playerId, targetId) {
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || !p.alive || state.status !== 'playing') return { error: 'noplayer' };
+    if ((p.abilities.tactics.harvesterCd || 0) > 0) return { error: 'cooldown' };
+    const cell = state.cells[targetId];
+    if (!cell || cell.owner !== playerId) return { error: 'badtarget' };
+    if (cell.kind !== 'industrial' && cell.kind !== 'oil' && cell.kind !== 'tericium') return { error: 'notdeposit' };
+    if (cell.harvester) return { error: 'hasharvester' };
+    if (p.gold < CQ.HARVESTER_GOLD) return { error: 'gold' };
+    p.gold -= CQ.HARVESTER_GOLD;
+    p.abilities.tactics.harvesterCd = CQ.HARVESTER_CD;
+    cell.harvester = true;
+    state.events.push({ type: 'harvester', player: playerId, cell: targetId });
+    return { ok: true };
+  }
+  function useMedic(state, playerId, targetId) {
+    const r = tac(state, playerId); if (r.error) return { error: r.error };
+    const p = r.p;
+    if (p.abilities.tactics.medicCd > 0) return { error: 'cooldown' };
+    const cell = tacCell(state, playerId, targetId);
+    if (!cell) return { error: 'badtarget' };
+    if (cell.medic) return { error: 'hasmedic' };
+    if (p.gold < CQ.MEDIC_GOLD) return { error: 'gold' };
+    p.gold -= CQ.MEDIC_GOLD;
+    p.abilities.tactics.medicCd = CQ.MEDIC_CD;
+    cell.medic = true;
+    cell.medicUntil = state.time + CQ.MEDIC_SECS;
+    cell.troops = Math.min(CQ.TROOP_CAP, cell.troops + CQ.MEDIC_AMT);
+    state.events.push({ type: 'medic', player: playerId, cell: targetId });
+    return { ok: true };
+  }
+  function hqDamageAmount(state, attacker, target, troops, kind) {
+    if (!target.capital || !target.owner) return 0;
+    const defPlayer = state.players.find(x => x.id === target.owner);
+    const mult = siegeMult(attacker, target, kind) * squadMult(state, attacker, target, defPlayer, kind);
+    return Math.max(1, Math.round(troops * mult * 0.5));
+  }
+  function damageHq(state, cell, amount, attackerId) {
+    if (!cell || !cell.capital || !cell.owner) return false;
+    cell.hqHp = Math.max(0, (cell.hqHp || 0) - amount);
+    if (cell.hqHp <= 0) { eliminatePlayer(state, cell.owner, attackerId, 'hq'); return true; }
+    return false;
+  }
+  function eliminatePlayer(state, victimId, attackerId, how) {
+    const v = state.players.find(x => x.id === victimId);
+    if (!v || !v.alive) return;
+    v.alive = false;
+    const cap = state.cells.find(c => c.land && c.capital && c.owner === victimId);
+    ownedCells(state, victimId).forEach(c => { c.owner = null; c.troops = Math.max(5, Math.floor(c.troops / 2)); c.harvester = false; c.armorUntil = 0; c.medic = false; });
+    state.marches = state.marches.filter(m => m.owner !== victimId);
+    const atk = state.players.find(x => x.id === attackerId);
+    if (atk) atk.stats.elims++;
+    state.events.push({ type: 'eliminate', player: attackerId, victim: victimId });
+    if (how === 'hq') state.events.push({ type: 'hqdestroy', player: attackerId, victim: victimId, cell: cap ? cap.id : null });
+    const alive = state.players.filter(p => p.alive);
+    if (alive.length <= 1 || v.isPlayer) {
+      state.winner = alive.length === 1 ? alive[0].id : attackerId;
+      state.status = 'finished'; state.winHow = 'hq';
+      state.events.push({ type: 'win', player: state.winner, how: 'hq' });
+    }
+  }
   function resolveArrival(state, march) {
     const target = state.cells[march.to];
     const attacker = state.players.find(x => x.id === march.owner);
     if (!target || !target.land) return;
     if (target.owner === march.owner) {
       target.troops = Math.min(CQ.TROOP_CAP, target.troops + march.troops);
+      if (march.kind === 'heavy') target.armorUntil = state.time + 30;
       return;
     }
     const prevOwner = target.owner;
     const defPlayer = prevOwner ? state.players.find(x => x.id === prevOwner) : null;
-    const attEff = march.troops * siegeMult(attacker, target, march.kind);
+    let attEff = march.troops * siegeMult(attacker, target, march.kind);
+    attEff *= squadMult(state, attacker, target, defPlayer, march.kind);
+    if (target.mine && prevOwner && prevOwner !== march.owner) {
+      attEff *= (1 - CQ.MINE_PCT);
+      target.mine = false;
+      state.events.push({ type: 'minehit', player: prevOwner, cell: target.id });
+    }
     const defEff = target.troops * (defPlayer ? defMult(state, defPlayer, target) : 1);
     if (attEff > defEff) {
       target.owner = march.owner;
+      target.mine = false;
+      target.shieldUntil = 0;
+      target.harvester = false;
+      target.armorUntil = 0;
+      target.medic = false;
       target.troops = Math.max(1, Math.round(attEff - defEff));
       attacker.stats.captures++;
       attacker.gold += CQ.GOLD_CAPTURE + (target.capital ? CQ.GOLD_CAPITAL : 0);
       attacker.stats.goldEarned += CQ.GOLD_CAPTURE + (target.capital ? CQ.GOLD_CAPITAL : 0);
       state.events.push({ type: 'capture', player: march.owner, cell: target.id, capital: target.capital });
-      if (prevOwner) {
+      if (target.capital && prevOwner) eliminatePlayer(state, prevOwner, march.owner, 'capital');
+      else if (prevOwner) {
         const left = ownedCells(state, prevOwner).length;
-        if (left === 0) {
-          const prev = state.players.find(x => x.id === prevOwner);
-          if (prev) prev.alive = false;
-          attacker.stats.elims++;
-          state.events.push({ type: 'eliminate', player: march.owner, victim: prevOwner });
-        }
+        if (left === 0) eliminatePlayer(state, prevOwner, march.owner, 'conquer');
       }
     } else {
-      target.troops = Math.max(1, Math.round((defEff - attEff) / (defPlayer ? defMult(state, defPlayer, target) : 1)));
+      let rem = Math.max(1, Math.round((defEff - attEff) / (defPlayer ? defMult(state, defPlayer, target) : 1)));
+      if (march.kind === 'heavy') rem = Math.max(1, Math.round(rem * 0.8));
+      target.troops = rem;
+      if (target.capital && prevOwner) {
+        const hqDmg = hqDamageAmount(state, attacker, target, march.troops, march.kind);
+        if (hqDmg > 0) {
+          damageHq(state, target, hqDmg, march.owner);
+          state.events.push({ type: 'hqhit', player: march.owner, cell: target.id, dmg: hqDmg });
+        }
+      }
     }
   }
   function aiStep(state, rng) {
@@ -1638,7 +2288,29 @@ const Engine = (() => {
       const mine = ownedCells(state, p.id);
       if (!mine.length) return;
       const borders = mine.filter(c => (state.adj[c.id] || []).some(n => { const t = state.cells[n]; return t.land && t.owner !== p.id; }));
+      const myCap = mine.find(c => c.capital);
+      const hqLow = !!(myCap && (myCap.hqHp || 0) < (myCap.hqHpMax || 100) * 0.5);
       if (!borders.length) return;
+      /* The AI uses the same tactical actions, by the same rules and costs. */
+      const tac3 = p.abilities.tactics;
+      if (tac3 && rng() < 0.35) {
+        const weak = mine.filter(c => c.troops < 15).sort((a, b) => a.troops - b.troops)[0];
+        if (weak && tac3.repairCd <= 0 && p.gold >= CQ.REPAIR_GOLD) useRepair(state, p.id, weak.id);
+        else if (tac3.troopCd <= 0 && p.gold >= CQ.TROOP_GOLD && borders.length) useTroop(state, p.id, borders[Math.floor(rng() * borders.length)].id);
+      }
+      if (tac3 && rng() < 0.25 && borders.length) {
+        const threatened = (hqLow && myCap) ? myCap : borders[Math.floor(rng() * borders.length)];
+        if (tac3.shieldCd <= 0 && p.steel >= CQ.SHIELD_STEEL) useShield(state, p.id, threatened.id);
+        else if (tac3.mineCd <= 0 && p.steel >= CQ.MINE_STEEL && !threatened.mine) useMine(state, p.id, threatened.id);
+      }
+      if (tac3 && tac3.harvesterCd <= 0 && p.gold >= CQ.HARVESTER_GOLD && rng() < 0.3) {
+        const deposit = mine.filter(c => (c.kind === 'industrial' || c.kind === 'oil' || c.kind === 'tericium') && !c.harvester)[0];
+        if (deposit) useHarvester(state, p.id, deposit.id);
+      }
+      if (tac3 && tac3.medicCd <= 0 && p.gold >= CQ.MEDIC_GOLD && rng() < 0.2) {
+        const hurt = (hqLow && myCap && !myCap.medic) ? myCap : mine.filter(c => !c.medic && c.troops < 20).sort((a, b) => ((a.capital ? 0 : 1) - (b.capital ? 0 : 1)) || (a.troops - b.troops))[0];
+        if (hurt) useMedic(state, p.id, hurt.id);
+      }
       const from = borders[Math.floor(rng() * borders.length)];
       if (from.troops < 12) return;
       const neighbors = (state.adj[from.id] || []).map(n => state.cells[n]).filter(c => c.land && c.owner !== p.id);
@@ -1652,6 +2324,7 @@ const Engine = (() => {
         let s = c.owner ? 0 : 2;
         if (c.kind === 'tericium') s += 6;
         if (c.capital) s += 1;
+        if (myCap && (state.adj[myCap.id] || []).includes(c.id)) s += 1;
         s -= c.troops / 20;
         return s;
       };
@@ -1665,12 +2338,33 @@ const Engine = (() => {
         p.steel -= CQ.TANK_STEEL; p.energy -= CQ.TANK_ENERGY;
         p.abilities.tankArmed = true; p.abilities.tankKind = 'tank';
       }
+      if (isEnemy && target.capital && !p.abilities.walkerArmed && (p.abilities.walkerCd || 0) <= 0 && p.steel >= CQ.WALKER_STEEL && p.energy >= CQ.WALKER_ENERGY + attackEnergyCost(sent) && rng() < 0.3) {
+        p.steel -= CQ.WALKER_STEEL; p.energy -= CQ.WALKER_ENERGY;
+        p.abilities.walkerArmed = true; p.abilities.walkerCd = CQ.WALKER_CD;
+        state.events.push({ type: 'walker', player: p.id });
+      }
+      if (isEnemy && !p.abilities.squadArmed && !p.abilities.tankArmed && !p.abilities.walkerArmed && rng() < 0.35) {
+        const sqKind = target.capital ? (rng() < 0.5 ? 'grenadier' : 'artillery') : (rng() < 0.5 ? 'rifle' : 'sniper');
+        const sq = CQ.SQUADS[sqKind];
+        if ((p.abilities.squadCds[sqKind] || 0) <= 0 && p.gold >= sq.gold && (sq.steel || 0) <= p.steel && p.energy >= sq.energy + attackEnergyCost(sent)) {
+          p.gold -= sq.gold; if (sq.steel) p.steel -= sq.steel; p.energy -= sq.energy;
+          p.abilities.squadArmed = sqKind; p.abilities.squadCds[sqKind] = sq.cd;
+          state.events.push({ type: 'squad', player: p.id, kind: sqKind });
+        }
+      }
       send(state, p.id, from.id, target.id, ratio);
       if (rng() < 0.06 && p.gold >= CQ.AIR_GOLD && p.energy >= CQ.AIR_ENERGY && (p.abilities.airCd || 0) <= 0) {
         const human = state.players.find(x => x.isPlayer);
         if (human && human.alive) {
           const big = ownedCells(state, human.id).slice().sort((a, b) => b.troops - a.troops)[0];
           if (big && big.troops >= 30) useAirStrike(state, p.id, big.id);
+        }
+      }
+      if (rng() < 0.03 && p.fuel >= CQ.BOMBER_FUEL && p.gold >= CQ.BOMBER_GOLD && p.energy >= CQ.BOMBER_ENERGY && (p.abilities.bomberCd || 0) <= 0) {
+        const human = state.players.find(x => x.isPlayer);
+        if (human && human.alive) {
+          const big = ownedCells(state, human.id).slice().sort((a, b) => b.troops - a.troops)[0];
+          if (big && big.troops >= 30) useBomber(state, p.id, big.id);
         }
       }
     });
@@ -1683,18 +2377,41 @@ const Engine = (() => {
       const d = Math.min(step, left);
       left -= d;
       state.time += d;
+      state.dayT = ((state.dayT || 0) + d) % CQ.DAY_SECS;
+      state.weatherT = (state.weatherT || 0) - d;
+      if (state.weatherT <= 0) {
+        const rng2 = (opts && opts.rng) || Math.random;
+        const cur = state.weather || 'clear';
+        let next = cur;
+        while (next === cur) next = rng2() < 0.4 ? 'clear' : ['rain', 'storm', 'fog'][Math.floor(rng2() * 3)];
+        state.weather = next;
+        state.weatherT = CQ.WEATHER_SECS * (0.75 + rng2() * 0.5);
+        state.events.push({ type: 'weather', weather: next });
+      }
       state.players.forEach(p => {
         if (!p.alive) return;
         p.energy = Math.min(CQ.ENERGY_MAX, p.energy + CQ.ENERGY_REGEN * d);
+        p.outposts = outpostCounts(state, p.id);
         const mine = ownedCells(state, p.id);
-        let ind = 0, oil = 0, teri = 0;
-        mine.forEach(c => { if (c.kind === 'industrial') ind++; else if (c.kind === 'oil') oil++; else if (c.kind === 'tericium') teri++; });
-        p.steel += CQ.STEEL_RATE * ind * d;
-        p.fuel += CQ.FUEL_RATE * oil * d;
-        p.tericium += CQ.TERI_RATE * teri * d;
-        mine.forEach(c => { c.troops = Math.min(CQ.TROOP_CAP, c.troops + CQ.GEN_RATE * genMult(p) * d); });
+        let ind = 0, oil = 0, teri = 0, mInd = 0, mOil = 0, mTeri = 0;
+        mine.forEach(c => { const isMine = c.outpost && c.outpost.type === 'mine'; if (c.kind === 'industrial') { ind++; if (isMine) mInd++; } else if (c.kind === 'oil') { oil++; if (isMine) mOil++; } else if (c.kind === 'tericium') { teri++; if (isMine) mTeri++; } });
+        p.steel += CQ.STEEL_RATE * (ind + CQ.OUTPOST_MINE * mInd) * d;
+        p.fuel += CQ.FUEL_RATE * (oil + CQ.OUTPOST_MINE * mOil) * d;
+        p.tericium += CQ.TERI_RATE * (teri + CQ.OUTPOST_MINE * mTeri) * d;
+        const harvMult = 1 + CQ.OUTPOST_HARV * ((p.outposts && p.outposts.refinery) || 0);
+        mine.forEach(c => { if (c.harvester) { if (c.kind === 'industrial') p.steel += CQ.HARV_STEEL * harvMult * d; else if (c.kind === 'oil') p.fuel += CQ.HARV_FUEL * harvMult * d; else if (c.kind === 'tericium') p.tericium += CQ.HARV_TERI * harvMult * d; } });
+        mine.forEach(c => { c.troops = Math.min(CQ.TROOP_CAP, c.troops + CQ.GEN_RATE * genMult(p) * terrainGen(c) * d); });
+        const cap0 = mine.find(c => c.capital);
+        if (cap0) cap0.hqHp = Math.min(cap0.hqHpMax || 100, (cap0.hqHp || 0) + (CQ.HQ_REGEN + (cap0.medic ? 1 : 0)) * d);
+        mine.forEach(c => { if (c.medic) { if (state.time >= (c.medicUntil || 0)) c.medic = false; else c.troops = Math.min(CQ.TROOP_CAP, c.troops + CQ.MEDIC_RATE * d); } });
         if (p.abilities.carrierCd > 0) p.abilities.carrierCd = Math.max(0, p.abilities.carrierCd - d);
         if (p.abilities.airCd > 0) p.abilities.airCd = Math.max(0, p.abilities.airCd - d);
+        if (p.abilities.bomberCd > 0) p.abilities.bomberCd = Math.max(0, p.abilities.bomberCd - d);
+        if (p.abilities.walkerCd > 0) p.abilities.walkerCd = Math.max(0, p.abilities.walkerCd - d);
+        const sq = p.abilities.squadCds;
+        if (sq) ['rifle', 'grenadier', 'artillery', 'sniper', 'heavy'].forEach(k => { if (sq[k] > 0) sq[k] = Math.max(0, sq[k] - d); });
+        const tac2 = p.abilities.tactics;
+        if (tac2) ['repairCd', 'shieldCd', 'mineCd', 'troopCd', 'harvesterCd', 'medicCd'].forEach(k => { if (tac2[k] > 0) tac2[k] = Math.max(0, tac2[k] - d); });
       });
       const done = [];
       state.marches.forEach(m => {
@@ -1712,16 +2429,18 @@ const Engine = (() => {
       state.players.forEach(p => {
         if (!p.alive) return;
         const n = ownedCells(state, p.id).length;
-        if (n === landTotal) { state.winner = p.id; state.status = 'finished'; state.events.push({ type: 'win', player: p.id, how: 'conquer' }); }
+        if (n === landTotal) { state.winner = p.id; state.status = 'finished'; state.winHow = 'conquer'; state.events.push({ type: 'win', player: p.id, how: 'conquer' }); }
         else if (n / landTotal >= CQ.DOM_PCT) holder = p.id;
       });
       if (state.status === 'finished') return;
       if (holder) {
         if (state.domination.holder === holder) {
           state.domination.t += d;
-          if (state.domination.t >= CQ.DOM_SECS) { state.winner = holder; state.status = 'finished'; state.events.push({ type: 'win', player: holder, how: 'domination' }); }
+          if (state.domination.t >= CQ.DOM_SECS) { state.winner = holder; state.status = 'finished'; state.winHow = 'domination'; state.events.push({ type: 'win', player: holder, how: 'domination' }); }
         } else { state.domination.holder = holder; state.domination.t = d; }
       } else { state.domination.holder = null; state.domination.t = 0; }
+      const aliveNow = state.players.filter(p => p.alive);
+      if (state.status === 'playing' && aliveNow.length === 1) { state.winner = aliveNow[0].id; state.status = 'finished'; state.winHow = 'hq'; state.events.push({ type: 'win', player: aliveNow[0].id, how: 'hq' }); }
       const human = state.players.find(x => x.isPlayer);
       if (human && human.alive && ownedCells(state, human.id).length === 0) {
         human.alive = false;
@@ -1732,14 +2451,14 @@ const Engine = (() => {
       }
       state.players.forEach(p => {
         if (p.connection === 'left' && p.leftAt && state.time - p.leftAt > 30) {
-          ownedCells(state, p.id).forEach(c => { c.owner = null; c.troops = Math.max(5, Math.floor(c.troops / 2)); });
+          ownedCells(state, p.id).forEach(c => { c.owner = null; c.troops = Math.max(5, Math.floor(c.troops / 2)); c.harvester = false; c.armorUntil = 0; c.medic = false; });
           p.alive = false;
           state.events.push({ type: 'leftgone', player: p.id });
         }
       });
     }
   }
-  return { playerObj, newMatch, send, useTank, useCarrier, useAirStrike, tick, cellById, ownedCells, isFortified, genMult, defMult, siegeMult, placeDeposits };
+  return { playerObj, newMatch, send, useTank, useWalker, useSquad, useCarrier, useAirStrike, useBomber, useRepair, useShield, useMine, useTroop, useHarvester, useMedic, tick, cellById, ownedCells, isFortified, genMult, defMult, siegeMult, marchDuration, terrainOf, placeDeposits, hqDamageAmount, dayPhase, isNight };
 })();
 
 /* ---------- HQ ---------- */
@@ -2013,7 +2732,7 @@ const Cutscene = (() => {
 /* ---------- Game (match lifecycle, rendering, input) ---------- */
 const Game = (() => {
   let match = null, mode = 'bot', matchRng = null;
-  let selected = null, ratio = 50, paused = false, airTargeting = false;
+  let selected = null, ratio = 50, paused = false, airTargeting = false, bomberTargeting = false, hqBannerT = null;
   let view = { x: 0, y: 0, scale: 1 };
   let pointers = new Map(), drag = null, pinch = null, lastTap = 0, lastTapCell = null;
   let loopTimer = null, onlinePolling = false;
@@ -2054,7 +2773,8 @@ const Game = (() => {
   function stopLoop() { if (loopTimer) { clearInterval(loopTimer); loopTimer = null; } }
   function drainEvents() {
     if (!match || !match.events) return;
-    const evs = match.events.splice(0, match.events.length);
+    const evs = match.events.filter(e => e.type !== 'win');
+    match.events = match.events.filter(e => e.type === 'win');
     const p = Progress.get();
     evs.forEach(ev => {
       if (ev.type === 'capture' && ev.player === meId()) {
@@ -2068,8 +2788,26 @@ const Game = (() => {
         Missions.add('elims', 1);
         p.eliminations++;
         Core.toast(Factions.byId(match.players.find(x => x.id === ev.victim).faction).name + ' ' + t('playerLeft'));
-      } else if (ev.type === 'airstrike') { SFX.play('air'); if (ev.target != null) planeFlyby(ev.target); }
+      } else if (ev.type === 'weather') Core.toast(t('wxNow') + ': ' + t('wx_' + ev.weather) + ' - ' + t('wxFx_' + ev.weather));
+      else if (ev.type === 'airstrike') { SFX.play('air'); if (ev.target != null) planeFlyby(ev.target); }
+      else if (ev.type === 'hqdestroy') {
+        SFX.play('air');
+        const vc = ev.cell != null ? Engine.cellById(match, ev.cell) : null;
+        if (vc) { boom(vc); shakeMap(); }
+        const victim = match.players.find(x => x.id === ev.victim);
+        showHqBanner(victim ? Factions.byId(victim.faction).name + ' ' + t('hqDestroyed') : t('hqDestroyed'));
+      }
+      else if (ev.type === 'hqhit') { const hc = Engine.cellById(match, ev.cell); if (hc) floatText(hc, '-' + ev.dmg + ' HQ', '#f87171'); }
+      else if (ev.type === 'bomber') { SFX.play('air'); if (ev.target != null) bomberFlyby(ev.target); }
+      else if (ev.type === 'medic' && ev.player === meId()) { const mc = Engine.cellById(match, ev.cell); if (mc) floatText(mc, '+25', '#4ade80'); }
+      else if (ev.type === 'minehit') { SFX.play('air'); const mc = Engine.cellById(match, ev.cell); if (mc) { boom(mc); shakeMap(); } if (ev.player === meId()) Core.toast(t('mineHit')); }
+      else if (ev.type === 'repair' && ev.player === meId()) { const rc = Engine.cellById(match, ev.cell); if (rc) floatText(rc, '+20', '#4ade80'); }
+      else if (ev.type === 'shield' && ev.player === meId()) { const sc = Engine.cellById(match, ev.cell); if (sc) floatText(sc, t('actShield'), '#60a5fa'); }
+      else if (ev.type === 'mine' && ev.player === meId()) { const nc = Engine.cellById(match, ev.cell); if (nc) floatText(nc, t('actMine'), '#fbbf24'); }
+      else if (ev.type === 'troop' && ev.player === meId()) { const tc = Engine.cellById(match, ev.cell); if (tc) floatText(tc, '+15', '#4ade80'); }
       else if (ev.type === 'tank') SFX.play('tank');
+      else if (ev.type === 'walker') SFX.play('tank');
+      else if (ev.type === 'squad') SFX.play('tank');
       else if (ev.type === 'win') { /* handled by endMatch */ }
     });
     if (evs.length) { Progress.save(); updateMissionDot(); }
@@ -2099,7 +2837,7 @@ const Game = (() => {
         p.xp += 25;
         if (match.time < 300) { p.fastWins++; }
         const how = match.events.find(e => e.type === 'win');
-        if (how && how.how === 'domination') p.dominationWins++;
+        if ((match.winHow || (how && how.how)) === 'domination') p.dominationWins++;
       } else {
         p.losses++;
         p.xp += 10;
@@ -2112,8 +2850,11 @@ const Game = (() => {
     Progress.save();
     Achievements.checkAll();
     const sum = $('#cqSummaryModal');
+    $('#cqSummaryEmblem').innerHTML = Factions.emblemSVG(Factions.byId(mp ? mp.faction : 'iron').emblem, 56, mp ? mp.color : '#7C3AED');
     $('#cqSummaryTitle').textContent = won ? t('victory') : t('defeat');
-    $('#cqSummarySub').textContent = won ? (match.events.find(e => e.type === 'win' && e.how === 'domination') ? t('winDomination') : t('winConquer')) : t('loseAll');
+    const winEv = match.events.find(e => e.type === 'win');
+    const winHow = match.winHow || (winEv && winEv.how);
+    $('#cqSummarySub').textContent = won ? (winHow === 'hq' ? t('winHq') : winHow === 'domination' ? t('winDomination') : t('winConquer')) : (winHow === 'hq' ? t('loseHq') : t('loseAll'));
     $('#cqSumControl').textContent = control + '%';
     $('#cqSumTime').textContent = Core.fmtTime(match.time);
     $('#cqSumGold').textContent = goldEarned;
@@ -2126,17 +2867,13 @@ const Game = (() => {
     const c = Engine.cellById(match, id);
     return { x: c.x * (CQ.CELL + CQ.GAP) + CQ.CELL / 2, y: c.y * (CQ.CELL + CQ.GAP) + CQ.CELL / 2 };
   }
-  function terrainSVG(terrain) {
-    if (terrain === 'mountain') return '<svg class="cq-terr-terrain" viewBox="0 0 64 64" preserveAspectRatio="none"><path d="M6 52 L22 20 L34 40 L44 16 L58 52 Z" fill="rgba(30,27,41,.55)"/><path d="M22 20 L27 30 L19 30 Z M44 16 L49 26 L41 26 Z" fill="rgba(255,255,255,.85)"/></svg>';
-    if (terrain === 'forest') return '<svg class="cq-terr-terrain" viewBox="0 0 64 64" preserveAspectRatio="none"><path d="M14 44 L22 22 L30 44 Z M30 48 L40 20 L50 48 Z" fill="rgba(20,60,35,.6)"/><rect x="20" y="44" width="4" height="8" fill="rgba(60,40,20,.7)"/><rect x="38" y="48" width="4" height="8" fill="rgba(60,40,20,.7)"/></svg>';
-    if (terrain === 'desert') return '<svg class="cq-terr-terrain" viewBox="0 0 64 64" preserveAspectRatio="none"><circle cx="48" cy="14" r="7" fill="rgba(255,236,180,.8)"/><path d="M4 46 q12 -10 24 0 q12 10 24 0" fill="none" stroke="rgba(160,120,60,.55)" stroke-width="3" stroke-linecap="round"/><path d="M4 56 q12 -10 24 0 q12 10 24 0" fill="none" stroke="rgba(160,120,60,.4)" stroke-width="3" stroke-linecap="round"/></svg>';
-    if (terrain === 'river') return '<svg class="cq-terr-terrain" viewBox="0 0 64 64" preserveAspectRatio="none"><path d="M0 18 C16 8 32 28 48 16 C54 12 60 14 64 16 L64 30 C56 26 52 24 46 28 C30 38 16 20 0 30 Z" fill="rgba(59,130,246,.55)"/></svg>';
-    return '';
-  }
+  function cols() { return (match && match.cols) || CQ.COLS; }
+  function rows() { return (match && match.rows) || CQ.ROWS; }
+  function terrainSVG(terrain) { return Icons.terrainSVG(terrain); }
   function buildTerrainSVG() {
     const m = match;
-    const W = CQ.COLS * CQ.CELL + (CQ.COLS - 1) * CQ.GAP;
-    const H = CQ.ROWS * CQ.CELL + (CQ.ROWS - 1) * CQ.GAP;
+    const W = cols() * CQ.CELL + (cols() - 1) * CQ.GAP;
+    const H = rows() * CQ.CELL + (rows() - 1) * CQ.GAP;
     const cx = c => c.x * (CQ.CELL + CQ.GAP) + CQ.CELL / 2;
     const cy = c => c.y * (CQ.CELL + CQ.GAP) + CQ.CELL / 2;
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
@@ -2147,20 +2884,20 @@ const Game = (() => {
     m.cells.forEach(c => {
       if (c.land) return;
       const x = cx(c), y = cy(c);
-      s += '<path d="M' + (x - 14) + ' ' + (y - 6) + ' q7 -7 14 0 q7 7 14 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M' + (x - 14) + ' ' + (y + 8) + ' q7 -7 14 0 q7 7 14 0" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-linecap="round"/>';
+      s += '<path class="cq-wave" d="M' + (x - 14) + ' ' + (y - 6) + ' q7 -7 14 0 q7 7 14 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path class="cq-wave" d="M' + (x - 14) + ' ' + (y + 8) + ' q7 -7 14 0 q7 7 14 0" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-linecap="round"/>';
     });
     Object.keys(m.sea || {}).forEach(k => {
       const ids = k.split('-').map(Number);
       const a = m.cells[ids[0]], b = m.cells[ids[1]];
       if (!a || !b) return;
       const mx = (cx(a) + cx(b)) / 2, my = (cy(a) + cy(b)) / 2;
-      s += '<line x1="' + cx(a) + '" y1="' + cy(a) + '" x2="' + cx(b) + '" y2="' + cy(b) + '" stroke="rgba(255,255,255,.5)" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round"/><path d="M' + (mx - 7) + ' ' + my + ' q3.5 -4 7 0 q3.5 4 7 0" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="2" stroke-linecap="round"/>';
+      s += '<line x1="' + cx(a) + '" y1="' + cy(a) + '" x2="' + cx(b) + '" y2="' + cy(b) + '" stroke="rgba(255,255,255,.5)" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round"/><path class="cq-wave" d="M' + (mx - 7) + ' ' + my + ' q3.5 -4 7 0 q3.5 4 7 0" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="2" stroke-linecap="round"/>';
     });
     const rivers = m.cells.filter(c => c.land && c.terrain === 'river');
     rivers.forEach(c => {
       rivers.forEach(d => {
         if (d.id <= c.id) return;
-        if ((m.adj[c.id] || []).includes(d.id)) s += '<line x1="' + cx(c) + '" y1="' + cy(c) + '" x2="' + cx(d) + '" y2="' + cy(d) + '" stroke="rgba(59,130,246,.6)" stroke-width="5" stroke-linecap="round"/>';
+        if ((m.adj[c.id] || []).includes(d.id)) s += '<line class="cq-river-flow" x1="' + cx(c) + '" y1="' + cy(c) + '" x2="' + cx(d) + '" y2="' + cy(d) + '" stroke="rgba(59,130,246,.6)" stroke-width="5" stroke-linecap="round"/>';
       });
     });
     s += '</svg>';
@@ -2188,8 +2925,17 @@ const Game = (() => {
       d.style.height = CQ.CELL + 'px';
       layer.appendChild(d);
     });
-    $('#cqMapInner').style.width = (CQ.COLS * CQ.CELL + (CQ.COLS - 1) * CQ.GAP) + 'px';
-    $('#cqMapInner').style.height = (CQ.ROWS * CQ.CELL + (CQ.ROWS - 1) * CQ.GAP) + 'px';
+    $('#cqMapInner').style.width = (cols() * CQ.CELL + (cols() - 1) * CQ.GAP) + 'px';
+    $('#cqMapInner').style.height = (rows() * CQ.CELL + (rows() - 1) * CQ.GAP) + 'px';
+  }
+  function baseStripHTML(owner) {
+    const lvls = { command: owner.hq.command || 0, barracks: owner.hq.barracks || 0, factory: owner.hq.factory || 0, airfield: owner.hq.factory || 0, refinery: owner.hq.barracks || 0 };
+    const names = { command: 'Command Center', barracks: 'Barracks', factory: 'War Factory', airfield: 'Airfield', refinery: 'Refinery' };
+    const icons = { command: 'command', barracks: 'barracks', factory: 'factory', airfield: 'airfield', refinery: 'refinery' };
+    return '<span class="cq-base-strip">' + ['command', 'barracks', 'factory', 'airfield', 'refinery'].map(k => {
+      const lvl = lvls[k];
+      return '<span class="cq-base-bldg' + (lvl > 0 ? '' : ' lvl0') + '" data-building="' + k + '" title="' + names[k] + ' Lv' + lvl + '" style="color:' + (lvl > 0 ? owner.color : 'rgba(255,255,255,.55)') + '">' + Icons.logo(icons[k], 10) + '</span>';
+    }).join('') + '</span>';
   }
   function renderMap() {
     if (!match) return;
@@ -2206,13 +2952,29 @@ const Game = (() => {
       el.classList.toggle('capital', !!c.capital);
       el.classList.toggle('deposit', c.kind === 'tericium');
       el.classList.toggle('sel', selected === c.id);
+      el.classList.toggle('shielded', !!(c.shieldUntil && match.time < c.shieldUntil));
+      el.classList.toggle('mined', !!c.mine);
       const star = c.capital ? '<svg class="cq-terr-star" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg>' : '';
       const emblem = (c.capital && owner) ? Factions.emblemSVG(Factions.byId(owner.faction).emblem, 15, '#fff') : '';
-      const tankBadge = (c.capital && owner && owner.isPlayer && mp && mp.abilities.tankArmed) ? '<span class="cq-force-badge">' + Icons.unitSVG('tank', 14, mp.abilities.tankKind === 'teri-tank' ? '#c4b5fd' : '#fff') + '</span>' : '';
+      const armedIcons = (c.capital && owner && owner.isPlayer && mp) ? ((mp.abilities.tankArmed ? Icons.unitSVG('tank', 13, mp.abilities.tankKind === 'teri-tank' ? '#c4b5fd' : '#fff') : '') + (mp.abilities.walkerArmed ? Icons.unitSVG('walker', 13, '#fff') : '') + (mp.abilities.squadArmed ? Icons.unitSVG(mp.abilities.squadArmed, 13, '#fff') : '')) : '';
+      const nArmed = (c.capital && owner && owner.isPlayer && mp) ? ((mp.abilities.tankArmed ? 1 : 0) + (mp.abilities.walkerArmed ? 1 : 0) + (mp.abilities.squadArmed ? 1 : 0)) : 0;
+      const tankBadge = armedIcons ? '<span class="cq-force-badge' + (nArmed > 1 ? ' wide' : '') + '">' + armedIcons + '</span>' : '';
       const shipBadge = (c.capital && owner && owner.isPlayer && mp && match.time < (mp.abilities.carrierUntil || 0)) ? '<span class="cq-force-badge ship">' + Icons.unitSVG('ship', 14, '#fff') + '</span>' : '';
-      el.innerHTML = terrainSVG(c.terrain) + star + emblem + tankBadge + shipBadge + '<span class="cq-terr-line">' + forceSVG(c) + '<span class="cq-terr-count num">' + Math.floor(c.troops) + '</span></span>' + kindIcon(c.kind);
+      const shieldGlyph = (c.shieldUntil && match.time < c.shieldUntil) ? '<span class="cq-shield-glyph">' + Icons.logo('shield', 13) + '</span>' : '';
+      const mineGlyph = c.mine ? '<span class="cq-mine-glyph">' + Icons.logo('mine', 13) + '</span>' : '';
+      const harvGlyph = c.harvester ? '<span class="cq-harv-glyph">' + Icons.logo('harvester', 13) + '<span class="cq-harv-dust"></span></span>' : '';
+      const medicGlyph = c.medic ? '<span class="cq-medic-glyph">' + Icons.logo('medic', 13) + '</span>' : '';
+      const outGlyph = c.outpost ? '<span class="cq-out-glyph">' + Icons.logo(c.outpost.type, 13) + '</span>' : '';
+      const baseStrip = (c.capital && owner) ? baseStripHTML(owner) : '';
+      const hqBar = (c.capital && owner && c.hqHpMax) ? '<span class="cq-hq-bar"><span style="width:' + Math.max(0, Math.round((c.hqHp || 0) / c.hqHpMax * 100)) + '%;background:' + ((c.hqHp || 0) / c.hqHpMax > 0.5 ? '#4ade80' : (c.hqHp || 0) / c.hqHpMax > 0.25 ? '#fbbf24' : '#f87171') + '"></span></span>' : '';
+      el.innerHTML = terrainSVG(c.terrain) + star + emblem + tankBadge + shipBadge + '<span class="cq-terr-line">' + forceSVG(c) + '<span class="cq-terr-count num">' + Math.floor(c.troops) + '</span></span>' + shieldGlyph + mineGlyph + harvGlyph + medicGlyph + outGlyph + kindIcon(c.kind) + baseStrip + hqBar;
       el.title = c.kind === 'tericium' ? t('teriDeposit') : (c.capital ? (owner && owner.isPlayer ? t('yourCapital') : t('enemyCapital')) : '');
     });
+    const outer = $('#cqMapOuter');
+    const botWx = mode === 'bot' && match.dayT != null;
+    outer.classList.toggle('cq-night', botWx && Engine.isNight(match));
+    const wxFx = $('#cqWxFx');
+    if (wxFx) wxFx.className = 'cq-wx-fx' + (botWx ? (Engine.isNight(match) ? ' cq-fx-night' : '') + ' cq-fx-' + (match.weather || 'clear') : '');
     const marchLayer = $('#cqMarchLayer');
     marchLayer.innerHTML = '';
     match.marches.forEach(m => {
@@ -2223,11 +2985,13 @@ const Game = (() => {
         const pr = Core.clamp(m.progress - k * 0.06, 0, 1);
         const x = a.x + (b.x - a.x) * pr, y = a.y + (b.y - a.y) * pr;
         const dot = document.createElement('div');
-        dot.className = 'cq-march-dot';
-        dot.style.left = (x - 8) + 'px'; dot.style.top = (y - 8) + 'px';
+        const isSquad = ['rifle', 'grenadier', 'artillery', 'sniper', 'heavy'].includes(m.kind);
+        dot.className = 'cq-march-dot' + (k === 0 ? ' cq-march-lead' : '') + (m.sea ? ' cq-march-ship' : '') + (m.kind === 'walker' ? ' cq-march-walker' : '') + (isSquad ? ' cq-march-squad' : '');
+        const half = m.kind === 'walker' ? 12 : (isSquad ? 10 : 8);
+        dot.style.left = (x - half) + 'px'; dot.style.top = (y - half) + 'px';
         dot.style.background = col; dot.style.opacity = String(1 - k * 0.3);
-        const gkind = (m.kind === 'tank' || m.kind === 'teri-tank') ? 'tank' : (m.sea ? 'ship' : 'infantry');
-        dot.innerHTML = Icons.unitSVG(gkind, 10, '#fff');
+        const gkind = (m.kind === 'tank' || m.kind === 'teri-tank') ? 'tank' : (m.kind === 'walker' ? 'walker' : (isSquad ? m.kind : (m.sea ? 'ship' : 'infantry')));
+        dot.innerHTML = Icons.unitSVG(gkind, m.kind === 'walker' ? 16 : (isSquad ? 13 : 10), '#fff');
         marchLayer.appendChild(dot);
       }
     });
@@ -2237,6 +3001,29 @@ const Game = (() => {
     if (t >= 30) return '<span class="cq-force">' + Icons.unitSVG('tank', 14, '#fff') + '</span><span class="cq-force">' + Icons.unitSVG('infantry', 12, '#fff') + '</span>';
     if (t >= 8) return '<span class="cq-force">' + Icons.unitSVG('tank', 14, '#fff') + '</span>';
     return '<span class="cq-force">' + Icons.unitSVG('infantry', 13, '#fff') + '</span>';
+  }
+  function showHqBanner(text) {
+    const b = $('#cqHqBanner');
+    if (!b) return;
+    b.textContent = text;
+    b.classList.remove('hidden');
+    clearTimeout(hqBannerT);
+    hqBannerT = setTimeout(() => b.classList.add('hidden'), 2600);
+  }
+  function bomberFlyby(cellId) {
+    const layer = $('#cqFxLayer');
+    const cell = match ? Engine.cellById(match, cellId) : null;
+    if (!cell || !layer) return;
+    const c = cellCenter(cellId);
+    const el = document.createElement('div');
+    el.className = 'cq-plane';
+    el.innerHTML = Icons.unitSVG('bomber', 30, '#fff');
+    el.style.left = '-50px'; el.style.top = Math.max(0, c.y - 70) + 'px';
+    layer.appendChild(el);
+    requestAnimationFrame(() => { el.style.left = (c.x - 15) + 'px'; el.style.top = (c.y - 15) + 'px'; });
+    setTimeout(() => { shockwave(cell); boom(cell); shakeMap(); }, 650);
+    setTimeout(() => { el.style.left = '110%'; el.style.top = Math.max(0, c.y - 90) + 'px'; }, 700);
+    setTimeout(() => { el.remove(); }, 1500);
   }
   function planeFlyby(cellId) {
     const layer = $('#cqFxLayer');
@@ -2249,7 +3036,26 @@ const Game = (() => {
     el.style.left = '-44px'; el.style.top = Math.max(0, c.y - 70) + 'px';
     layer.appendChild(el);
     requestAnimationFrame(() => { el.style.left = (c.x - 13) + 'px'; el.style.top = (c.y - 13) + 'px'; });
-    setTimeout(() => { shockwave(cell); el.remove(); }, 650);
+    setTimeout(() => { shockwave(cell); boom(cell); shakeMap(); el.remove(); }, 650);
+  }
+  function boom(cell) {
+    const layer = $('#cqFxLayer');
+    if (!layer) return;
+    const c = cellCenter(cell.id);
+    const el = document.createElement('div');
+    el.className = 'cq-boom';
+    el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 600);
+  }
+  function shakeMap() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const outer = $('#cqMapOuter');
+    if (!outer) return;
+    outer.classList.remove('cq-shake');
+    void outer.offsetWidth;
+    outer.classList.add('cq-shake');
+    setTimeout(() => outer.classList.remove('cq-shake'), 450);
   }
   function floatText(cell, text, color) {
     const layer = $('#cqFxLayer');
@@ -2284,11 +3090,17 @@ const Game = (() => {
     $('#cqEnergyFill').style.width = (mp.energy / CQ.ENERGY_MAX * 100) + '%';
     eBox.classList.toggle('low', mp.energy < 25);
     $('#cqHudTimer').textContent = Core.fmtTime(match.time);
+    const wxChip = $('#cqWxChip');
+    if (mode === 'bot' && match.dayT != null) {
+      wxChip.classList.remove('hidden');
+      wxChip.textContent = t('phase_' + Engine.dayPhase(match)) + ' · ' + t('wx_' + (match.weather || 'clear')) + ' · ' + t('wxFx_' + (match.weather || 'clear'));
+    } else wxChip.classList.add('hidden');
     const sorted = match.players.slice().sort((a, b) => Engine.ownedCells(match, b.id).length - Engine.ownedCells(match, a.id).length).slice(0, 5);
     $('#cqLeader').innerHTML = sorted.map(p => {
       const n = Engine.ownedCells(match, p.id).length;
       const pct = Math.round(n / match.landCount * 100);
-      return '<span class="cq-leader-item' + (p.id === meId() ? ' me' : '') + '"><span class="cq-leader-emblem">' + Factions.emblemSVG(Factions.byId(p.faction).emblem, 14, p.color) + '</span>' + Core.esc(p.name) + ' · ' + pct + '%' + (p.alive ? '' : ' · out') + '</span>';
+      const cap = match.cells.find(c => c.land && c.capital && c.owner === p.id);
+      return '<span class="cq-leader-item' + (p.id === meId() ? ' me' : '') + '"><span class="cq-leader-emblem">' + Factions.emblemSVG(Factions.byId(p.faction).emblem, 14, p.color) + '</span>' + Core.esc(p.name) + ' · ' + pct + '%' + (cap && cap.hqHpMax ? ' · HQ ' + Math.round(cap.hqHp || 0) : '') + (p.alive ? '' : ' · out') + '</span>';
     }).join('');
     const dom = $('#cqDomBar');
     if (match.domination.holder) {
@@ -2297,40 +3109,136 @@ const Game = (() => {
       dom.textContent = (holder && holder.id === meId() ? 'Domination in ' + left + 's' : (holder ? holder.name + ' domination in ' + left + 's' : ''));
       dom.classList.remove('hidden');
     } else dom.classList.add('hidden');
-    const tankBtn = $('#cqAbTank'), carrierBtn = $('#cqAbCarrier'), airBtn = $('#cqAbAir');
+    const tankBtn = $('#cqAbTank'), walkerBtn = $('#cqAbWalker'), carrierBtn = $('#cqAbCarrier'), airBtn = $('#cqAbAir'), bomberBtn = $('#cqAbBomber');
     $('#cqAbTankCost').textContent = CQ.TANK_STEEL + ' Steel';
+    $('#cqAbWalkerCost').textContent = mode === 'online' ? t('botOnly') : CQ.WALKER_STEEL + ' Steel';
     $('#cqAbCarrierCost').textContent = CQ.CARRIER_FUEL + ' Fuel';
     $('#cqAbAirCost').textContent = CQ.AIR_GOLD + ' Gold';
+    $('#cqAbBomberCost').textContent = mode === 'online' ? t('botOnly') : CQ.BOMBER_FUEL + ' Fuel + ' + CQ.BOMBER_GOLD + ' Gold';
     tankBtn.disabled = !mp || (mp.hq.factory || 0) < 1 || mp.steel < CQ.TANK_STEEL || mp.energy < CQ.TANK_ENERGY;
     tankBtn.classList.toggle('armed', !!(mp && mp.abilities.tankArmed));
+    walkerBtn.disabled = !mp || mode === 'online' || (mp.hq.factory || 0) < 1 || mp.steel < CQ.WALKER_STEEL || mp.energy < CQ.WALKER_ENERGY || (mp.abilities.walkerCd || 0) > 0;
+    walkerBtn.classList.toggle('armed', !!(mp && mp.abilities.walkerArmed));
     carrierBtn.disabled = !mp || mp.fuel < CQ.CARRIER_FUEL || mp.energy < CQ.CARRIER_ENERGY || (mp.abilities.carrierCd || 0) > 0;
     carrierBtn.classList.toggle('armed', !!(mp && match.time < (mp.abilities.carrierUntil || 0)));
-    airBtn.disabled = !mp || mp.gold < CQ.AIR_GOLD || mp.energy < CQ.AIR_ENERGY || (mp.abilities.airCd || 0) > 0;
+    airBtn.disabled = !mp || mp.gold < CQ.AIR_GOLD || mp.energy < CQ.AIR_ENERGY || (mp.abilities.airCd || 0) > 0 || (mode === 'bot' && match.weather === 'storm');
     airBtn.classList.toggle('armed', airTargeting);
+    bomberBtn.disabled = !mp || mode === 'online' || mp.fuel < CQ.BOMBER_FUEL || mp.gold < CQ.BOMBER_GOLD || mp.energy < CQ.BOMBER_ENERGY || (mp.abilities.bomberCd || 0) > 0 || (mode === 'bot' && match.weather === 'storm');
+    bomberBtn.classList.toggle('armed', bomberTargeting);
     tankBtn.style.setProperty('--cd', '0%');
+    walkerBtn.style.setProperty('--cd', mp ? Math.round((mp.abilities.walkerCd || 0) / CQ.WALKER_CD * 100) + '%' : '0%');
+    ['rifle', 'grenadier', 'artillery', 'sniper', 'heavy'].forEach(k => {
+      const cap = k.charAt(0).toUpperCase() + k.slice(1);
+      const btn = $('#cqSq' + cap);
+      if (!btn) return;
+      const sq = CQ.SQUADS[k];
+      $('#cqSq' + cap + 'Cost').textContent = mode === 'online' ? t('botOnly') : (sq.steel ? sq.steel + ' Steel + ' : '') + sq.gold + ' Gold';
+      const cd = mp ? ((mp.abilities.squadCds || {})[k] || 0) : 0;
+      btn.style.setProperty('--cd', Math.round(cd / sq.cd * 100) + '%');
+      const gateOk = mp && (!sq.hq || (mp.hq[sq.hq] || 0) >= 1);
+      btn.disabled = !mp || mode === 'online' || !gateOk || cd > 0 || mp.gold < sq.gold || (sq.steel && mp.steel < sq.steel) || mp.energy < sq.energy;
+      btn.classList.toggle('armed', !!(mp && mp.abilities.squadArmed === k));
+    });
     carrierBtn.style.setProperty('--cd', mp ? Math.round((mp.abilities.carrierCd || 0) / CQ.CARRIER_SECS * 100) + '%' : '0%');
     airBtn.style.setProperty('--cd', mp ? Math.round((mp.abilities.airCd || 0) / CQ.AIR_CD * 100) + '%' : '0%');
+    bomberBtn.style.setProperty('--cd', mp ? Math.round((mp.abilities.bomberCd || 0) / CQ.BOMBER_CD * 100) + '%' : '0%');
+    const selCell = selected != null ? Engine.cellById(match, selected) : null;
+    const selOwn = selCell && selCell.owner === meId();
+    const tac = mp.abilities.tactics || { repairCd: 0, shieldCd: 0, mineCd: 0, troopCd: 0, harvesterCd: 0, medicCd: 0 };
+    const tacCfg = { repair: { cost: CQ.REPAIR_GOLD, res: 'gold', cd: tac.repairCd }, shield: { cost: CQ.SHIELD_STEEL, res: 'steel', cd: tac.shieldCd }, mine: { cost: CQ.MINE_STEEL, res: 'steel', cd: tac.mineCd }, troop: { cost: CQ.TROOP_GOLD, res: 'gold', cd: tac.troopCd }, harvest: { cost: CQ.HARVESTER_GOLD, res: 'gold', cd: tac.harvesterCd, can: !!(selCell && (selCell.kind === 'industrial' || selCell.kind === 'oil' || selCell.kind === 'tericium') && !selCell.harvester) }, medic: { cost: CQ.MEDIC_GOLD, res: 'gold', cd: tac.medicCd, can: !!(selCell && !selCell.medic) } };
+    const resName = { gold: 'Gold', steel: 'Steel' };
+    Object.keys(tacCfg).forEach(k => {
+      const cfg = tacCfg[k];
+      const cap = k.charAt(0).toUpperCase() + k.slice(1);
+      const btn = $('#cqTac' + cap);
+      if (!btn) return;
+      $('#cqTac' + cap + 'Cost').textContent = mode === 'online' ? t('botOnly') : cfg.cost + ' ' + resName[cfg.res];
+      const cdEl = $('#cqTac' + cap + 'Cd');
+      const onCd = cfg.cd > 0;
+      cdEl.textContent = onCd ? Math.ceil(cfg.cd) + 's' : '';
+      btn.classList.toggle('cd', onCd);
+      btn.disabled = !selOwn || mode === 'online' || onCd || mp[cfg.res] < cfg.cost || cfg.can === false;
+    });
+    const chip = $('#cqSelCell');
+    if (selCell) {
+      let info = '<b>#' + selCell.id + ' · ' + terrainName(selCell) + '</b>';
+      const fx = terrainFx(terrainOf(selCell));
+      if (selCell.kind === 'industrial' || selCell.kind === 'oil' || selCell.kind === 'tericium') info += ' · ' + fx;
+      else if (terrainOf(selCell) !== 'plain') info += ' · ' + fx;
+      if (selCell.shieldUntil && match.time < selCell.shieldUntil) info += ' · Shield ' + Math.ceil(selCell.shieldUntil - match.time) + 's';
+      if (selCell.capital && selCell.owner && selCell.hqHpMax) info += ' · HQ ' + Math.round(selCell.hqHp || 0) + '/' + Math.round(selCell.hqHpMax || 0);
+      if (selCell.mine) info += ' · Mined';
+      if (selCell.medic) info += ' · Medic ' + Math.ceil(selCell.medicUntil - match.time) + 's';
+      if (selCell.outpost) info += ' · ' + t('outpost_' + selCell.outpost.type) + ' L' + selCell.outpost.level;
+      chip.innerHTML = info;
+    } else chip.textContent = t('selNone');
   }
-  function renderAll() { renderMap(); renderHUD(); }
+  function renderAll() { renderMap(); renderHUD(); renderMinimap(); }
+  let miniSig = '';
+  function renderMinimap() {
+    const el = $('#cqMinimap');
+    if (!el) return;
+    if (!match) { if (miniSig !== '') { el.innerHTML = ''; miniSig = ''; } return; }
+    const sig = match.cells.map(c => c.owner || '-').join('');
+    if (sig === miniSig) { updateMinimapView(); return; }
+    miniSig = sig;
+    const cw = 10, ch = 10;
+    const W = cols() * cw, H = rows() * ch;
+    el.style.aspectRatio = cols() + ' / ' + rows();
+    let rects = '';
+    match.cells.forEach(c => {
+      if (!c.land) return;
+      const owner = c.owner ? match.players.find(p => p.id === c.owner) : null;
+      const col = owner ? owner.color : '#5c5648';
+      rects += '<rect x="' + (c.x * cw) + '" y="' + (c.y * ch) + '" width="9" height="9" fill="' + col + '"/>';
+      if (c.capital) rects += '<circle cx="' + (c.x * cw + 4.5) + '" cy="' + (c.y * ch + 4.5) + '" r="2" fill="#fff"/>';
+    });
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg"><rect width="' + W + '" height="' + H + '" fill="#0f2540"/>' + rects + '<rect id="cqMiniView" fill="none" stroke="#f59e0b" stroke-width="1.5"/></svg>';
+    updateMinimapView();
+  }
+  function updateMinimapView() {
+    const rect = document.getElementById('cqMiniView');
+    const outer = $('#cqMapOuter');
+    if (!rect || !outer || !match) return;
+    const w = outer.clientWidth || 375, h = outer.clientHeight || 300;
+    const cell = CQ.CELL + CQ.GAP;
+    const vx = (-view.x / view.scale) / cell * 10;
+    const vy = (-view.y / view.scale) / cell * 10;
+    const vw = (w / view.scale) / cell * 10;
+    const vh = (h / view.scale) / cell * 10;
+    rect.setAttribute('x', vx); rect.setAttribute('y', vy);
+    rect.setAttribute('width', Math.max(4, vw)); rect.setAttribute('height', Math.max(4, vh));
+  }
+  function centerOnMapPoint(mapX, mapY) {
+    const outer = $('#cqMapOuter');
+    const w = outer.clientWidth || 375, h = outer.clientHeight || 300;
+    view.x = w / 2 - mapX * view.scale;
+    view.y = h / 2 - mapY * view.scale;
+    clampView(); applyView();
+  }
+  function centerOnMinimap(fx, fy) {
+    centerOnMapPoint(fx * cols() * (CQ.CELL + CQ.GAP), fy * rows() * (CQ.CELL + CQ.GAP));
+  }
   function fitView() {
     const outer = $('#cqMapOuter');
     const w = outer.clientWidth || 375;
     const h = Math.round(Math.max(260, Math.min(420, w * 0.62)));
     outer.style.height = h + 'px';
-    view.scale = w / (CQ.COLS * CQ.CELL + (CQ.COLS - 1) * CQ.GAP);
+    view.scale = w / (cols() * CQ.CELL + (cols() - 1) * CQ.GAP);
     view.x = 0; view.y = 0;
     clampView();
     applyView();
   }
   function applyView() {
     $('#cqMapInner').style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.scale + ')';
+    updateMinimapView();
   }
   /* Keep the map from being panned or zoomed completely out of sight. */
   function clampView() {
     const outer = $('#cqMapOuter');
     const w = outer.clientWidth || 375, h = outer.clientHeight || 300;
-    const iw = (CQ.COLS * CQ.CELL + (CQ.COLS - 1) * CQ.GAP) * view.scale;
-    const ih = (CQ.ROWS * CQ.CELL + (CQ.ROWS - 1) * CQ.GAP) * view.scale;
+    const iw = (cols() * CQ.CELL + (cols() - 1) * CQ.GAP) * view.scale;
+    const ih = (rows() * CQ.CELL + (rows() - 1) * CQ.GAP) * view.scale;
     const m = 48;
     const cx = (w - iw) / 2, cy = (h - ih) / 2;
     if (iw <= w) view.x = Core.clamp(view.x, cx - m, cx + m);
@@ -2355,7 +3263,7 @@ const Game = (() => {
     const dot = $('#cqMissionDot');
     if (dot) dot.classList.toggle('hidden', !Missions.claimable());
   }
-  return { me, meId, myPlayer, startBotMatch, adoptOnlineState, startLoop, stopLoop, renderAll, renderMap, renderHUD, fitView, applyView, clampView, centerOnCapital, updateMissionDot, planeFlyby, get match() { return match; }, set match(v) { match = v; }, get mode() { return mode; }, set mode(v) { mode = v; }, get selected() { return selected; }, set selected(v) { selected = v; }, get ratio() { return ratio; }, set ratio(v) { ratio = v; }, get paused() { return paused; }, set paused(v) { paused = v; }, get airTargeting() { return airTargeting; }, set airTargeting(v) { airTargeting = v; }, get view() { return view; }, get pointers() { return pointers; }, get drag() { return drag; }, set drag(v) { drag = v; }, get pinch() { return pinch; }, set pinch(v) { pinch = v; }, get lastTap() { return lastTap; }, set lastTap(v) { lastTap = v; }, get lastTapCell() { return lastTapCell; }, set lastTapCell(v) { lastTapCell = v; }, cellCenter: cellCenter, floatText: floatText, shockwave: shockwave, drainEvents: drainEvents, endMatch: endMatch };
+  return { me, meId, myPlayer, startBotMatch, adoptOnlineState, startLoop, stopLoop, renderAll, renderMap, renderHUD, renderMinimap, centerOnMapPoint, centerOnMinimap, fitView, applyView, clampView, centerOnCapital, updateMissionDot, planeFlyby, bomberFlyby, get match() { return match; }, set match(v) { match = v; }, get mode() { return mode; }, set mode(v) { mode = v; }, get selected() { return selected; }, set selected(v) { selected = v; }, get ratio() { return ratio; }, set ratio(v) { ratio = v; }, get paused() { return paused; }, set paused(v) { paused = v; }, get airTargeting() { return airTargeting; }, set airTargeting(v) { airTargeting = v; }, get bomberTargeting() { return bomberTargeting; }, set bomberTargeting(v) { bomberTargeting = v; }, get view() { return view; }, get pointers() { return pointers; }, get drag() { return drag; }, set drag(v) { drag = v; }, get pinch() { return pinch; }, set pinch(v) { pinch = v; }, get lastTap() { return lastTap; }, set lastTap(v) { lastTap = v; }, get lastTapCell() { return lastTapCell; }, set lastTapCell(v) { lastTapCell = v; }, cellCenter: cellCenter, floatText: floatText, shockwave: shockwave, drainEvents: drainEvents, endMatch: endMatch };
 })();
 
 /* ---------- Actions (bot + online share one path) ---------- */
@@ -2372,7 +3280,14 @@ const Actions = (() => {
     else if (r.error === 'gold') Core.toast(t('noGold'));
     else if (r.error === 'tericium') Core.toast(t('noTeri'));
     else if (r.error === 'needfactory') Core.toast(t('needFactory'));
+    else if (r.error === 'needbarracks') Core.toast(t('needBarracks'));
+    else if (r.error === 'hasmedic') Core.toast(t('hasMedic'));
     else if (r.error === 'cooldown') Core.toast(t('airCooldown'));
+    else if (r.error === 'storm') Core.toast(t('stormGrounded'), true);
+    else if (r.error === 'notborder') Core.toast(t('notBorder'));
+    else if (r.error === 'hasmine') Core.toast(t('hasMine'));
+    else if (r.error === 'notdeposit') Core.toast(t('notDeposit'));
+    else if (r.error === 'hasharvester') Core.toast(t('hasHarvester'));
     else if (r.error) Core.toast(t('notEnoughRes'));
   }
   async function doSend(fromId, toId) {
@@ -2420,6 +3335,22 @@ const Actions = (() => {
     if (r.ok) { Core.toast(r.kind === 'teri-tank' ? t('teriArmor') : t('tankArmed')); SFX.play('tank'); Game.renderAll(); }
     else errToast(r);
   }
+  async function doWalker() {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') { Core.toast(t('botOnlyMsg'), true); SFX.play('error'); return; }
+    const r = Engine.useWalker(m, 'player');
+    if (r.ok) { Core.toast(t('walkerArmed')); SFX.play('tank'); Game.renderAll(); }
+    else errToast(r);
+  }
+  async function doSquad(kind) {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') { Core.toast(t('botOnlyMsg'), true); SFX.play('error'); return; }
+    const r = Engine.useSquad(m, 'player', kind);
+    if (r.ok) { Core.toast(t('squadArmed')); SFX.play('tank'); Game.renderAll(); }
+    else errToast(r);
+  }
   async function doCarrier() {
     const m = Game.match;
     if (!m) return;
@@ -2431,6 +3362,14 @@ const Actions = (() => {
     }
     const r = Engine.useCarrier(m, 'player');
     if (r.ok) { Core.toast(t('carrierOn')); Game.renderAll(); }
+    else errToast(r);
+  }
+  async function doBomber(targetId) {
+    const m = Game.match;
+    if (!m) return;
+    if (Game.mode === 'online') { Core.toast(t('botOnlyMsg'), true); SFX.play('error'); return; }
+    const r = Engine.useBomber(m, 'player', targetId);
+    if (r.ok) { SFX.play('air'); Core.toast(t('bomberStruck')); Game.renderAll(); }
     else errToast(r);
   }
   async function doAir(targetId) {
@@ -2446,14 +3385,29 @@ const Actions = (() => {
     if (r.ok) { SFX.play('air'); Game.renderAll(); }
     else errToast(r);
   }
-  return { doSend, multiSend, doTank, doCarrier, doAir, errToast };
+  async function doTactic(act) {
+    const m = Game.match;
+    if (!m) return;
+    const cellId = Game.selected;
+    if (cellId == null) { Core.toast(t('needSelect')); return; }
+    const cell = Engine.cellById(m, cellId);
+    if (!cell || cell.owner !== 'player') { Core.toast(t('needSelect')); return; }
+    const toasts = { repair: 'repaired', shield: 'shielded', mine: 'mined', troop: 'recruited', harvest: 'harvested', medic: 'medicDeployed' };
+    if (Game.mode === 'online') { Core.toast(t('botOnlyMsg'), true); SFX.play('error'); return; }
+    const fns = { repair: Engine.useRepair, shield: Engine.useShield, mine: Engine.useMine, troop: Engine.useTroop, harvest: Engine.useHarvester, medic: Engine.useMedic };
+    const r = fns[act](m, 'player', cellId);
+    if (r.ok) { Core.toast(t(toasts[act])); Game.renderAll(); }
+    else if (r.error === 'cooldown') { Core.toast(t('actionCd'), true); SFX.play('error'); }
+    else errToast(r);
+  }
+  return { doSend, multiSend, doTank, doWalker, doSquad, doCarrier, doAir, doBomber, doTactic, errToast };
 })();
 
 /* ---------- Map input (touch first, desktop fallback) ---------- */
 function setupMapInput() {
   const outer = Core.$('#cqMapOuter');
   const inner = Core.$('#cqMapInner');
-  let lastDownAt = 0, lastDownX = 0, lastDownY = 0, lastDownOwned = false;
+  let lastDownAt = 0, lastDownX = 0, lastDownY = 0, lastDownOwned = false, downBldg = null;
   function toInner(e) {
     const r = inner.getBoundingClientRect();
     return { x: (e.clientX - r.left) / Game.view.scale, y: (e.clientY - r.top) / Game.view.scale };
@@ -2489,11 +3443,29 @@ function setupMapInput() {
     head.style.display = '';
     if (cell && cell.owner !== Game.meId()) {
       const sent = sources.reduce((sum, c) => sum + Math.max(1, Math.floor(c.troops * Game.ratio / 100)), 0);
+      const pc = attackEnergyCost(sent) + fogExtra(Game.match);
       txt.setAttribute('x', (a.x + p.x) / 2 + 8); txt.setAttribute('y', (a.y + p.y) / 2 - 8);
       txt.setAttribute('fill', col);
-      txt.textContent = valid ? (sent + ' · ' + attackEnergyCost(sent) + 'E') : t('outOfRange');
+      txt.textContent = valid ? (sent + ' · ' + pc + 'E') : t('outOfRange');
       txt.style.display = '';
-      Core.$('#cqAttackPreview').innerHTML = valid ? t('attackPreview', { n: '<b>' + sent + '</b>', t: '<b>#' + cell.id + '</b>', e: '<b>' + attackEnergyCost(sent) + '</b>' }) : t('outOfRange');
+      let extra = '';
+      if (valid) {
+        const terr = TERRAIN[terrainOf(cell)];
+        if (terr && terr.def > 1) extra = ' · ' + terrainName(cell) + ' +' + Math.round((terr.def - 1) * 100) + '% ' + t('defense');
+        if (terr && terr.march > 1) extra += ' · ' + terrainName(cell) + ' ' + t('riverSlow');
+        if (cell.outpost) extra += ' · ' + t('outpost_' + cell.outpost.type) + ' L' + cell.outpost.level;
+        if (Game.mode === 'bot' && cell.capital && cell.owner && cell.hqHpMax) {
+          const mp0 = Game.myPlayer();
+          let kind0 = 'troop';
+          if (mp0) {
+            if (mp0.abilities.walkerArmed) kind0 = 'walker';
+            else if (mp0.abilities.tankArmed) kind0 = mp0.abilities.tankKind;
+            else if (mp0.abilities.squadArmed) kind0 = mp0.abilities.squadArmed;
+          }
+          extra += ' · HQ ' + Math.round(cell.hqHp || 0) + '/' + Math.round(cell.hqHpMax || 0) + ' · -' + Engine.hqDamageAmount(Game.match, mp0, cell, sent, kind0) + ' HQ';
+        }
+      }
+      Core.$('#cqAttackPreview').innerHTML = valid ? t('attackPreview', { n: '<b>' + sent + '</b>', t: '<b>#' + cell.id + '</b>', e: '<b>' + pc + '</b>' }) + extra : t('outOfRange');
     } else { txt.style.display = 'none'; Core.$('#cqAttackPreview').textContent = ''; }
   }
   function hideArrow() {
@@ -2505,6 +3477,8 @@ function setupMapInput() {
     if (e.target.closest('button')) return; // ability buttons live inside the map; never steal their pointer
     const now = Date.now();
     const cell0 = cellAt(toInner(e));
+    const bldg0 = e.target && e.target.closest ? e.target.closest('[data-building]') : null;
+    downBldg = bldg0 ? bldg0.dataset.building : null;
     const owned0 = !!(cell0 && cell0.owner === Game.meId());
     /* Double-tap re-centres only when neither tap lands on an owned cell,
        so a fast tap-select then tap-attack never misfires as a re-centre. */
@@ -2572,6 +3546,7 @@ function setupMapInput() {
     }
   });
   function onUp(e) {
+    const bldgTap = downBldg; downBldg = null;
     if (!Game.pointers.has(e.pointerId)) return;
     Game.pointers.delete(e.pointerId);
     if (Game.pointers.size === 1) {
@@ -2586,6 +3561,7 @@ function setupMapInput() {
     const p = toInner(e);
     const cell = cellAt(p);
     const now = Date.now();
+    if (bldgTap && !drag.moved) { openBuilding(bldgTap); return; }
     if (drag.mode === 'attack') {
       hideArrow();
       if (drag.moved && cell && cell.id !== drag.from && cell.owner !== Game.meId()) {
@@ -2635,7 +3611,7 @@ function setupMapInput() {
   document.addEventListener('keydown', e => {
     if (!Game.match) return;
     if (e.key >= '1' && e.key <= '4') setRatio([25, 50, 75, 100][Number(e.key) - 1]);
-    if (e.key === 'Escape') { Game.selected = null; Game.airTargeting = false; Game.renderAll(); }
+    if (e.key === 'Escape') { Game.selected = null; Game.airTargeting = false; Game.bomberTargeting = false; Game.renderAll(); }
   });
   function handleTap(cell, now) {
     if (!Game.match) return;
@@ -2643,6 +3619,13 @@ function setupMapInput() {
       Game.airTargeting = false;
       if (cell && cell.owner && cell.owner !== Game.meId()) Actions.doAir(cell.id);
       else Core.toast(t('airReady'));
+      Game.renderAll();
+      return;
+    }
+    if (Game.bomberTargeting) {
+      Game.bomberTargeting = false;
+      if (cell && cell.owner && cell.owner !== Game.meId()) Actions.doBomber(cell.id);
+      else Core.toast(t('bomberReady'));
       Game.renderAll();
       return;
     }
@@ -2668,14 +3651,66 @@ function setupMapInput() {
     const l = Core.$('#cqRatioLabel'); if (l) l.textContent = v + '%';
     Core.$$('#cqRatioPills button').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === v));
   }
-  Core.$('#cqRatio').addEventListener('input', e => setRatio(Number(e.target.value)));
   Core.$$('#cqRatioPills button').forEach(b => b.addEventListener('click', () => setRatio(Number(b.dataset.r))));
+  document.querySelectorAll('#cqTactics .cq-tactic').forEach(b => b.addEventListener('click', () => Actions.doTactic(b.dataset.act)));
+  function toggleSidebar(forceClose) {
+    const sb = Core.$('#cqSidebar'), bd = Core.$('#cqSideBackdrop');
+    if (!sb) return;
+    if (window.innerWidth < 768) {
+      const open = forceClose ? false : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      if (bd) bd.classList.toggle('hidden', !open);
+    } else {
+      sb.classList.toggle('closed');
+      if (bd) bd.classList.add('hidden');
+    }
+  }
+  function openBuilding(building) {
+    if (building === 'command') { showView('hq'); return; }
+    const secId = { barracks: 'cqSideSecTroops', factory: 'cqSideSecVehicles', airfield: 'cqSideSecAir', refinery: 'cqSideSecTactics' }[building];
+    const sb = Core.$('#cqSidebar'), bd = Core.$('#cqSideBackdrop');
+    if (sb) {
+      if (window.innerWidth < 768) { sb.classList.add('open'); if (bd) bd.classList.remove('hidden'); }
+      else sb.classList.remove('closed');
+    }
+    const el = secId ? document.getElementById(secId) : null;
+    if (el) el.scrollIntoView({ block: 'nearest' });
+    if (building === 'refinery') {
+      const m = Game.match;
+      const n = m ? m.cells.filter(c => c.land && c.owner === Game.meId() && c.harvester).length : 0;
+      Core.toast(n > 0 ? n + ' ' + t('mineWorking') : t('mineNone'));
+    }
+  }
+  Core.$('#cqSideToggle').addEventListener('click', () => toggleSidebar());
+  Core.$('#cqSideClose').addEventListener('click', () => toggleSidebar());
+  Core.$('#cqSideBackdrop').addEventListener('click', () => toggleSidebar(true));
+  Core.$('#cqMinimap').addEventListener('click', ev => {
+    const svg = document.querySelector('#cqMinimap svg');
+    if (!svg) return;
+    const r = svg.getBoundingClientRect();
+    const fx = Core.clamp((ev.clientX - r.left) / (r.width || 1), 0, 1);
+    const fy = Core.clamp((ev.clientY - r.top) / (r.height || 1), 0, 1);
+    Game.centerOnMinimap(fx, fy);
+  });
   Core.$('#cqAbTank').addEventListener('click', () => Actions.doTank());
+  Core.$('#cqAbWalker').addEventListener('click', () => Actions.doWalker());
+  ['rifle', 'grenadier', 'artillery', 'sniper', 'heavy'].forEach(k => {
+    const cap = k.charAt(0).toUpperCase() + k.slice(1);
+    Core.$('#cqSq' + cap).addEventListener('click', () => Actions.doSquad(k));
+  });
   Core.$('#cqAbCarrier').addEventListener('click', () => Actions.doCarrier());
   Core.$('#cqAbAir').addEventListener('click', () => {
     if (!Game.match) return;
     Game.airTargeting = !Game.airTargeting;
+    Game.bomberTargeting = false;
     if (Game.airTargeting) Core.toast(t('airReady'));
+    Game.renderAll();
+  });
+  Core.$('#cqAbBomber').addEventListener('click', () => {
+    if (!Game.match) return;
+    Game.bomberTargeting = !Game.bomberTargeting;
+    Game.airTargeting = false;
+    if (Game.bomberTargeting) Core.toast(t('bomberReady'));
     Game.renderAll();
   });
   Core.$('#cqPauseBtn').addEventListener('click', () => {
@@ -2722,6 +3757,7 @@ const Views = (() => {
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     window.scrollTo(0, 0);
     if (name === 'home') renderHome();
+    if (name === 'howto') renderHowTo();
     if (name === 'hq') renderHQ();
     if (name === 'medals') renderMedals();
     if (name === 'account') renderAccount();
@@ -2731,6 +3767,7 @@ const Views = (() => {
   }
   function mapMini(mapId) {
     const map = Maps.genMap(mapId, Core.hashSeed(mapId + ':mini'));
+    const cw = 100 / (map.cols || 10), ch = 60 / (map.rows || 6);
     let rects = '';
     map.cells.forEach(c => {
       let col;
@@ -2743,14 +3780,14 @@ const Views = (() => {
       else if (c.terrain === 'desert') col = '#d9c98a';
       else if (c.terrain === 'river') col = '#3b82f6';
       else col = '#7c6a4f';
-      rects += '<rect x="' + (c.x * 10) + '" y="' + (c.y * 10) + '" width="9" height="9" rx="2" fill="' + col + '"/>';
+      rects += '<rect x="' + (c.x * cw) + '" y="' + (c.y * ch) + '" width="' + (cw - 1) + '" height="' + (ch - 1) + '" rx="2" fill="' + col + '"/>';
     });
     let lanes = '';
     Object.keys(map.sea || {}).forEach(k => {
       const ids = k.split('-').map(Number);
       const a = map.cells[ids[0]], b = map.cells[ids[1]];
       if (!a || !b) return;
-      lanes += '<line x1="' + (a.x * 10 + 4) + '" y1="' + (a.y * 10 + 4) + '" x2="' + (b.x * 10 + 4) + '" y2="' + (b.y * 10 + 4) + '" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="3 2"/>';
+      lanes += '<line x1="' + (a.x * cw + cw / 2) + '" y1="' + (a.y * ch + ch / 2) + '" x2="' + (b.x * cw + cw / 2) + '" y2="' + (b.y * ch + ch / 2) + '" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="3 2"/>';
     });
     return '<svg viewBox="0 0 100 60" style="width:100%;height:100%;"><rect width="100" height="60" fill="#274b73"/>' + rects + lanes + '</svg>';
   }
@@ -2761,7 +3798,7 @@ const Views = (() => {
     $('#cqHomeRank').textContent = Progress.rankName();
     const pick = $('#cqMapPick');
     const cur = Settings.get().map || 'archipelago';
-    pick.innerHTML = Maps.DEFS.map(m => '<button class="cq-map-card' + (m.id === cur ? ' on' : '') + '" data-map="' + m.id + '"><div class="cq-map-mini">' + mapMini(m.id) + '</div><h3>' + m.name + '</h3><p>' + m.desc + '</p></button>').join('');
+    pick.innerHTML = Maps.DEFS.map(m => '<button class="cq-map-card' + (m.id === cur ? ' on' : '') + '" data-map="' + m.id + '"><div class="cq-map-mini">' + mapMini(m.id) + '</div><h3>' + m.name + ' <span class="note">' + m.cols + 'x' + m.rows + '</span></h3><p>' + m.desc + '</p></button>').join('');
     pick.querySelectorAll('[data-map]').forEach(b => b.addEventListener('click', () => { Settings.set('map', b.dataset.map); renderHome(); }));
     const hm = $('#cqHomeMissions');
     hm.innerHTML = Missions.daily().map(m => {
@@ -2769,6 +3806,37 @@ const Views = (() => {
       return '<div class="cq-mission"><div class="cq-row between"><b>' + Core.esc(m.text) + '</b><span class="cq-chip num">' + Math.min(pr, m.target) + ' / ' + m.target + '</span></div><div class="cq-mission-bar"><div class="cq-mission-fill" style="width:' + Math.min(100, pr / m.target * 100) + '%"></div></div></div>';
     }).join('');
     Game.updateMissionDot();
+  }
+  function renderHowTo() {
+    const terrs = ['plain', 'forest', 'mountain', 'desert', 'river', 'coast', 'industrial', 'oil', 'tericium'];
+    const rows = terrs.map(k => {
+      const glyph = k === 'industrial' ? Icons.logo('factory', 26) : k === 'oil' ? Icons.logo('fuel', 26) : k === 'tericium' ? Icons.logo('tericium', 26) : Icons.terrainSVG(k);
+      return '<div class="cq-howto-row"><span class="cq-howto-glyph">' + glyph + '</span><div><b>' + terrainName({ kind: 'plain', terrain: k }) + '</b><p class="note">' + terrainFx(k) + '</p></div></div>';
+    }).join('');
+    const resRow = (icon, name, rateKey) => '<div class="cq-howto-row"><span class="cq-howto-glyph">' + Icons.logo(icon, 26) + '</span><div><b>' + name + '</b><p class="note">' + t(rateKey) + '</p></div></div>';
+    $('#cqHowToBody').innerHTML =
+      '<div class="cq-howto-sec"><h3>' + t('howtoGoal') + '</h3><p class="note">' + t('howtoGoalText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoControls') + '</h3><p class="note">' + t('howtoControlsText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoTerrain') + '</h3><p class="note">' + t('howtoTerrainIntro') + '</p>' + rows + '</div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoResources') + '</h3><p class="note">' + t('howtoResourcesText') + '</p>' +
+      resRow('gold', 'Gold', 'goldRate') + resRow('steel', 'Steel', 'steelRate') + resRow('fuel', 'Fuel', 'fuelRate') + resRow('tericium', 'Tericium', 'teriRate') + '</div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoEnergy') + '</h3><p class="note">' + t('howtoEnergyText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoUnits') + '</h3><div class="cq-howto-units">' + Icons.unitSVG('infantry', 30, 'currentColor') + Icons.unitSVG('tank', 30, 'currentColor') + Icons.unitSVG('ship', 30, 'currentColor') + Icons.unitSVG('plane', 30, 'currentColor') + Icons.unitSVG('bomber', 30, 'currentColor') + '</div><p class="note">' + t('howtoUnitsText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoTactics') + '</h3><div class="cq-howto-units">' + Icons.logo('repair', 26) + Icons.logo('shield', 26) + Icons.logo('mine', 26) + Icons.logo('troop', 26) + Icons.logo('harvester', 26) + Icons.logo('medic', 26) + '</div><p class="note">' + t('howtoTacticsText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoWeather') + '</h3><p class="note">' + t('howtoWeatherText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoOutposts') + '</h3><p class="note">' + t('howtoOutpostsText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoHQ') + '</h3><p class="note">' + t('howtoHQText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoMissions') + '</h3><p class="note">' + t('howtoMissionsText') + '</p></div>' +
+      '<div class="cq-howto-sec"><h3>' + t('howtoOnline') + '</h3><p class="note">' + t('howtoOnlineText') + '</p></div>';
+  }
+  function renderLegend() {
+    const terrs = ['plain', 'forest', 'mountain', 'desert', 'river', 'coast', 'industrial', 'oil', 'tericium'];
+    const rows = terrs.map(k => {
+      const glyph = k === 'industrial' ? Icons.logo('factory', 20) : k === 'oil' ? Icons.logo('fuel', 20) : k === 'tericium' ? Icons.logo('tericium', 20) : Icons.terrainSVG(k);
+      return '<div class="cq-legend-row"><span class="cq-legend-glyph">' + glyph + '</span><div><b>' + terrainName({ kind: 'plain', terrain: k }) + '</b><p class="note">' + terrainFx(k) + '</p></div></div>';
+    }).join('');
+    const outs = ['barracks', 'factory', 'refinery', 'mine'].map(k => '<div class="cq-legend-row"><span class="cq-legend-glyph">' + Icons.logo(k, 20) + '</span><div><b>' + t('outpost_' + k) + '</b><p class="note">' + t('outpostFx_' + k) + '</p></div></div>').join('');
+    $('#cqLegend').innerHTML = '<h4>' + t('legend') + '</h4>' + rows + outs;
   }
   function renderFaction() {
     const s = Settings.get();
@@ -2809,6 +3877,8 @@ const Views = (() => {
   }
   function renderHQ() {
     const p = Progress.get();
+    const hf = Factions.byId(Settings.get().faction || 'iron');
+    $('#cqHqEmblem').innerHTML = Factions.emblemSVG(hf.emblem, 28, hf.color);
     $('#cqHqGold').textContent = Math.floor(p.gold);
     $('#cqHqSteel').textContent = Math.floor(p.steel);
     $('#cqHqFuel').textContent = Math.floor(p.fuel);
@@ -2899,7 +3969,7 @@ const Views = (() => {
     const vers = Object.keys(WHATS_NEW).reverse();
     $('#cqPatchPath').innerHTML = vers.map((v, i) => '<div class="cq-path-stop"><div class="cq-path-dot">' + (i + 1) + '</div><div><b>v' + v + '</b> · ' + (PATCH_DATES[v] || '') + '<br><span class="note">' + WHATS_NEW[v].join(' ') + '</span></div></div>').join('');
   }
-  return { showView, renderHome, renderFaction, renderHQ, renderMedals, renderAccount, renderSupport, renderPatchNotes, renderCoffeeList, mapMini };
+  return { showView, renderHome, renderFaction, renderHQ, renderMedals, renderAccount, renderSupport, renderPatchNotes, renderCoffeeList, mapMini, renderLegend };
 })();
 const showView = Views.showView;
 
@@ -2936,7 +4006,7 @@ const OnlineView = (() => {
     $('#cqOnlineCreate').classList.toggle('hidden', tab !== 'create');
     $('#cqOnlineJoin').classList.toggle('hidden', tab !== 'join');
     const mp = $('#cqOnlineMapPick');
-    mp.innerHTML = Maps.DEFS.map(m => '<button class="cq-map-card' + (m.id === sel.map ? ' on' : '') + '" data-map="' + m.id + '"><div class="cq-map-mini">' + Views.mapMini(m.id) + '</div><h3>' + m.name + '</h3><p>' + m.desc + '</p></button>').join('');
+    mp.innerHTML = Maps.DEFS.map(m => '<button class="cq-map-card' + (m.id === sel.map ? ' on' : '') + '" data-map="' + m.id + '"><div class="cq-map-mini">' + Views.mapMini(m.id) + '</div><h3>' + m.name + ' <span class="note">' + m.cols + 'x' + m.rows + '</span></h3><p>' + m.desc + '</p></button>').join('');
     mp.querySelectorAll('[data-map]').forEach(b => b.addEventListener('click', () => { sel.map = b.dataset.map; render(); }));
     const fac = (el, cur, cb) => {
       el.innerHTML = Factions.LIST.map(f => '<button data-f="' + f.id + '" class="' + (f.id === cur ? 'on' : '') + '" style="border-color:' + f.color + '">' + f.name + '</button>').join('');
@@ -3145,6 +4215,10 @@ async function boot() {
   document.querySelectorAll('#cqNav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
   /* home buttons */
   Core.$('#cqPlayBtn').addEventListener('click', () => showView('faction'));
+  Core.$('#cqHowToOpen').addEventListener('click', () => showView('howto'));
+  Core.$('#cqLegendBtn').addEventListener('click', () => { const lg = Core.$('#cqLegend'); if (lg.classList.contains('hidden')) { Views.renderLegend(); lg.classList.remove('hidden'); } else lg.classList.add('hidden'); });
+  Core.$('#cqHowToBack').addEventListener('click', () => showView('home'));
+  Core.$('#cqPauseHowToBtn').addEventListener('click', () => { Core.$('#cqPauseModal').classList.add('hidden'); showView('howto'); });
   Core.$('#cqOnlineBtn').addEventListener('click', () => showView('online'));
   Core.$('#cqFactionBack').addEventListener('click', () => showView('home'));
   Core.$('#cqFactionStart').addEventListener('click', () => {
@@ -3253,7 +4327,7 @@ async function boot() {
   /* router */
   window.addEventListener('hashchange', () => {
     const name = (location.hash || '#home').slice(1);
-    if (['home', 'faction', 'play', 'online', 'hq', 'medals', 'account', 'settings', 'support', 'patchnotes', 'terms', 'cookies'].includes(name)) showView(name);
+    if (['home', 'faction', 'play', 'online', 'hq', 'medals', 'account', 'settings', 'support', 'patchnotes', 'terms', 'cookies', 'howto'].includes(name)) showView(name);
   });
   /* boot loader */
   const fill = Core.$('#cqBootFill');
@@ -3270,7 +4344,7 @@ async function boot() {
         if (termsNeeded()) Core.$('#cqTermsGate').classList.remove('hidden');
         else Cutscene.maybeShow(() => maybeShowWhatsNew());
         const name = (location.hash || '#home').slice(1);
-        showView(['home', 'faction', 'play', 'online', 'hq', 'medals', 'account', 'settings', 'support', 'patchnotes', 'terms', 'cookies'].includes(name) ? name : 'home');
+        showView(['home', 'faction', 'play', 'online', 'hq', 'medals', 'account', 'settings', 'support', 'patchnotes', 'terms', 'cookies', 'howto'].includes(name) ? name : 'home');
       }, 250);
     }
   }, 500);
@@ -3279,7 +4353,7 @@ if (document.readyState === 'complete' || document.readyState === 'interactive')
 else window.addEventListener('DOMContentLoaded', boot);
 
 /* ---------- Test export ---------- */
-window.__nesConquest = { Core, Store, Settings, Account, Progress, Achievements, Factions, Maps, Engine, HQ, Missions, Online, SFX, Lofi, Cutscene, Game, Views, OnlineView, Actions, Icons, t, CQ, hqCost, hqCostLabel, attackEnergyCost, APP_VERSION };
+window.__nesConquest = { Core, Store, Settings, Account, Progress, Achievements, Factions, Maps, Engine, HQ, Missions, Online, SFX, Lofi, Cutscene, Game, Views, OnlineView, Actions, Icons, t, CQ, hqCost, hqCostLabel, attackEnergyCost, terrainGen, terrainName, terrainFx, TERRAIN, APP_VERSION };
 </script>
 </body>
 </html>
